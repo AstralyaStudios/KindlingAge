@@ -20,6 +20,7 @@ final class KindlingAgeNeoForgeConfig {
     private static final ModConfigSpec.IntValue WET_CLAY_POT_DURATION;
     private static final ModConfigSpec.IntValue FISH_TRAP_CATCH_INTERVAL;
     private static final ModConfigSpec.BooleanValue PREVENT_HAND_BREAKING_LOGS;
+    private static final ModConfigSpec.BooleanValue REED_MAT_ALLOWS_SLEEPING;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -81,7 +82,14 @@ final class KindlingAgeNeoForgeConfig {
                 .comment("If true, players cannot break log blocks with an empty main hand.")
                 .define(
                         KindlingAgeConfig.PREVENT_HAND_BREAKING_LOGS_KEY,
-                        true
+                        false
+                );
+
+        REED_MAT_ALLOWS_SLEEPING = builder
+                .comment("If true, Reed Mats allow sleeping through the night, do not set spawn, and are consumed after a successful night sleep.")
+                .define(
+                        KindlingAgeConfig.REED_MAT_ALLOWS_SLEEPING_KEY,
+                        false
                 );
 
         builder.pop();
@@ -116,7 +124,8 @@ final class KindlingAgeNeoForgeConfig {
                 CLAY_POT_CAPACITY_MB.get(),
                 WET_CLAY_POT_DURATION.get(),
                 FISH_TRAP_CATCH_INTERVAL.get(),
-                PREVENT_HAND_BREAKING_LOGS.get()
+                PREVENT_HAND_BREAKING_LOGS.get(),
+                REED_MAT_ALLOWS_SLEEPING.get()
         ));
     }
 }

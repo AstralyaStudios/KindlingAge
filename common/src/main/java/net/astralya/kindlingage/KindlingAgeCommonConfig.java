@@ -14,7 +14,8 @@ public final class KindlingAgeCommonConfig {
         ClayPotBlockEntity.DEFAULT_CAPACITY_MB,
         ClayPotBlockEntity.DEFAULT_WET_DURATION,
         FishTrapBlockEntity.DEFAULT_CATCH_INTERVAL,
-        true);
+        false,
+        false);
   }
 
   public static Values sanitize(Values values) {
@@ -39,7 +40,8 @@ public final class KindlingAgeCommonConfig {
             values.fishTrapCatchInterval(),
             FishTrapBlockEntity.MIN_CATCH_INTERVAL,
             FishTrapBlockEntity.MAX_CATCH_INTERVAL),
-        values.preventHandBreakingLogs());
+        values.preventHandBreakingLogs(),
+        values.reedMatAllowsSleeping());
   }
 
   private static double clamp(double value, double min, double max) {
@@ -56,5 +58,6 @@ public final class KindlingAgeCommonConfig {
       int clayPotCapacityMb,
       int wetClayPotDuration,
       int fishTrapCatchInterval,
-      boolean preventHandBreakingLogs) {}
+      boolean preventHandBreakingLogs,
+      boolean reedMatAllowsSleeping) {}
 }

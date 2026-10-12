@@ -7,8 +7,10 @@ import net.astralya.kindlingage.item.custom.HuntingSpearItem;
 public final class KindlingAgeConfig {
   public static final String PROGRESSION_CONFIG_CATEGORY = "progression";
   public static final String PREVENT_HAND_BREAKING_LOGS_KEY = "preventHandBreakingLogs";
+  public static final String REED_MAT_ALLOWS_SLEEPING_KEY = "reedMatAllowsSleeping";
 
-  private static boolean preventHandBreakingLogs = true;
+  private static boolean preventHandBreakingLogs = false;
+  private static boolean reedMatAllowsSleeping = false;
 
   private KindlingAgeConfig() {}
 
@@ -20,6 +22,7 @@ public final class KindlingAgeConfig {
     ClayPotBlockEntity.applyConfig(sanitized.clayPotCapacityMb(), sanitized.wetClayPotDuration());
     FishTrapBlockEntity.applyConfig(sanitized.fishTrapCatchInterval());
     preventHandBreakingLogs = sanitized.preventHandBreakingLogs();
+    reedMatAllowsSleeping = sanitized.reedMatAllowsSleeping();
   }
 
   public static void reset() {
@@ -33,7 +36,8 @@ public final class KindlingAgeConfig {
         ClayPotBlockEntity.getCapacityMb(),
         ClayPotBlockEntity.getWetClayPotDuration(),
         FishTrapBlockEntity.getCatchInterval(),
-        preventHandBreakingLogs);
+        preventHandBreakingLogs,
+        reedMatAllowsSleeping);
   }
 
   public static double huntingSpearSmallGameDamageMultiplier() {
@@ -58,5 +62,9 @@ public final class KindlingAgeConfig {
 
   public static boolean preventHandBreakingLogs() {
     return preventHandBreakingLogs;
+  }
+
+  public static boolean reedMatAllowsSleeping() {
+    return reedMatAllowsSleeping;
   }
 }

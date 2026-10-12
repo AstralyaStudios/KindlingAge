@@ -18,6 +18,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
@@ -41,12 +42,32 @@ public final class FishTrapBlock extends BaseEntityBlock implements SimpleWaterl
   public static final MapCodec<FishTrapBlock> CODEC = simpleCodec(FishTrapBlock::new);
   public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
   public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-  private static final VoxelShape SHAPE = Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, 0.5D, 1.0D);
+  public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+  private static final VoxelShape CLOSED_SHAPE = Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, 0.5D, 1.0D);
+  private static final VoxelShape OPEN_SHAPE =
+      Shapes.or(
+          Shapes.box(0.125D, 0.0D, 0.125D, 0.875D, 0.125D, 0.875D),
+          Shapes.box(0.125D, 0.0D, 0.0D, 0.875D, 0.125D, 0.125D),
+          Shapes.box(0.125D, 0.375D, 0.0D, 0.875D, 0.5D, 0.125D),
+          Shapes.box(0.125D, 0.0D, 0.875D, 0.875D, 0.125D, 1.0D),
+          Shapes.box(0.125D, 0.375D, 0.875D, 0.875D, 0.5D, 1.0D),
+          Shapes.box(0.0D, 0.0D, 0.125D, 0.125D, 0.125D, 0.875D),
+          Shapes.box(0.0D, 0.375D, 0.125D, 0.125D, 0.5D, 0.875D),
+          Shapes.box(0.875D, 0.0D, 0.125D, 1.0D, 0.125D, 0.875D),
+          Shapes.box(0.875D, 0.375D, 0.125D, 1.0D, 0.5D, 0.875D),
+          Shapes.box(0.0D, 0.0D, 0.0D, 0.125D, 0.5D, 0.125D),
+          Shapes.box(0.875D, 0.0D, 0.0D, 1.0D, 0.5D, 0.125D),
+          Shapes.box(0.0D, 0.0D, 0.875D, 0.125D, 0.5D, 1.0D),
+          Shapes.box(0.875D, 0.0D, 0.875D, 1.0D, 0.5D, 1.0D));
 
   public FishTrapBlock(Properties properties) {
     super(properties);
     registerDefaultState(
-        stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
+        stateDefinition
+            .any()
+            .setValue(FACING, Direction.NORTH)
+            .setValue(WATERLOGGED, false)
+            .setValue(OPEN, false));
   }
 
   @Override
@@ -57,7 +78,7 @@ public final class FishTrapBlock extends BaseEntityBlock implements SimpleWaterl
   @Override
   protected void createBlockStateDefinition(
       StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
-    builder.add(FACING, WATERLOGGED);
+    builder.add(FACING, WATERLOGGED, OPEN);
   }
 
   @Override
@@ -65,7 +86,8 @@ public final class FishTrapBlock extends BaseEntityBlock implements SimpleWaterl
     FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
     return defaultBlockState()
         .setValue(FACING, context.getHorizontalDirection().getOpposite())
-        .setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+        .setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER)
+        .setValue(OPEN, false);
   }
 
   @Override
@@ -81,13 +103,13 @@ public final class FishTrapBlock extends BaseEntityBlock implements SimpleWaterl
   @Override
   protected VoxelShape getShape(
       BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-    return SHAPE;
+    return state.getValue(OPEN) ? OPEN_SHAPE : CLOSED_SHAPE;
   }
 
   @Override
   protected VoxelShape getCollisionShape(
       BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-    return SHAPE;
+    return state.getValue(OPEN) ? OPEN_SHAPE : CLOSED_SHAPE;
   }
 
   @Override
@@ -118,16 +140,13 @@ public final class FishTrapBlock extends BaseEntityBlock implements SimpleWaterl
   @Override
   protected InteractionResult useWithoutItem(
       BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    if (player.isShiftKeyDown()) {
+      return toggleOpen(state, level, pos);
+    }
+
     BlockEntity blockEntity = level.getBlockEntity(pos);
     if (!(blockEntity instanceof FishTrapBlockEntity fishTrap)) {
       return InteractionResult.PASS;
-    }
-
-    if (player.isShiftKeyDown()) {
-      if (!level.isClientSide) {
-        player.displayClientMessage(fishTrap.getDebugMessage(hit, state), false);
-      }
-      return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     FishTrapBlockEntity.InteractionZone zone = fishTrap.getInteractionZone(hit, state);
@@ -167,16 +186,14 @@ public final class FishTrapBlock extends BaseEntityBlock implements SimpleWaterl
       Player player,
       InteractionHand hand,
       BlockHitResult hit) {
+    if (player.isShiftKeyDown()) {
+      toggleOpen(state, level, pos);
+      return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
     BlockEntity blockEntity = level.getBlockEntity(pos);
     if (!(blockEntity instanceof FishTrapBlockEntity fishTrap)) {
       return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-    }
-
-    if (player.isShiftKeyDown()) {
-      if (!level.isClientSide) {
-        player.displayClientMessage(fishTrap.getDebugMessage(hit, state), false);
-      }
-      return ItemInteractionResult.SUCCESS;
     }
 
     FishTrapBlockEntity.InteractionZone zone = fishTrap.getInteractionZone(hit, state);
@@ -203,6 +220,23 @@ public final class FishTrapBlock extends BaseEntityBlock implements SimpleWaterl
       return ItemInteractionResult.SUCCESS;
     }
     return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+  }
+
+  private InteractionResult toggleOpen(BlockState state, Level level, BlockPos pos) {
+    if (level.isClientSide) {
+      return InteractionResult.SUCCESS;
+    }
+
+    boolean open = !state.getValue(OPEN);
+    level.setBlock(pos, state.setValue(OPEN, open), Block.UPDATE_ALL);
+    level.playSound(
+        null,
+        pos,
+        open ? SoundEvents.WOODEN_TRAPDOOR_OPEN : SoundEvents.WOODEN_TRAPDOOR_CLOSE,
+        SoundSource.BLOCKS,
+        0.8F,
+        1.0F);
+    return InteractionResult.CONSUME;
   }
 
   @Override
