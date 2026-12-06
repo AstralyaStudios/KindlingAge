@@ -12,6 +12,8 @@ import net.astralya.kindlingage.item.custom.ReedScoopItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.Tiers;
 
 public final class ModItems {
   public static final DeferredRegister<Item> ITEMS =
@@ -55,13 +57,18 @@ public final class ModItems {
                   1,
                   WILD_SEEDS,
                   1,
-                  0.25F,
+                  0.5F,
                   defaultProperties().durability(32)));
 
   public static final RegistrySupplier<Item> FLINT_HATCHET =
       ITEMS.register(
           "flint_hatchet",
           () -> new FlintHatchetItem(ModToolTiers.FLINT, defaultProperties().durability(64)));
+
+  public static final RegistrySupplier<Item> FLINT_PICK =
+      ITEMS.register(
+          "flint_pick",
+          () -> new PickaxeItem(Tiers.STONE, 1, -2.8F, defaultProperties().durability(64)));
 
   public static final RegistrySupplier<Item> HUNTING_SPEAR =
       ITEMS.register(

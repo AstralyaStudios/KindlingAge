@@ -23,6 +23,7 @@ public final class ModLanguageProvider extends LanguageProvider {
     add(ModItems.KINDLING.get(), "Kindling");
     add(ModItems.FLINT_KNIFE.get(), "Flint Knife");
     add(ModItems.FLINT_HATCHET.get(), "Flint Hatchet");
+    add(ModItems.FLINT_PICK.get(), "Flint Pick");
     add(ModItems.HUNTING_SPEAR.get(), "Hunting Spear");
     add(ModItems.CRUDE_BAG.get(), "Crude Bag");
     add(ModItems.REED_SCOOP.get(), "Reed Scoop");

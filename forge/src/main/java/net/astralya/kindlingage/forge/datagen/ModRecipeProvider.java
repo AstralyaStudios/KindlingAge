@@ -29,11 +29,6 @@ public final class ModRecipeProvider extends RecipeProvider {
   }
 
   private void buildCraftingRecipes(Consumer<FinishedRecipe> writer) {
-    ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.FLINT_FLAKE.get(), 4)
-        .requires(Items.FLINT)
-        .unlockedBy("has_flint", has(Items.FLINT))
-        .save(writer);
-
     ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.FIBER_CORD.get())
         .requires(ModItems.PLANT_FIBER.get())
         .requires(ModItems.PLANT_FIBER.get())
@@ -52,6 +47,16 @@ public final class ModRecipeProvider extends RecipeProvider {
     ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.FLINT_HATCHET.get())
         .pattern("FF")
         .pattern("SC")
+        .define('F', ModItems.FLINT_FLAKE.get())
+        .define('S', Items.STICK)
+        .define('C', ModItems.FIBER_CORD.get())
+        .unlockedBy("has_flint_flake", has(ModItems.FLINT_FLAKE.get()))
+        .save(writer);
+
+    ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.FLINT_PICK.get())
+        .pattern("FFF")
+        .pattern(" C ")
+        .pattern(" S ")
         .define('F', ModItems.FLINT_FLAKE.get())
         .define('S', Items.STICK)
         .define('C', ModItems.FIBER_CORD.get())
