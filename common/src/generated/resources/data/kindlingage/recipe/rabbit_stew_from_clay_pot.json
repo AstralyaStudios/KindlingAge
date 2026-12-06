@@ -1,0 +1,52 @@
+{
+  "duration": 1800,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": [
+        {
+          "item": "minecraft:rabbit"
+        },
+        {
+          "item": "minecraft:cooked_rabbit"
+        }
+      ]
+    },
+    {
+      "count": 1,
+      "ingredient": [
+        {
+          "item": "minecraft:potato"
+        },
+        {
+          "item": "minecraft:baked_potato"
+        }
+      ]
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:carrot"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": [
+        {
+          "item": "minecraft:red_mushroom"
+        },
+        {
+          "item": "minecraft:brown_mushroom"
+        }
+      ]
+    }
+  ],
+  "liquid_color": "#C49A55",
+  "result": {
+    "count": 1,
+    "id": "minecraft:rabbit_stew"
+  },
+  "servings": 2,
+  "type": "kindlingage:clay_pot_cooking",
+  "water_mb": 1000
+}

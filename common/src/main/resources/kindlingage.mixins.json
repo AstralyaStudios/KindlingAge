@@ -4,10 +4,12 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "client": [
+    "SectionCompilerMixin"
   ],
   "mixins": [
     "PlayerMixin",
-    "NaturalSpawnerMixin"
+    "NaturalSpawnerMixin",
+    "BlockGetterMixin"
   ],
   "injectors": {
     "defaultRequire": 1

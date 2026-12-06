@@ -107,7 +107,7 @@ public final class WetClayPotBlock extends BaseEntityBlock {
       return true;
     }
 
-    return below.is(Blocks.FIRE) || below.is(Blocks.SOUL_FIRE);
+    return HearthPitBlock.isLitHearth(below) || below.is(Blocks.FIRE) || below.is(Blocks.SOUL_FIRE);
   }
 
   private static void playExtinguishSound(ServerLevel level, BlockPos pos) {

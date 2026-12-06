@@ -20,6 +20,7 @@ public final class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.ROASTED_SEEDS.get());
         basicItem(ModItems.DRIED_FISH.get());
         basicItem(ModItems.JERKY.get());
+        basicItem(ModItems.SOAKED_HIDE.get());
         basicItem(ModItems.KINDLING.get());
         basicItem(ModItems.FLINT_KNIFE.get());
         basicItem(ModItems.FLINT_HATCHET.get());

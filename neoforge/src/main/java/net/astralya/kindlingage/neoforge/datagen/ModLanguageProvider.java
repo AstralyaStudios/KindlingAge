@@ -20,6 +20,7 @@ public final class ModLanguageProvider extends LanguageProvider {
         add(ModItems.ROASTED_SEEDS.get(), "Roasted Seeds");
         add(ModItems.DRIED_FISH.get(), "Dried Fish");
         add(ModItems.JERKY.get(), "Jerky");
+        add(ModItems.SOAKED_HIDE.get(), "Soaked Hide");
         add(ModItems.KINDLING.get(), "Kindling");
         add(ModItems.FLINT_KNIFE.get(), "Flint Knife");
         add(ModItems.FLINT_HATCHET.get(), "Flint Hatchet");

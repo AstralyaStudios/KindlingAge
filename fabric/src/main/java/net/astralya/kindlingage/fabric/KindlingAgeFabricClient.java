@@ -26,7 +26,8 @@ public final class KindlingAgeFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         KindlingAge.initClient();
-        ModelLoadingPlugin.register(context -> context.addModels(HearthPitBlockEntityRenderer.STICK_MODEL));
+        ModelLoadingPlugin.register(context -> context.addModels(
+                HearthPitBlockEntityRenderer.STICK_MODEL, ClayPotBlockEntityRenderer.POT_SUPPORTS_MODEL));
 
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.WICKER_BASKET.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.HEARTH_PIT.get(), RenderType.cutout());
@@ -34,7 +35,11 @@ public final class KindlingAgeFabricClient implements ClientModInitializer {
 
         EntityRendererRegistry.register(ModEntityTypes.THROWN_SPEAR.get(), ThrownSpearRenderer::new);
 
-        BlockEntityRenderers.register(ModBlockEntityTypes.CLAY_POT.get(), ClayPotBlockEntityRenderer::new);
+        BlockEntityRenderers.register(
+                ModBlockEntityTypes.CLAY_POT.get(),
+                context -> new ClayPotBlockEntityRenderer(context, () ->
+                        ((FabricBakedModelManager) Minecraft.getInstance().getModelManager())
+                                .getModel(ClayPotBlockEntityRenderer.POT_SUPPORTS_MODEL)));
         BlockEntityRenderers.register(ModBlockEntityTypes.DRYING_RACK.get(), DryingRackBlockEntityRenderer::new);
         BlockEntityRenderers.register(ModBlockEntityTypes.FISH_TRAP.get(), FishTrapBlockEntityRenderer::new);
         BlockEntityRenderers.register(

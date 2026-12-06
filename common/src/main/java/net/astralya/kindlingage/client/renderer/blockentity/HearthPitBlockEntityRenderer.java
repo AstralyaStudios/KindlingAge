@@ -16,6 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -49,6 +50,7 @@ public final class HearthPitBlockEntityRenderer implements BlockEntityRenderer<H
       MultiBufferSource buffer,
       int packedLight,
       int packedOverlay) {
+    Level level = blockEntity.getLevel();
     if (blockEntity.getItems().stream().allMatch(ItemStack::isEmpty)) {
       return;
     }
@@ -58,14 +60,7 @@ public final class HearthPitBlockEntityRenderer implements BlockEntityRenderer<H
     poseStack.pushPose();
     poseStack.rotateAround(Axis.YP.rotationDegrees(rotationForNorthBasis(facing)), 0.5F, 0.0F, 0.5F);
 
-    blockRenderer.renderModel(
-        poseStack.last(),
-        buffer.getBuffer(Sheets.solidBlockSheet()),
-        state,
-        stickModel.get(),
-        1.0F, 1.0F, 1.0F,
-        packedLight,
-        packedOverlay);
+    renderModel(poseStack, buffer, state, stickModel.get(), packedLight, packedOverlay);
 
     int seed = (int) blockEntity.getBlockPos().asLong();
     for (int slot = 0; slot < HearthPitBlockEntity.SLOT_COUNT; slot++) {
@@ -86,7 +81,7 @@ public final class HearthPitBlockEntityRenderer implements BlockEntityRenderer<H
           packedOverlay,
           poseStack,
           buffer,
-          blockEntity.getLevel(),
+          level,
           seed + slot);
       poseStack.popPose();
     }
@@ -94,7 +89,15 @@ public final class HearthPitBlockEntityRenderer implements BlockEntityRenderer<H
     poseStack.popPose();
   }
 
-  private static float rotationForNorthBasis(Direction facing) {
+  private void renderModel(
+      PoseStack poseStack, MultiBufferSource buffer, BlockState state, BakedModel model,
+      int packedLight, int packedOverlay) {
+    blockRenderer.renderModel(
+        poseStack.last(), buffer.getBuffer(Sheets.solidBlockSheet()), state, model,
+        1.0F, 1.0F, 1.0F, packedLight, packedOverlay);
+  }
+
+  static float rotationForNorthBasis(Direction facing) {
     return switch (facing) {
       case NORTH -> 0.0F;
       case SOUTH -> 180.0F;

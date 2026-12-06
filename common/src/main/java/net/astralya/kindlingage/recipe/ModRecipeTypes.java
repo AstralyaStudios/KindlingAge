@@ -3,6 +3,7 @@ package net.astralya.kindlingage.recipe;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.astralya.kindlingage.KindlingAge;
+import net.astralya.kindlingage.recipe.custom.ClayPotRecipe;
 import net.astralya.kindlingage.recipe.custom.DryingRackRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -25,6 +26,20 @@ public final class ModRecipeTypes {
                 @Override
                 public String toString() {
                   return KindlingAge.MOD_ID + ":drying";
+                }
+              });
+
+  public static final RegistrySupplier<RecipeSerializer<ClayPotRecipe>> CLAY_POT_COOKING_SERIALIZER =
+      RECIPE_SERIALIZERS.register("clay_pot_cooking", ClayPotRecipe.Serializer::new);
+
+  public static final RegistrySupplier<RecipeType<ClayPotRecipe>> CLAY_POT_COOKING =
+      RECIPE_TYPES.register(
+          "clay_pot_cooking",
+          () ->
+              new RecipeType<>() {
+                @Override
+                public String toString() {
+                  return KindlingAge.MOD_ID + ":clay_pot_cooking";
                 }
               });
 

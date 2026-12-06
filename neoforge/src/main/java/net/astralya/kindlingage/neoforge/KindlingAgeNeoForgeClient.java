@@ -28,6 +28,8 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 public final class KindlingAgeNeoForgeClient {
     private static final ModelResourceLocation HEARTH_STICK_MODEL =
             ModelResourceLocation.standalone(HearthPitBlockEntityRenderer.STICK_MODEL);
+    private static final ModelResourceLocation HEARTH_POT_SUPPORTS_MODEL =
+            ModelResourceLocation.standalone(ClayPotBlockEntityRenderer.POT_SUPPORTS_MODEL);
 
     public KindlingAgeNeoForgeClient(IEventBus modEventBus) {
         KindlingAge.initClient();
@@ -48,7 +50,10 @@ public final class KindlingAgeNeoForgeClient {
 
     private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntityTypes.THROWN_SPEAR.get(), ThrownSpearRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntityTypes.CLAY_POT.get(), ClayPotBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(
+                ModBlockEntityTypes.CLAY_POT.get(),
+                context -> new ClayPotBlockEntityRenderer(context, () ->
+                        Minecraft.getInstance().getModelManager().getModel(HEARTH_POT_SUPPORTS_MODEL)));
         event.registerBlockEntityRenderer(ModBlockEntityTypes.DRYING_RACK.get(), DryingRackBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.FISH_TRAP.get(), FishTrapBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(
@@ -59,6 +64,7 @@ public final class KindlingAgeNeoForgeClient {
 
     private static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
         event.register(HEARTH_STICK_MODEL);
+        event.register(HEARTH_POT_SUPPORTS_MODEL);
     }
 
     private static void registerMenuScreens(RegisterMenuScreensEvent event) {

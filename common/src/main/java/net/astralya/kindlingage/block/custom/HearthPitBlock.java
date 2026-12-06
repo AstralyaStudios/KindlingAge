@@ -50,6 +50,12 @@ public final class HearthPitBlock extends CampfireBlock {
         Shapes.box(0.8125D, 0.0D, 0.8125D, 1.0D, 0.1875D, 1.0D));
   }
 
+  public static boolean isLitHearth(BlockState state) {
+    return state.getBlock() instanceof HearthPitBlock
+        && state.getValue(LIT)
+        && !state.getValue(WATERLOGGED);
+  }
+
   public HearthPitBlock(Properties properties) {
     super(true, 1, properties);
   }

@@ -1,0 +1,25 @@
+{
+  "duration": 1800,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:red_mushroom"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:brown_mushroom"
+      }
+    }
+  ],
+  "liquid_color": "#926744",
+  "result": {
+    "count": 1,
+    "id": "minecraft:mushroom_stew"
+  },
+  "servings": 2,
+  "type": "kindlingage:clay_pot_cooking",
+  "water_mb": 1000
+}

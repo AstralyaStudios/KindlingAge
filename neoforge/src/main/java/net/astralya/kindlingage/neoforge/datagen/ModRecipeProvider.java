@@ -1,13 +1,19 @@
 package net.astralya.kindlingage.neoforge.datagen;
 
+import java.util.List;
+import java.util.Optional;
+import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.item.ModItems;
+import net.astralya.kindlingage.recipe.custom.ClayPotRecipe;
 import net.astralya.kindlingage.neoforge.datagen.custom.DryingRackRecipeBuilder;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.Tags;
@@ -27,6 +33,7 @@ public final class ModRecipeProvider extends RecipeProvider implements IConditio
 
     // Vanilla-style heat processing recipes.
     buildCookingRecipes(recipeOutput);
+    buildClayPotRecipes(recipeOutput);
 
     // Custom drying rack recipes with per-item durations.
     buildDryingRecipes(recipeOutput);
@@ -226,6 +233,30 @@ public final class ModRecipeProvider extends RecipeProvider implements IConditio
             ResourceLocation.fromNamespaceAndPath("kindlingage", "clay_pot_from_campfire"));
   }
 
+  private void buildClayPotRecipes(RecipeOutput recipeOutput) {
+    saveClayPotRecipe(
+        recipeOutput, "mushroom_stew", Items.MUSHROOM_STEW, 0x926744,
+        new ClayPotRecipe.Portion(Ingredient.of(Items.RED_MUSHROOM), 1),
+        new ClayPotRecipe.Portion(Ingredient.of(Items.BROWN_MUSHROOM), 1));
+    saveClayPotRecipe(
+        recipeOutput, "beetroot_soup", Items.BEETROOT_SOUP, 0xA13E45,
+        new ClayPotRecipe.Portion(Ingredient.of(Items.BEETROOT), 4));
+    saveClayPotRecipe(
+        recipeOutput, "rabbit_stew", Items.RABBIT_STEW, 0xC49A55,
+        new ClayPotRecipe.Portion(Ingredient.of(Items.RABBIT, Items.COOKED_RABBIT), 1),
+        new ClayPotRecipe.Portion(Ingredient.of(Items.POTATO, Items.BAKED_POTATO), 1),
+        new ClayPotRecipe.Portion(Ingredient.of(Items.CARROT), 1),
+        new ClayPotRecipe.Portion(Ingredient.of(Items.RED_MUSHROOM, Items.BROWN_MUSHROOM), 1));
+  }
+
+  private static void saveClayPotRecipe(
+      RecipeOutput output, String name, Item result, int liquidColor, ClayPotRecipe.Portion... ingredients) {
+    output.accept(
+        ResourceLocation.fromNamespaceAndPath(KindlingAge.MOD_ID, name + "_from_clay_pot"),
+        new ClayPotRecipe(List.of(ingredients), new ItemStack(result), 1000, 1800, 2, Optional.of(liquidColor)),
+        null);
+  }
+
   private void buildDryingRecipes(RecipeOutput recipeOutput) {
     DryingRackRecipeBuilder.drying(
             RecipeCategory.FOOD,
@@ -259,12 +290,12 @@ public final class ModRecipeProvider extends RecipeProvider implements IConditio
             ResourceLocation.fromNamespaceAndPath("kindlingage", "kelp_to_dried_kelp_drying"));
 
     DryingRackRecipeBuilder.drying(
-            RecipeCategory.MISC, Ingredient.of(Items.ROTTEN_FLESH), Items.LEATHER, 9600)
+            RecipeCategory.MISC, Ingredient.of(ModItems.SOAKED_HIDE.get()), Items.LEATHER, 9600)
         .unlockedBy(
-            "has_rotten_flesh",
-            inventoryTrigger(ItemPredicate.Builder.item().of(Items.ROTTEN_FLESH).build()))
+            "has_soaked_hide",
+            inventoryTrigger(ItemPredicate.Builder.item().of(ModItems.SOAKED_HIDE.get()).build()))
         .save(
             recipeOutput,
-            ResourceLocation.fromNamespaceAndPath("kindlingage", "rotten_flesh_to_leather_drying"));
+            ResourceLocation.fromNamespaceAndPath("kindlingage", "soaked_hide_to_leather_drying"));
   }
 }

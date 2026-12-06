@@ -1,8 +1,8 @@
 {
   "type": "kindlingage:drying",
-  "duration": 9600,
+  "duration": 120,
   "ingredient": {
-    "item": "minecraft:rotten_flesh"
+    "item": "kindlingage:soaked_hide"
   },
   "result": {
     "count": 1,
