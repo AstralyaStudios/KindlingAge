@@ -23,18 +23,23 @@ final class KindlingAgeFabricConfig {
 
     static void init() {
         Path configPath = FabricLoader.getInstance().getConfigDir().resolve(FILE_NAME);
-        KindlingAgeCommonConfig.Values values = read(configPath);
+        KindlingAgeCommonConfig.Values values;
+        try {
+            values = read(configPath);
+        } catch (IOException | IllegalArgumentException exception) {
+            KindlingAge.LOGGER.error("Failed to read Fabric config from {}. Using defaults.", configPath, exception);
+            KindlingAgeConfig.reset();
+            return;
+        }
         KindlingAgeConfig.apply(values);
         write(configPath, KindlingAgeConfig.snapshot());
     }
 
-    private static KindlingAgeCommonConfig.Values read(Path configPath) {
+    private static KindlingAgeCommonConfig.Values read(Path configPath) throws IOException {
         Properties properties = new Properties();
         if (Files.exists(configPath)) {
             try (InputStream inputStream = Files.newInputStream(configPath)) {
                 properties.load(inputStream);
-            } catch (IOException exception) {
-                KindlingAge.LOGGER.error("Failed to read Fabric config from {}", configPath, exception);
             }
         }
 
@@ -42,7 +47,6 @@ final class KindlingAgeFabricConfig {
         return new KindlingAgeCommonConfig.Values(
                 getDouble(properties, HuntingSpearItem.CONFIG_CATEGORY + "." + HuntingSpearItem.CONFIG_SMALL_GAME_DAMAGE_MULTIPLIER_KEY, defaults.huntingSpearSmallGameDamageMultiplier()),
                 getDouble(properties, HuntingSpearItem.CONFIG_CATEGORY + "." + HuntingSpearItem.CONFIG_SMALL_GAME_DAMAGE_BONUS_KEY, defaults.huntingSpearSmallGameDamageBonus()),
-                getInt(properties, ClayPotBlockEntity.CONFIG_CATEGORY + "." + ClayPotBlockEntity.CONFIG_CAPACITY_MB_KEY, defaults.clayPotCapacityMb()),
                 getInt(properties, ClayPotBlockEntity.CONFIG_CATEGORY + "." + ClayPotBlockEntity.CONFIG_WET_DURATION_KEY, defaults.wetClayPotDuration()),
                 getInt(properties, FishTrapBlockEntity.CONFIG_CATEGORY + "." + FishTrapBlockEntity.CONFIG_CATCH_INTERVAL_KEY, defaults.fishTrapCatchInterval()),
                 getBoolean(properties, KindlingAgeConfig.PROGRESSION_CONFIG_CATEGORY + "." + KindlingAgeConfig.PREVENT_HAND_BREAKING_LOGS_KEY, defaults.preventHandBreakingLogs()),
@@ -54,7 +58,6 @@ final class KindlingAgeFabricConfig {
         Properties properties = new Properties();
         properties.setProperty(HuntingSpearItem.CONFIG_CATEGORY + "." + HuntingSpearItem.CONFIG_SMALL_GAME_DAMAGE_MULTIPLIER_KEY, Double.toString(values.huntingSpearSmallGameDamageMultiplier()));
         properties.setProperty(HuntingSpearItem.CONFIG_CATEGORY + "." + HuntingSpearItem.CONFIG_SMALL_GAME_DAMAGE_BONUS_KEY, Double.toString(values.huntingSpearSmallGameDamageBonus()));
-        properties.setProperty(ClayPotBlockEntity.CONFIG_CATEGORY + "." + ClayPotBlockEntity.CONFIG_CAPACITY_MB_KEY, Integer.toString(values.clayPotCapacityMb()));
         properties.setProperty(ClayPotBlockEntity.CONFIG_CATEGORY + "." + ClayPotBlockEntity.CONFIG_WET_DURATION_KEY, Integer.toString(values.wetClayPotDuration()));
         properties.setProperty(FishTrapBlockEntity.CONFIG_CATEGORY + "." + FishTrapBlockEntity.CONFIG_CATCH_INTERVAL_KEY, Integer.toString(values.fishTrapCatchInterval()));
         properties.setProperty(KindlingAgeConfig.PROGRESSION_CONFIG_CATEGORY + "." + KindlingAgeConfig.PREVENT_HAND_BREAKING_LOGS_KEY, Boolean.toString(values.preventHandBreakingLogs()));

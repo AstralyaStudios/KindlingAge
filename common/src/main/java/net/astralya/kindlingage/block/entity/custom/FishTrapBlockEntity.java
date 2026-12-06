@@ -40,7 +40,7 @@ public final class FishTrapBlockEntity extends BlockEntity {
   public static final double FISH_RENDER_X = (BASE_MIN + BASE_SPLIT_X) * 0.5D;
   public static final double PILE_RENDER_Z = (BASE_MIN + BASE_MAX) * 0.5D;
   public static final double PILE_RENDER_Y = 0.203125D;
-  private static int catchInterval = DEFAULT_CATCH_INTERVAL;
+  private static volatile int catchInterval = DEFAULT_CATCH_INTERVAL;
 
   private int baitCount;
   private int catchCount;

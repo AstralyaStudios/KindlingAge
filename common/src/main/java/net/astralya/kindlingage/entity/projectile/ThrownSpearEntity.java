@@ -14,6 +14,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -58,38 +59,37 @@ public final class ThrownSpearEntity extends AbstractArrow {
     Entity owner = this.getOwner();
     int loyalty = this.entityData.get(ID_LOYALTY);
 
-    if (loyalty > 0 && (this.dealtDamage || this.noPhysics)) {
-      if (owner == null || !owner.isAlive()) {
-        if (!this.level().isClientSide && this.pickup == Pickup.ALLOWED) {
-          this.spawnAtLocation(this.getPickupItem(), 0.1F);
+    if (loyalty > 0 && (this.dealtDamage || this.isNoPhysics())) {
+      if (owner == null || !owner.isAlive() || owner.isSpectator() || owner.level() != this.level()) {
+        if (this.level() instanceof ServerLevel serverLevel) {
+          if (this.pickup == Pickup.ALLOWED) {
+            ItemEntity droppedSpear =
+                new ItemEntity(
+                    serverLevel, this.getX(), this.getY() + 0.1D, this.getZ(), this.getPickupItem());
+            droppedSpear.setDefaultPickUpDelay();
+            if (!serverLevel.addFreshEntity(droppedSpear)) {
+              return;
+            }
+          }
+          this.discard();
+          return;
+        }
+      } else {
+        this.setNoPhysics(true);
+
+        Vec3 offset = owner.getEyePosition().subtract(this.position());
+        this.setPosRaw(this.getX(), this.getY() + offset.y * 0.008D * loyalty, this.getZ());
+
+        if (this.level().isClientSide) {
+          this.yOld = this.getY();
         }
 
-        this.discard();
-        return;
-      }
+        this.setDeltaMovement(
+            this.getDeltaMovement().scale(0.94D).add(offset.normalize().scale(0.065D * loyalty)));
 
-      this.noPhysics = true;
-
-      Vec3 offset = owner.getEyePosition().subtract(this.position());
-      this.setPosRaw(this.getX(), this.getY() + offset.y * 0.008D * loyalty, this.getZ());
-
-      if (this.level().isClientSide) {
-        this.yOld = this.getY();
-      }
-
-      double acceleration =
-          this.level() instanceof ServerLevel serverLevel
-              ? EnchantmentHelper.getTridentReturnToOwnerAcceleration(
-                  serverLevel, this.getWeaponItem(), this)
-              : loyalty;
-
-      this.setDeltaMovement(
-          this.getDeltaMovement()
-              .scale(0.94D)
-              .add(offset.normalize().scale(0.065D * acceleration)));
-
-      if (this.clientSideReturnSpearTickCount++ == 0) {
-        this.playSound(SoundEvents.TRIDENT_RETURN, 10.0F, 1.0F);
+        if (this.clientSideReturnSpearTickCount++ == 0) {
+          this.playSound(SoundEvents.TRIDENT_RETURN, 10.0F, 1.0F);
+        }
       }
     }
 
@@ -107,7 +107,17 @@ public final class ThrownSpearEntity extends AbstractArrow {
   }
 
   @Override
+  protected EntityHitResult findHitEntity(Vec3 start, Vec3 end) {
+    return this.dealtDamage ? null : super.findHitEntity(start, end);
+  }
+
+  @Override
   protected void onHitEntity(EntityHitResult result) {
+    if (!(this.level() instanceof ServerLevel serverLevel) || this.dealtDamage) {
+      return;
+    }
+
+    this.dealtDamage = true;
     Entity entity = result.getEntity();
     Entity owner = this.getOwner();
     DamageSource damageSource = this.damageSources().trident(this, owner == null ? this : owner);
@@ -119,37 +129,30 @@ public final class ThrownSpearEntity extends AbstractArrow {
       damage = (float) (damage * multiplier + bonus);
     }
 
+    ItemStack weapon = this.getWeaponItem();
+    if (weapon == null) {
+      weapon = this.getPickupItem();
+    }
+    damage = EnchantmentHelper.modifyDamage(serverLevel, weapon, entity, damageSource, damage);
     if (entity.hurt(damageSource, damage)) {
+      EnchantmentHelper.doPostAttackEffectsWithItemSource(serverLevel, entity, damageSource, weapon);
       if (entity instanceof LivingEntity livingTarget) {
+        this.doKnockback(livingTarget, damageSource);
         this.doPostHurtEffects(livingTarget);
-
-        if (owner instanceof LivingEntity && this.level() instanceof ServerLevel serverLevel) {
-          EnchantmentHelper.doPostAttackEffects(serverLevel, livingTarget, damageSource);
-          EnchantmentHelper.modifyKnockback(
-              serverLevel, this.getWeaponItem(), livingTarget, damageSource, 0.0F);
-        }
       }
 
       this.playSound(SoundEvents.TRIDENT_HIT, 1.0F, 1.0F);
     }
 
-    this.dealtDamage = true;
     this.setDeltaMovement(this.getDeltaMovement().scale(0.01D));
   }
 
   @Override
   protected boolean tryPickup(Player player) {
-    return super.tryPickup(player)
-        || this.noPhysics
-            && this.ownedBy(player)
-            && player.getInventory().add(this.getPickupItem());
-  }
-
-  @Override
-  public void playerTouch(Player player) {
-    if (!this.level().isClientSide && (this.inGround || this.dealtDamage || this.noPhysics)) {
-      super.playerTouch(player);
-    }
+    return !player.isSpectator()
+        && (!this.isNoPhysics() || this.ownedBy(player))
+        && (this.pickup != Pickup.ALLOWED || player.getInventory().getFreeSlot() >= 0)
+        && super.tryPickup(player);
   }
 
   @Override
@@ -179,13 +182,13 @@ public final class ThrownSpearEntity extends AbstractArrow {
   public void readAdditionalSaveData(CompoundTag tag) {
     super.readAdditionalSaveData(tag);
     this.dealtDamage = tag.getBoolean("DealtDamage");
-    this.updateLoyaltyFromItem(this.getWeaponItem());
+    this.updateLoyaltyFromItem(this.getPickupItem());
   }
 
   private void updateLoyaltyFromItem(ItemStack stack) {
     if (this.level() instanceof ServerLevel serverLevel) {
       int loyalty = EnchantmentHelper.getTridentReturnToOwnerAcceleration(serverLevel, stack, this);
-      this.entityData.set(ID_LOYALTY, (byte) Math.min(127, loyalty));
+      this.entityData.set(ID_LOYALTY, (byte) Math.clamp(loyalty, 0, Byte.MAX_VALUE));
     }
   }
 }

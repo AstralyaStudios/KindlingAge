@@ -9,8 +9,8 @@ public final class KindlingAgeConfig {
   public static final String PREVENT_HAND_BREAKING_LOGS_KEY = "preventHandBreakingLogs";
   public static final String REED_MAT_ALLOWS_SLEEPING_KEY = "reedMatAllowsSleeping";
 
-  private static boolean preventHandBreakingLogs = false;
-  private static boolean reedMatAllowsSleeping = false;
+  private static volatile boolean preventHandBreakingLogs = false;
+  private static volatile boolean reedMatAllowsSleeping = false;
 
   private KindlingAgeConfig() {}
 
@@ -19,7 +19,7 @@ public final class KindlingAgeConfig {
     HuntingSpearItem.applyConfig(
         sanitized.huntingSpearSmallGameDamageMultiplier(),
         sanitized.huntingSpearSmallGameDamageBonus());
-    ClayPotBlockEntity.applyConfig(sanitized.clayPotCapacityMb(), sanitized.wetClayPotDuration());
+    ClayPotBlockEntity.applyConfig(sanitized.wetClayPotDuration());
     FishTrapBlockEntity.applyConfig(sanitized.fishTrapCatchInterval());
     preventHandBreakingLogs = sanitized.preventHandBreakingLogs();
     reedMatAllowsSleeping = sanitized.reedMatAllowsSleeping();
@@ -33,7 +33,6 @@ public final class KindlingAgeConfig {
     return new KindlingAgeCommonConfig.Values(
         HuntingSpearItem.getSmallGameDamageMultiplier(),
         HuntingSpearItem.getSmallGameDamageBonus(),
-        ClayPotBlockEntity.getCapacityMb(),
         ClayPotBlockEntity.getWetClayPotDuration(),
         FishTrapBlockEntity.getCatchInterval(),
         preventHandBreakingLogs,
@@ -46,10 +45,6 @@ public final class KindlingAgeConfig {
 
   public static double huntingSpearSmallGameDamageBonus() {
     return HuntingSpearItem.getSmallGameDamageBonus();
-  }
-
-  public static int clayPotCapacityMb() {
-    return ClayPotBlockEntity.getCapacityMb();
   }
 
   public static int wetClayPotDuration() {

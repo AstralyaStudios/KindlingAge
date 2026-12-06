@@ -1,5 +1,6 @@
 package net.astralya.kindlingage.item.custom;
 
+import net.astralya.kindlingage.block.custom.ClayPotBlock;
 import net.astralya.kindlingage.block.entity.custom.ClayPotBlockEntity;
 import net.astralya.kindlingage.item.ModItems;
 import net.minecraft.core.BlockPos;
@@ -12,13 +13,16 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -51,38 +55,49 @@ public final class ReedScoopItem extends Item {
       return InteractionResultHolder.fail(stack);
     }
 
-    if (!level.isClientSide) {
-      if (tryFillFromClayPot(level, pos, player, hand, stack)) {
-        playWoodFillSound(level, pos, player);
-        return InteractionResultHolder.success(player.getItemInHand(hand));
-      }
-
-      BlockState state = level.getBlockState(pos);
-      if (!state.getFluidState().is(Fluids.WATER) || !state.getFluidState().isSource()) {
-        return InteractionResultHolder.pass(stack);
-      }
-
-      level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-      setFilledInHand(player, hand, stack);
-      playWoodFillSound(level, pos, player);
-      return InteractionResultHolder.success(player.getItemInHand(hand));
+    BlockState state = level.getBlockState(pos);
+    if (!state.getFluidState().is(Fluids.WATER)
+        || !state.getFluidState().isSource()
+        || !(state.getBlock() instanceof BucketPickup pickup)) {
+      return InteractionResultHolder.pass(stack);
+    }
+    if (!state.is(Blocks.WATER) && !canDrainWaterloggedBlock(level, pos, state)) {
+      return InteractionResultHolder.pass(stack);
     }
 
-    return InteractionResultHolder.sidedSuccess(stack, true);
+    if (level.isClientSide) {
+      return InteractionResultHolder.success(stack);
+    }
+
+    if (pickup.pickupBlock(player, level, pos, state).isEmpty()) {
+      return InteractionResultHolder.fail(stack);
+    }
+
+    playWoodFillSound(level, pos);
+    return InteractionResultHolder.consume(fillScoop(player, stack));
+  }
+
+  private static boolean canDrainWaterloggedBlock(Level level, BlockPos pos, BlockState state) {
+    return state.hasProperty(BlockStateProperties.WATERLOGGED)
+        && state.getValue(BlockStateProperties.WATERLOGGED)
+        && state.setValue(BlockStateProperties.WATERLOGGED, false).canSurvive(level, pos);
   }
 
   @Override
   public InteractionResult useOn(UseOnContext context) {
-    if (!filled) {
-      return InteractionResult.PASS;
-    }
-
     Level level = context.getLevel();
     Player player = context.getPlayer();
     InteractionHand hand = context.getHand();
     ItemStack stack = context.getItemInHand();
     BlockPos clickedPos = context.getClickedPos();
     Direction face = context.getClickedFace();
+    BlockEntity blockEntity = level.getBlockEntity(clickedPos);
+    boolean curedPot = level.getBlockState(clickedPos).getBlock() instanceof ClayPotBlock;
+    boolean potTarget = curedPot || blockEntity instanceof ClayPotBlockEntity;
+
+    if (!filled && !potTarget) {
+      return InteractionResult.PASS;
+    }
 
     if (player != null
         && (!level.mayInteract(player, clickedPos)
@@ -90,22 +105,26 @@ public final class ReedScoopItem extends Item {
       return InteractionResult.FAIL;
     }
 
-    if (!level.isClientSide) {
-      if (tryEmptyIntoClayPot(level, clickedPos)) {
-        playWoodEmptySound(level, clickedPos, player);
-
-        if (player != null) {
-          consumeFilledScoop(player, hand);
-        }
-
+    if (potTarget) {
+      if (player == null || !curedPot) {
+        return InteractionResult.FAIL;
+      }
+      if (level.isClientSide) {
         return InteractionResult.SUCCESS;
       }
-    } else {
-      BlockEntity blockEntity = level.getBlockEntity(clickedPos);
-      if (blockEntity instanceof ClayPotBlockEntity) {
-        playWoodEmptySound(level, clickedPos, player);
-        return InteractionResult.SUCCESS;
+      if (!(blockEntity instanceof ClayPotBlockEntity pot)
+          || !(filled ? pot.fillWater(SCOOP_MB) : pot.drainWater(SCOOP_MB))) {
+        return InteractionResult.FAIL;
       }
+
+      if (filled) {
+        stack.consume(1, player);
+        playWoodEmptySound(level, clickedPos);
+      } else {
+        player.setItemInHand(hand, fillScoop(player, stack));
+        playWoodFillSound(level, clickedPos);
+      }
+      return InteractionResult.CONSUME;
     }
 
     BlockPos placePos = clickedPos.relative(face);
@@ -115,86 +134,54 @@ public final class ReedScoopItem extends Item {
     }
 
     BlockState placeState = level.getBlockState(placePos);
-    boolean placed;
+    boolean canReplace = placeState.canBeReplaced(Fluids.WATER);
+    LiquidBlockContainer container =
+        placeState.getBlock() instanceof LiquidBlockContainer liquidContainer
+            ? liquidContainer
+            : null;
+    boolean canWaterlog =
+        container != null
+            && container.canPlaceLiquid(player, level, placePos, placeState, Fluids.WATER);
 
+    if (!canReplace && !canWaterlog) {
+      return InteractionResult.FAIL;
+    }
     if (level.isClientSide) {
-      placed =
-          placeState.canBeReplaced(Fluids.WATER)
-              || placeState.getBlock() instanceof LiquidBlockContainer;
-      if (placed) {
-        playWoodEmptySound(level, placePos, player);
-      }
-    } else {
-      placed = false;
-
-      if (placeState.canBeReplaced(Fluids.WATER)) {
-        placed = level.setBlock(placePos, Fluids.WATER.defaultFluidState().createLegacyBlock(), 3);
-      } else if (placeState.getBlock() instanceof LiquidBlockContainer container) {
-        placed =
-            container.placeLiquid(level, placePos, placeState, Fluids.WATER.defaultFluidState());
-      }
-
-      if (placed) {
-        playWoodEmptySound(level, placePos, player);
-
-        if (player != null) {
-          consumeFilledScoop(player, hand);
-        }
-      }
+      return InteractionResult.SUCCESS;
     }
 
-    return placed ? InteractionResult.sidedSuccess(level.isClientSide) : InteractionResult.FAIL;
+    boolean placed =
+        canReplace
+            ? level.setBlock(placePos, Fluids.WATER.defaultFluidState().createLegacyBlock(), 3)
+            : container.placeLiquid(level, placePos, placeState, Fluids.WATER.defaultFluidState());
+    if (!placed) {
+      return InteractionResult.FAIL;
+    }
+
+    if (player != null) {
+      stack.consume(1, player);
+    }
+    playWoodEmptySound(level, placePos);
+    return InteractionResult.CONSUME;
   }
 
-  private static boolean tryFillFromClayPot(
-      Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack scoop) {
-    BlockEntity blockEntity = level.getBlockEntity(pos);
-    if (!(blockEntity instanceof ClayPotBlockEntity pot)) {
-      return false;
-    }
-
-    if (pot.drainWater(SCOOP_MB) != SCOOP_MB) {
-      return false;
-    }
-
-    setFilledInHand(player, hand, scoop);
-    return true;
-  }
-
-  private static boolean tryEmptyIntoClayPot(Level level, BlockPos pos) {
-    BlockEntity blockEntity = level.getBlockEntity(pos);
-    if (!(blockEntity instanceof ClayPotBlockEntity pot)) {
-      return false;
-    }
-
-    return pot.fillWater(SCOOP_MB) == SCOOP_MB;
-  }
-
-  private static void setFilledInHand(Player player, InteractionHand hand, ItemStack current) {
+  private static ItemStack fillScoop(Player player, ItemStack current) {
     if (player.getAbilities().instabuild) {
-      return;
+      return current;
     }
 
     ItemStack filledStack = new ItemStack(ModItems.WATER_REED_SCOOP.get());
     filledStack.setDamageValue(current.getDamageValue());
-    player.setItemInHand(hand, filledStack);
+    return ItemUtils.createFilledResult(current, player, filledStack);
   }
 
-  private static void consumeFilledScoop(Player player, InteractionHand hand) {
-    if (player.getAbilities().instabuild) {
-      return;
-    }
-
-    player.setItemInHand(hand, ItemStack.EMPTY);
+  private static void playWoodFillSound(Level level, BlockPos pos) {
+    level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 0.9F, 1.05F);
+    level.playSound(null, pos, SoundEvents.BAMBOO_HIT, SoundSource.PLAYERS, 0.6F, 1.2F);
   }
 
-  private static void playWoodFillSound(Level level, BlockPos pos, Player player) {
-    level.playSound(player, pos, SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 0.9F, 1.05F);
-    level.playSound(player, pos, SoundEvents.BAMBOO_HIT, SoundSource.PLAYERS, 0.6F, 1.2F);
-  }
-
-  private static void playWoodEmptySound(Level level, BlockPos pos, Player player) {
-    level.playSound(player, pos, SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.9F, 1.05F);
-    level.playSound(player, pos, SoundEvents.BAMBOO_HIT, SoundSource.PLAYERS, 0.6F, 0.95F);
+  private static void playWoodEmptySound(Level level, BlockPos pos) {
+    level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.9F, 1.05F);
+    level.playSound(null, pos, SoundEvents.BAMBOO_HIT, SoundSource.PLAYERS, 0.6F, 0.95F);
   }
 }

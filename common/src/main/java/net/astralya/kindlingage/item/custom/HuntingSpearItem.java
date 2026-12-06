@@ -2,6 +2,8 @@ package net.astralya.kindlingage.item.custom;
 
 import net.astralya.kindlingage.entity.projectile.ThrownSpearEntity;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -9,6 +11,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -40,8 +43,8 @@ public class HuntingSpearItem extends Item {
 
   private static final ResourceLocation ENTITY_REACH_ID =
       ResourceLocation.fromNamespaceAndPath("kindlingage", "hunting_spear_entity_reach");
-  private static double smallGameDamageMultiplier = DEFAULT_SMALL_GAME_DAMAGE_MULTIPLIER;
-  private static double smallGameDamageBonus = DEFAULT_SMALL_GAME_DAMAGE_BONUS;
+  private static volatile double smallGameDamageMultiplier = DEFAULT_SMALL_GAME_DAMAGE_MULTIPLIER;
+  private static volatile double smallGameDamageBonus = DEFAULT_SMALL_GAME_DAMAGE_BONUS;
 
   public HuntingSpearItem(Properties properties) {
     super(properties);
@@ -90,45 +93,45 @@ public class HuntingSpearItem extends Item {
       return InteractionResultHolder.fail(stack);
     }
 
-    if (!level.isClientSide) {
+    if (level instanceof ServerLevel serverLevel) {
       ItemStack thrownStack = stack.copyWithCount(1);
+      boolean creative = player.getAbilities().instabuild;
 
-      if (thrownStack.isDamageableItem()) {
-        int newDamage = thrownStack.getDamageValue() + 1;
-        if (newDamage < thrownStack.getMaxDamage()) {
-          thrownStack.setDamageValue(newDamage);
+      if (!creative) {
+        thrownStack.hurtAndBreak(
+            1,
+            serverLevel,
+            player instanceof ServerPlayer serverPlayer ? serverPlayer : null,
+            item -> {});
+        if (thrownStack.isEmpty()) {
+          return InteractionResultHolder.fail(stack);
         }
       }
 
-      ThrownSpearEntity spear = new ThrownSpearEntity(level, player, thrownStack);
+      ThrownSpearEntity spear = new ThrownSpearEntity(serverLevel, player, thrownStack);
       spear.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, SHOOT_POWER, 1.0F);
       spear.setPosRaw(player.getX(), player.getEyeY() - 0.5D, player.getZ());
       spear.pickup =
-          player.getAbilities().instabuild
-              ? AbstractArrow.Pickup.CREATIVE_ONLY
-              : AbstractArrow.Pickup.ALLOWED;
+          creative ? AbstractArrow.Pickup.CREATIVE_ONLY : AbstractArrow.Pickup.ALLOWED;
 
-      level.addFreshEntity(spear);
+      if (!serverLevel.addFreshEntity(spear)) {
+        return InteractionResultHolder.fail(stack);
+      }
       level.playSound(
           null, spear, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
 
-      if (!player.getAbilities().instabuild) {
-        player.setItemInHand(hand, ItemStack.EMPTY);
-      }
+      stack.consume(1, player);
 
       ItemCooldowns cooldowns = player.getCooldowns();
       cooldowns.addCooldown(this, COOLDOWN_TICKS);
+      player.awardStat(Stats.ITEM_USED.get(this));
     }
 
-    player.awardStat(Stats.ITEM_USED.get(this));
     return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
   }
 
   @Override
-  public void postHurtEnemy(
-      ItemStack stack,
-      net.minecraft.world.entity.LivingEntity target,
-      net.minecraft.world.entity.LivingEntity attacker) {
+  public void postHurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
     stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
   }
 

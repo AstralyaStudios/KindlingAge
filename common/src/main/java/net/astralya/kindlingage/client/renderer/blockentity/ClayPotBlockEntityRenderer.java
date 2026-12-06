@@ -164,18 +164,7 @@ public final class ClayPotBlockEntityRenderer implements BlockEntityRenderer<Cla
     float minY = 4.02F / 16.0F;
     float maxY = 7.02F / 16.0F;
 
-    int capacity = ClayPotBlockEntity.getCapacityMb();
-    if (capacity <= 0) {
-      capacity = 1;
-    }
-
-    float t = waterMb / (float) capacity;
-    if (t < 0.0F) {
-      t = 0.0F;
-    }
-    if (t > 1.0F) {
-      t = 1.0F;
-    }
+    float t = Math.clamp(waterMb / (float) ClayPotBlockEntity.CAPACITY_MB, 0.0F, 1.0F);
 
     return minY + (maxY - minY) * t;
   }

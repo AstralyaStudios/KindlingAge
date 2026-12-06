@@ -14,16 +14,16 @@ import net.astralya.kindlingage.entity.ModEntityTypes;
 import net.astralya.kindlingage.screen.ModMenuTypes;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
+@Mod(value = KindlingAge.MOD_ID, dist = Dist.CLIENT)
 public final class KindlingAgeNeoForgeClient {
-    private KindlingAgeNeoForgeClient() {
-    }
-
-    public static void init(IEventBus modEventBus) {
+    public KindlingAgeNeoForgeClient(IEventBus modEventBus) {
         KindlingAge.initClient();
         modEventBus.addListener(KindlingAgeNeoForgeClient::onClientSetup);
         modEventBus.addListener(KindlingAgeNeoForgeClient::registerEntityRenderers);
