@@ -2,35 +2,43 @@ package net.astralya.kindlingage.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import java.util.function.Supplier;
+import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.block.entity.custom.HearthPitBlockEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
-public final class HearthPitBlockEntityRenderer
-    implements BlockEntityRenderer<HearthPitBlockEntity> {
-  private static final float ITEM_SCALE = 0.5F;
+public final class HearthPitBlockEntityRenderer implements BlockEntityRenderer<HearthPitBlockEntity> {
+  public static final ResourceLocation STICK_MODEL =
+      ResourceLocation.fromNamespaceAndPath(KindlingAge.MOD_ID, "block/hearth_pit_cooking_stick");
 
-  private static final float ITEM_1_X = 4.0F / 16.0F;
-  private static final float ITEM_1_Y = 1.0F / 16.0F;
-  private static final float ITEM_1_Z = 9.0F / 16.0F;
-
-  private static final float ITEM_2_X = 11.0F / 16.0F;
-  private static final float ITEM_2_Y = 1.0F / 16.0F;
-  private static final float ITEM_2_Z = 8.0F / 16.0F;
-
-  private static final float ITEM_1_TILT = -17.5F;
-  private static final float ITEM_2_TILT = 10.0F;
+  private static final float STICK_Y = 5.5F / 16.0F;
+  private static final float STICK_Z = 0.5F;
+  private static final float[] SLOT_X = {5.0F / 16.0F, 11.0F / 16.0F};
+  private static final float[] SLOT_YAW = {65.0F, 115.0F};
+  private static final float[] SLOT_TILT = {-17.5F, 10.0F};
+  private static final float ITEM_SCALE = 0.4F;
 
   private final ItemRenderer itemRenderer;
+  private final ModelBlockRenderer blockRenderer;
+  private final Supplier<BakedModel> stickModel;
 
-  public HearthPitBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
+  public HearthPitBlockEntityRenderer(
+      BlockEntityRendererProvider.Context context, Supplier<BakedModel> stickModel) {
     this.itemRenderer = context.getItemRenderer();
+    this.blockRenderer = context.getBlockRenderDispatcher().getModelRenderer();
+    this.stickModel = stickModel;
   }
 
   @Override
@@ -41,74 +49,47 @@ public final class HearthPitBlockEntityRenderer
       MultiBufferSource buffer,
       int packedLight,
       int packedOverlay) {
-    Direction facing = blockEntity.getBlockState().getValue(CampfireBlock.FACING);
-    int seed = (int) blockEntity.getBlockPos().asLong();
-
-    ItemStack first = blockEntity.getItems().get(0);
-    if (!first.isEmpty()) {
-      renderItem(
-          blockEntity,
-          poseStack,
-          buffer,
-          packedLight,
-          packedOverlay,
-          facing,
-          first,
-          ITEM_1_X,
-          ITEM_1_Y,
-          ITEM_1_Z,
-          ITEM_1_TILT,
-          seed);
+    if (blockEntity.getItems().stream().allMatch(ItemStack::isEmpty)) {
+      return;
     }
 
-    ItemStack second = blockEntity.getItems().get(1);
-    if (!second.isEmpty()) {
-      renderItem(
-          blockEntity,
-          poseStack,
-          buffer,
-          packedLight,
-          packedOverlay,
-          facing,
-          second,
-          ITEM_2_X,
-          ITEM_2_Y,
-          ITEM_2_Z,
-          ITEM_2_TILT,
-          seed + 1);
-    }
-  }
-
-  private void renderItem(
-      HearthPitBlockEntity blockEntity,
-      PoseStack poseStack,
-      MultiBufferSource buffer,
-      int packedLight,
-      int packedOverlay,
-      Direction facing,
-      ItemStack stack,
-      float x,
-      float y,
-      float z,
-      float zTilt,
-      int seed) {
+    BlockState state = blockEntity.getBlockState();
+    Direction facing = state.getValue(CampfireBlock.FACING);
     poseStack.pushPose();
-    poseStack.translate(0.5F, 0.0F, 0.5F);
-    poseStack.mulPose(Axis.YP.rotationDegrees(rotationForNorthBasis(facing)));
-    poseStack.translate(x - 0.5F, y, z - 0.5F);
-    poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-    poseStack.mulPose(Axis.ZP.rotationDegrees(zTilt));
-    poseStack.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
+    poseStack.rotateAround(Axis.YP.rotationDegrees(rotationForNorthBasis(facing)), 0.5F, 0.0F, 0.5F);
 
-    itemRenderer.renderStatic(
-        stack,
-        ItemDisplayContext.FIXED,
+    blockRenderer.renderModel(
+        poseStack.last(),
+        buffer.getBuffer(Sheets.solidBlockSheet()),
+        state,
+        stickModel.get(),
+        1.0F, 1.0F, 1.0F,
         packedLight,
-        packedOverlay,
-        poseStack,
-        buffer,
-        blockEntity.getLevel(),
-        seed);
+        packedOverlay);
+
+    int seed = (int) blockEntity.getBlockPos().asLong();
+    for (int slot = 0; slot < HearthPitBlockEntity.SLOT_COUNT; slot++) {
+      ItemStack stack = blockEntity.getItems().get(slot);
+      if (stack.isEmpty()) {
+        continue;
+      }
+
+      poseStack.pushPose();
+      poseStack.translate(SLOT_X[slot], STICK_Y, STICK_Z);
+      poseStack.mulPose(Axis.YP.rotationDegrees(SLOT_YAW[slot]));
+      poseStack.mulPose(Axis.ZP.rotationDegrees(SLOT_TILT[slot]));
+      poseStack.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
+      itemRenderer.renderStatic(
+          stack,
+          ItemDisplayContext.NONE,
+          packedLight,
+          packedOverlay,
+          poseStack,
+          buffer,
+          blockEntity.getLevel(),
+          seed + slot);
+      poseStack.popPose();
+    }
 
     poseStack.popPose();
   }

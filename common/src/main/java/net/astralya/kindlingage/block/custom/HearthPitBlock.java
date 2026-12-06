@@ -1,6 +1,7 @@
 package net.astralya.kindlingage.block.custom;
 
 import com.mojang.serialization.MapCodec;
+import java.util.Optional;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.block.entity.custom.HearthPitBlockEntity;
 import net.astralya.kindlingage.item.ModItems;
@@ -11,14 +12,13 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -100,23 +101,22 @@ public final class HearthPitBlock extends CampfireBlock {
         return ItemInteractionResult.sidedSuccess(true);
       }
 
-      if (state.getValue(WATERLOGGED)) {
-        return ItemInteractionResult.CONSUME;
-      }
-
       if (hearthPit.addKindling(player, stack)) {
-        level.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.8F, 1.0F);
+        boolean wasLit = state.getValue(LIT);
+        level.playSound(
+            null,
+            pos,
+            wasLit ? SoundEvents.CAMPFIRE_CRACKLE : SoundEvents.FLINTANDSTEEL_USE,
+            SoundSource.BLOCKS,
+            wasLit ? 0.45F : 0.8F,
+            1.0F);
         player.awardStat(Stats.INTERACT_WITH_CAMPFIRE);
       }
 
       return ItemInteractionResult.CONSUME;
     }
 
-    if (!(player instanceof LivingEntity livingEntity)) {
-      return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-    }
-
-    java.util.Optional<RecipeHolder<CampfireCookingRecipe>> recipe =
+    Optional<RecipeHolder<CampfireCookingRecipe>> recipe =
         hearthPit.getCookableRecipe(stack);
     if (recipe.isEmpty()) {
       return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -127,7 +127,7 @@ public final class HearthPitBlock extends CampfireBlock {
     }
 
     int cookTime = HearthPitBlockEntity.adjustedCookTime(recipe.get().value().getCookingTime());
-    if (hearthPit.placeFood(livingEntity, stack, cookTime)) {
+    if (hearthPit.placeFood(player, stack, cookTime)) {
       player.awardStat(Stats.INTERACT_WITH_CAMPFIRE);
       return ItemInteractionResult.SUCCESS;
     }
@@ -140,9 +140,9 @@ public final class HearthPitBlock extends CampfireBlock {
       LevelAccessor level,
       BlockPos pos,
       BlockState state,
-      net.minecraft.world.level.material.FluidState fluidState) {
+      FluidState fluidState) {
     boolean placed = super.placeLiquid(level, pos, state, fluidState);
-    if (placed) {
+    if (placed && !level.isClientSide()) {
       BlockEntity blockEntity = level.getBlockEntity(pos);
       if (blockEntity instanceof HearthPitBlockEntity hearthPit) {
         hearthPit.extinguish();

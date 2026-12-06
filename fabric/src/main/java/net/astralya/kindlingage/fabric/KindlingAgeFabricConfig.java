@@ -49,8 +49,7 @@ final class KindlingAgeFabricConfig {
                 getDouble(properties, HuntingSpearItem.CONFIG_CATEGORY + "." + HuntingSpearItem.CONFIG_SMALL_GAME_DAMAGE_BONUS_KEY, defaults.huntingSpearSmallGameDamageBonus()),
                 getInt(properties, ClayPotBlockEntity.CONFIG_CATEGORY + "." + ClayPotBlockEntity.CONFIG_WET_DURATION_KEY, defaults.wetClayPotDuration()),
                 getInt(properties, FishTrapBlockEntity.CONFIG_CATEGORY + "." + FishTrapBlockEntity.CONFIG_CATCH_INTERVAL_KEY, defaults.fishTrapCatchInterval()),
-                getBoolean(properties, KindlingAgeConfig.PROGRESSION_CONFIG_CATEGORY + "." + KindlingAgeConfig.PREVENT_HAND_BREAKING_LOGS_KEY, defaults.preventHandBreakingLogs()),
-                getBoolean(properties, KindlingAgeConfig.PROGRESSION_CONFIG_CATEGORY + "." + KindlingAgeConfig.REED_MAT_ALLOWS_SLEEPING_KEY, defaults.reedMatAllowsSleeping())
+                getBoolean(properties, KindlingAgeConfig.PROGRESSION_CONFIG_CATEGORY + "." + KindlingAgeConfig.PREVENT_HAND_BREAKING_LOGS_KEY, defaults.preventHandBreakingLogs())
         );
     }
 
@@ -61,7 +60,6 @@ final class KindlingAgeFabricConfig {
         properties.setProperty(ClayPotBlockEntity.CONFIG_CATEGORY + "." + ClayPotBlockEntity.CONFIG_WET_DURATION_KEY, Integer.toString(values.wetClayPotDuration()));
         properties.setProperty(FishTrapBlockEntity.CONFIG_CATEGORY + "." + FishTrapBlockEntity.CONFIG_CATCH_INTERVAL_KEY, Integer.toString(values.fishTrapCatchInterval()));
         properties.setProperty(KindlingAgeConfig.PROGRESSION_CONFIG_CATEGORY + "." + KindlingAgeConfig.PREVENT_HAND_BREAKING_LOGS_KEY, Boolean.toString(values.preventHandBreakingLogs()));
-        properties.setProperty(KindlingAgeConfig.PROGRESSION_CONFIG_CATEGORY + "." + KindlingAgeConfig.REED_MAT_ALLOWS_SLEEPING_KEY, Boolean.toString(values.reedMatAllowsSleeping()));
 
         try {
             Files.createDirectories(configPath.getParent());

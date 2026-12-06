@@ -12,21 +12,28 @@ import net.astralya.kindlingage.client.screen.CrudeBagScreen;
 import net.astralya.kindlingage.client.screen.WickerBasketScreen;
 import net.astralya.kindlingage.entity.ModEntityTypes;
 import net.astralya.kindlingage.screen.ModMenuTypes;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
 @Mod(value = KindlingAge.MOD_ID, dist = Dist.CLIENT)
 public final class KindlingAgeNeoForgeClient {
+    private static final ModelResourceLocation HEARTH_STICK_MODEL =
+            ModelResourceLocation.standalone(HearthPitBlockEntityRenderer.STICK_MODEL);
+
     public KindlingAgeNeoForgeClient(IEventBus modEventBus) {
         KindlingAge.initClient();
         modEventBus.addListener(KindlingAgeNeoForgeClient::onClientSetup);
         modEventBus.addListener(KindlingAgeNeoForgeClient::registerEntityRenderers);
+        modEventBus.addListener(KindlingAgeNeoForgeClient::registerAdditionalModels);
         modEventBus.addListener(KindlingAgeNeoForgeClient::registerMenuScreens);
     }
 
@@ -44,7 +51,14 @@ public final class KindlingAgeNeoForgeClient {
         event.registerBlockEntityRenderer(ModBlockEntityTypes.CLAY_POT.get(), ClayPotBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.DRYING_RACK.get(), DryingRackBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.FISH_TRAP.get(), FishTrapBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntityTypes.HEARTH_PIT.get(), HearthPitBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(
+                ModBlockEntityTypes.HEARTH_PIT.get(),
+                context -> new HearthPitBlockEntityRenderer(context, () ->
+                        Minecraft.getInstance().getModelManager().getModel(HEARTH_STICK_MODEL)));
+    }
+
+    private static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
+        event.register(HEARTH_STICK_MODEL);
     }
 
     private static void registerMenuScreens(RegisterMenuScreensEvent event) {

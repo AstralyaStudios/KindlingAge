@@ -1,13 +1,11 @@
 package net.astralya.kindlingage.block.custom;
 
-import net.astralya.kindlingage.KindlingAgeConfig;
+import net.astralya.kindlingage.util.ActiveCamp;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
@@ -29,6 +27,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -182,146 +181,41 @@ public final class ReedMatBlock extends BedBlock {
     if (level.isClientSide) {
       return InteractionResult.SUCCESS;
     }
-
-    BlockPos footPos = getFootPos(state, pos);
-    if (player instanceof ServerPlayer serverPlayer) {
-      if (KindlingAgeConfig.reedMatAllowsSleeping()) {
-        trySleep(serverPlayer, level, footPos, level.getBlockState(footPos));
-        return InteractionResult.CONSUME;
-      }
-
-      trySetRespawn(serverPlayer, level, footPos);
+    if (!(player instanceof ServerPlayer serverPlayer)) {
+      return InteractionResult.CONSUME;
     }
 
-    return InteractionResult.CONSUME;
-  }
-
-  @Override
-  protected ItemInteractionResult useItemOn(
-      ItemStack stack,
-      BlockState state,
-      Level level,
-      BlockPos pos,
-      Player player,
-      net.minecraft.world.InteractionHand hand,
-      BlockHitResult hit) {
-    if (level.isClientSide) {
-      return ItemInteractionResult.SUCCESS;
-    }
-
-    BlockPos footPos = getFootPos(state, pos);
-    if (player instanceof ServerPlayer serverPlayer) {
-      if (KindlingAgeConfig.reedMatAllowsSleeping()) {
-        trySleep(serverPlayer, level, footPos, level.getBlockState(footPos));
-        return ItemInteractionResult.CONSUME;
-      }
-
-      trySetRespawn(serverPlayer, level, footPos);
-    }
-
-    return ItemInteractionResult.CONSUME;
-  }
-
-  @Override
-  protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-    BlockPos footPos = getFootPos(state, pos);
-    if (!KindlingAgeConfig.reedMatAllowsSleeping()) {
-      return;
-    }
-
-    if (!level.isDay()) {
-      if (hasSleeperAt(level, footPos)) {
-        level.scheduleTick(footPos, this, 20);
-        return;
-      }
-
-      clearOccupied(level, footPos);
-      if (state.getValue(PART) == BedPart.HEAD) {
-        clearOccupied(level, pos);
-      }
-      return;
-    }
-
-    if (hasSleeperAt(level, footPos)) {
-      level.scheduleTick(footPos, this, 20);
-      return;
-    }
-
-    consumeMat(level, footPos);
-  }
-
-  private static BlockPos getFootPos(BlockState state, BlockPos pos) {
-    return state.getValue(PART) == BedPart.FOOT
-        ? pos
-        : pos.relative(state.getValue(FACING).getOpposite());
-  }
-
-  private static void trySetRespawn(ServerPlayer player, Level level, BlockPos pos) {
-    BlockPos respawnPos = pos.above();
-    player.setRespawnPosition(level.dimension(), respawnPos, player.getYRot(), true, true);
-  }
-
-  private void trySleep(ServerPlayer player, Level level, BlockPos footPos, BlockState footState) {
-    if (footState.getValue(OCCUPIED) && !hasSleeperAt((ServerLevel) level, footPos)) {
-      clearOccupied((ServerLevel) level, footPos);
-      footState = level.getBlockState(footPos);
-    }
-
-    if (footState.getValue(OCCUPIED)) {
+    Direction facing = state.getValue(FACING);
+    boolean clickedHead = state.getValue(PART) == BedPart.HEAD;
+    BlockPos footPos = clickedHead ? pos.relative(facing.getOpposite()) : pos;
+    BlockPos headPos = clickedHead ? pos : pos.relative(facing);
+    if (!ActiveCamp.contains(serverPlayer.serverLevel(), headPos)) {
+      setRespawn(serverPlayer, footPos);
       player.displayClientMessage(
-          net.minecraft.network.chat.Component.translatable("block.minecraft.bed.occupied"), true);
-      return;
+          Component.translatable("block.kindlingage.reed_mat.no_active_camp"), true);
+      return InteractionResult.CONSUME;
+    }
+    if (!BedBlock.canSetSpawn(level) || !level.dimensionType().natural()) {
+      setRespawn(serverPlayer, footPos);
+      player.displayClientMessage(Component.translatable("sleep.not_possible"), true);
+      return InteractionResult.CONSUME;
     }
 
-    player
-        .startSleepInBed(footPos)
-        .ifLeft(problem -> player.displayClientMessage(problem.getMessage(), true));
-    if (player.isSleeping() && level instanceof ServerLevel serverLevel) {
-      serverLevel.setBlock(footPos, footState.setValue(OCCUPIED, true), Block.UPDATE_ALL);
-      setHeadOccupied(serverLevel, footPos, footState, true);
-      serverLevel.updateSleepingPlayerList();
-      serverLevel.scheduleTick(footPos, this, 20);
-    }
-  }
-
-  private static boolean hasSleeperAt(ServerLevel level, BlockPos footPos) {
-    return level.players().stream()
-        .anyMatch(
-            player ->
-                player.isSleeping()
-                    && player.getSleepingPos().map(footPos::equals).orElse(false));
-  }
-
-  private static void consumeMat(ServerLevel level, BlockPos footPos) {
-    BlockState footState = level.getBlockState(footPos);
-    if (!(footState.getBlock() instanceof ReedMatBlock)) {
-      return;
-    }
-
-    Direction facing = footState.getValue(FACING);
-    BlockPos headPos = footPos.relative(facing);
     BlockState headState = level.getBlockState(headPos);
-    if (headState.is(footState.getBlock()) && headState.getValue(PART) == BedPart.HEAD) {
-      level.removeBlock(headPos, false);
+    if (headState.is(this) && headState.getValue(OCCUPIED)
+        && level.getEntitiesOfClass(
+            LivingEntity.class,
+            new AABB(headPos).minmax(new AABB(footPos)),
+            entity -> entity.getSleepingPos()
+                .filter(sleepingPos -> sleepingPos.equals(headPos) || sleepingPos.equals(footPos))
+                .isPresent()).isEmpty()) {
+      level.setBlock(headPos, headState.setValue(OCCUPIED, false), Block.UPDATE_ALL);
     }
-    level.removeBlock(footPos, false);
+    return super.useWithoutItem(level.getBlockState(pos), level, pos, player, hit);
   }
 
-  private static void clearOccupied(ServerLevel level, BlockPos footPos) {
-    BlockState footState = level.getBlockState(footPos);
-    if (footState.getBlock() instanceof ReedMatBlock && footState.getValue(OCCUPIED)) {
-      level.setBlock(footPos, footState.setValue(OCCUPIED, false), Block.UPDATE_ALL);
-      setHeadOccupied(level, footPos, footState, false);
-      level.updateSleepingPlayerList();
-    }
-  }
-
-  private static void setHeadOccupied(
-      ServerLevel level, BlockPos footPos, BlockState footState, boolean occupied) {
-    BlockPos headPos = footPos.relative(footState.getValue(FACING));
-    BlockState headState = level.getBlockState(headPos);
-    if (headState.is(footState.getBlock()) && headState.getValue(PART) == BedPart.HEAD) {
-      level.setBlock(headPos, headState.setValue(OCCUPIED, occupied), Block.UPDATE_ALL);
-    }
+  private static void setRespawn(ServerPlayer player, BlockPos footPos) {
+    player.setRespawnPosition(
+        player.serverLevel().dimension(), footPos.above(), player.getYRot(), true, true);
   }
 }
