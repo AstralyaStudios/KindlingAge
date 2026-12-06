@@ -12,17 +12,13 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class ClayPotBlockEntity extends BlockEntity {
   public static final String CONFIG_CATEGORY = "clay_pot";
-  public static final String CONFIG_CAPACITY_MB_KEY = "capacityMb";
   public static final String CONFIG_WET_DURATION_KEY = "wetClayPotDuration";
-  public static final int DEFAULT_CAPACITY_MB = 2000;
-  public static final int MIN_CAPACITY_MB = 250;
-  public static final int MAX_CAPACITY_MB = 16000;
+  public static final int CAPACITY_MB = 2000;
   public static final int DEFAULT_WET_DURATION = 2400;
   public static final int MIN_WET_DURATION = 200;
   public static final int MAX_WET_DURATION = 72000;
 
-  private static int capacityMb = DEFAULT_CAPACITY_MB;
-  private static int wetClayPotDuration = DEFAULT_WET_DURATION;
+  private static volatile int wetClayPotDuration = DEFAULT_WET_DURATION;
 
   private float dryingProgress;
   private int waterMb;
@@ -31,17 +27,8 @@ public final class ClayPotBlockEntity extends BlockEntity {
     super(ModBlockEntityTypes.CLAY_POT.get(), pos, state);
   }
 
-  public static void applyConfig(int capacity) {
-    capacityMb = clamp(capacity, MIN_CAPACITY_MB, MAX_CAPACITY_MB);
-  }
-
-  public static void applyConfig(int capacity, int dryingDuration) {
-    capacityMb = clamp(capacity, MIN_CAPACITY_MB, MAX_CAPACITY_MB);
+  public static void applyConfig(int dryingDuration) {
     wetClayPotDuration = clamp(dryingDuration, MIN_WET_DURATION, MAX_WET_DURATION);
-  }
-
-  public static int getCapacityMb() {
-    return capacityMb;
   }
 
   public static int getWetClayPotDuration() {
@@ -52,32 +39,24 @@ public final class ClayPotBlockEntity extends BlockEntity {
     return waterMb;
   }
 
-  public int fillWater(int amountMb) {
-    if (amountMb <= 0) {
-      return 0;
+  public boolean fillWater(int amountMb) {
+    if (amountMb <= 0 || amountMb > CAPACITY_MB - waterMb) {
+      return false;
     }
 
-    int accepted = Math.min(getCapacityMb() - waterMb, amountMb);
-    if (accepted > 0) {
-      waterMb += accepted;
-      sync();
-    }
-
-    return accepted;
+    waterMb += amountMb;
+    sync();
+    return true;
   }
 
-  public int drainWater(int amountMb) {
-    if (amountMb <= 0) {
-      return 0;
+  public boolean drainWater(int amountMb) {
+    if (amountMb <= 0 || amountMb > waterMb) {
+      return false;
     }
 
-    int removed = Math.min(waterMb, amountMb);
-    if (removed > 0) {
-      waterMb -= removed;
-      sync();
-    }
-
-    return removed;
+    waterMb -= amountMb;
+    sync();
+    return true;
   }
 
   public boolean tickDryingFinished(Level level, BlockPos pos, boolean heated) {
@@ -125,7 +104,7 @@ public final class ClayPotBlockEntity extends BlockEntity {
   @Override
   public void load(CompoundTag tag) {
     super.load(tag);
-    waterMb = clamp(tag.getInt("WaterMb"), 0, getCapacityMb());
+    waterMb = Math.max(0, tag.getInt("WaterMb"));
     dryingProgress = Math.max(0.0F, Math.min(tag.getFloat("DryingProgress"), getWetClayPotDuration()));
   }
 

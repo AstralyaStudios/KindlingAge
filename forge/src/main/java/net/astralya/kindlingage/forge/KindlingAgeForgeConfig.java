@@ -16,7 +16,6 @@ final class KindlingAgeForgeConfig {
 
   private static final ForgeConfigSpec.DoubleValue HUNTING_SPEAR_SMALL_GAME_DAMAGE_MULTIPLIER;
   private static final ForgeConfigSpec.DoubleValue HUNTING_SPEAR_SMALL_GAME_DAMAGE_BONUS;
-  private static final ForgeConfigSpec.IntValue CLAY_POT_CAPACITY_MB;
   private static final ForgeConfigSpec.IntValue WET_CLAY_POT_DURATION;
   private static final ForgeConfigSpec.IntValue FISH_TRAP_CATCH_INTERVAL;
   private static final ForgeConfigSpec.BooleanValue PREVENT_HAND_BREAKING_LOGS;
@@ -45,14 +44,6 @@ final class KindlingAgeForgeConfig {
     builder.pop();
 
     builder.push(ClayPotBlockEntity.CONFIG_CATEGORY);
-    CLAY_POT_CAPACITY_MB =
-        builder
-            .comment("Capacity of the Clay Pot in millibuckets.")
-            .defineInRange(
-                ClayPotBlockEntity.CONFIG_CAPACITY_MB_KEY,
-                ClayPotBlockEntity.DEFAULT_CAPACITY_MB,
-                ClayPotBlockEntity.MIN_CAPACITY_MB,
-                ClayPotBlockEntity.MAX_CAPACITY_MB);
     WET_CLAY_POT_DURATION =
         builder
             .comment("Time in ticks required to sun-dry a Wet Clay Pot.")
@@ -113,7 +104,6 @@ final class KindlingAgeForgeConfig {
         new KindlingAgeCommonConfig.Values(
             HUNTING_SPEAR_SMALL_GAME_DAMAGE_MULTIPLIER.get(),
             HUNTING_SPEAR_SMALL_GAME_DAMAGE_BONUS.get(),
-            CLAY_POT_CAPACITY_MB.get(),
             WET_CLAY_POT_DURATION.get(),
             FISH_TRAP_CATCH_INTERVAL.get(),
             PREVENT_HAND_BREAKING_LOGS.get(),

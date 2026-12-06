@@ -30,8 +30,8 @@ public final class HuntingSpearItem extends Item {
   public static final float SHOOT_POWER = 2.0F;
   public static final int COOLDOWN_TICKS = 8;
 
-  private static double smallGameDamageMultiplier = DEFAULT_SMALL_GAME_DAMAGE_MULTIPLIER;
-  private static double smallGameDamageBonus = DEFAULT_SMALL_GAME_DAMAGE_BONUS;
+  private static volatile double smallGameDamageMultiplier = DEFAULT_SMALL_GAME_DAMAGE_MULTIPLIER;
+  private static volatile double smallGameDamageBonus = DEFAULT_SMALL_GAME_DAMAGE_BONUS;
 
   public HuntingSpearItem(Properties properties) {
     super(properties);
@@ -64,10 +64,11 @@ public final class HuntingSpearItem extends Item {
       ItemStack thrownStack = stack.copy();
       thrownStack.setCount(1);
 
-      if (thrownStack.isDamageableItem()) {
-        int newDamage = thrownStack.getDamageValue() + 1;
-        if (newDamage < thrownStack.getMaxDamage()) {
-          thrownStack.setDamageValue(newDamage);
+      boolean creative = player.getAbilities().instabuild;
+      if (!creative) {
+        thrownStack.hurtAndBreak(1, player, entity -> {});
+        if (thrownStack.isEmpty()) {
+          return InteractionResultHolder.fail(stack);
         }
       }
 
@@ -75,22 +76,23 @@ public final class HuntingSpearItem extends Item {
       spear.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, SHOOT_POWER, 1.0F);
       spear.setPos(player.getX(), player.getEyeY() - 0.5D, player.getZ());
       spear.pickup =
-          player.getAbilities().instabuild
-              ? AbstractArrow.Pickup.CREATIVE_ONLY
-              : AbstractArrow.Pickup.ALLOWED;
+          creative ? AbstractArrow.Pickup.CREATIVE_ONLY : AbstractArrow.Pickup.ALLOWED;
 
-      level.addFreshEntity(spear);
+      if (!level.addFreshEntity(spear)) {
+        return InteractionResultHolder.fail(stack);
+      }
+
       level.playSound(null, spear, SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 1.0F, 1.0F);
 
-      if (!player.getAbilities().instabuild) {
-        player.setItemInHand(hand, ItemStack.EMPTY);
+      if (!creative) {
+        stack.shrink(1);
       }
 
       ItemCooldowns cooldowns = player.getCooldowns();
       cooldowns.addCooldown(this, COOLDOWN_TICKS);
+      player.awardStat(Stats.ITEM_USED.get(this));
     }
 
-    player.awardStat(Stats.ITEM_USED.get(this));
     return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
   }
 

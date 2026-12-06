@@ -8,6 +8,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
@@ -93,9 +94,10 @@ public final class ClayPotBlock extends BaseEntityBlock {
     }
 
     if (waterBucket) {
-      if (pot.fillWater(BUCKET_MB) == BUCKET_MB) {
+      if (pot.fillWater(BUCKET_MB)) {
         if (!player.getAbilities().instabuild) {
-          player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+          player.setItemInHand(
+              hand, ItemUtils.createFilledResult(held, player, new ItemStack(Items.BUCKET)));
         }
 
         level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -105,9 +107,10 @@ public final class ClayPotBlock extends BaseEntityBlock {
     }
 
     if (emptyBucket) {
-      if (pot.drainWater(BUCKET_MB) == BUCKET_MB) {
+      if (pot.drainWater(BUCKET_MB)) {
         if (!player.getAbilities().instabuild) {
-          player.setItemInHand(hand, new ItemStack(Items.WATER_BUCKET));
+          player.setItemInHand(
+              hand, ItemUtils.createFilledResult(held, player, new ItemStack(Items.WATER_BUCKET)));
         }
 
         level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -116,14 +119,10 @@ public final class ClayPotBlock extends BaseEntityBlock {
       return InteractionResult.CONSUME;
     }
 
-    if (pot.drainWater(BOTTLE_MB) == BOTTLE_MB) {
+    if (pot.drainWater(BOTTLE_MB)) {
       if (!player.getAbilities().instabuild) {
-        held.shrink(1);
         ItemStack waterBottle = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
-
-        if (!player.getInventory().add(waterBottle)) {
-          player.drop(waterBottle, false);
-        }
+        player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, waterBottle));
       }
 
       level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);

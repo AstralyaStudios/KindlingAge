@@ -27,7 +27,7 @@ public final class FishTrapBlockEntity extends BlockEntity {
   public static final int MAX_BAIT = 8;
   public static final int MAX_CATCH = 16;
 
-  private static int catchInterval = DEFAULT_CATCH_INTERVAL;
+  private static volatile int catchInterval = DEFAULT_CATCH_INTERVAL;
 
   private int baitCount;
   private int catchCount;

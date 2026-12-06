@@ -90,7 +90,7 @@ public final class ClayPotBlockEntityRenderer implements BlockEntityRenderer<Cla
   private static float computeWaterHeight(int waterMb) {
     float minY = 4.02F / 16.0F;
     float maxY = 7.02F / 16.0F;
-    int capacity = Math.max(ClayPotBlockEntity.getCapacityMb(), 1);
+    int capacity = ClayPotBlockEntity.CAPACITY_MB;
     float t = Math.max(0.0F, Math.min(waterMb / (float) capacity, 1.0F));
     return minY + (maxY - minY) * t;
   }
