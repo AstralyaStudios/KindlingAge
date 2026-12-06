@@ -148,6 +148,29 @@ public final class DryingRackBlockEntity extends BlockEntity {
     }
   }
 
+  public static void clientTick(
+      Level level, BlockPos pos, BlockState state, DryingRackBlockEntity blockEntity) {
+    if (level.getRandom().nextInt(100) != 0) {
+      return;
+    }
+
+    int start = level.getRandom().nextInt(SLOT_COUNT);
+    for (int offset = 0; offset < SLOT_COUNT; offset++) {
+      int slot = (start + offset) % SLOT_COUNT;
+      ItemStack stack = blockEntity.items.get(slot);
+      if (stack.isEmpty() || blockEntity.results.get(slot).isEmpty() || blockEntity.dryTimes[slot] <= 0) {
+        continue;
+      }
+
+      double[] slotPos = getSlotWorldPosition(state.getValue(DryingRackBlock.FACING), slot);
+      level.addParticle(
+          new ItemParticleOption(ParticleTypes.ITEM, stack),
+          pos.getX() + slotPos[0], pos.getY() + slotPos[1] - 0.04D, pos.getZ() + slotPos[2],
+          0.0D, -0.015D, 0.0D);
+      return;
+    }
+  }
+
   @Override
   protected void saveAdditional(CompoundTag tag) {
     super.saveAdditional(tag);

@@ -180,7 +180,11 @@ public final class FishTrapBlock extends BaseEntityBlock implements SimpleWaterl
           : InteractionResult.PASS;
     }
 
-    if (fishTrap.extractFish(player) || fishTrap.extractSeed(player)) {
+    if (fishTrap.extractFish(player)) {
+      return InteractionResult.CONSUME;
+    }
+
+    if (fishTrap.extractSeed(player)) {
       level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.3F, 1.0F);
       return InteractionResult.CONSUME;
     }

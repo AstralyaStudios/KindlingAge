@@ -4,10 +4,14 @@ import net.astralya.kindlingage.block.custom.FishTrapBlock;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.item.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
@@ -96,6 +100,9 @@ public final class FishTrapBlockEntity extends BlockEntity {
       catchStack = ItemStack.EMPTY;
     }
     markUpdated();
+    if (level instanceof ServerLevel serverLevel) {
+      splash(serverLevel, worldPosition, 3, 0.25F);
+    }
     return true;
   }
 
@@ -140,6 +147,9 @@ public final class FishTrapBlockEntity extends BlockEntity {
     blockEntity.progress++;
     if (blockEntity.progress < catchInterval) {
       blockEntity.setChanged();
+      if (level instanceof ServerLevel serverLevel) {
+        emitFishingAmbient(serverLevel, pos);
+      }
       return;
     }
 
@@ -147,6 +157,30 @@ public final class FishTrapBlockEntity extends BlockEntity {
     blockEntity.baitCount--;
     blockEntity.addCatch(generatedCatch);
     blockEntity.markUpdated();
+    if (level instanceof ServerLevel serverLevel) {
+      splash(serverLevel, pos, 5, 0.4F);
+    }
+  }
+
+  private static void emitFishingAmbient(ServerLevel level, BlockPos pos) {
+    if (level.getRandom().nextInt(100) == 0) {
+      level.sendParticles(
+          ParticleTypes.BUBBLE, pos.getX() + 0.5D, pos.getY() + 0.6D, pos.getZ() + 0.5D,
+          2, 0.12D, 0.025D, 0.12D, 0.01D);
+    }
+    if (level.getRandom().nextInt(360) == 0) {
+      level.playSound(
+          null, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.2F, 0.9F);
+    }
+  }
+
+  private static void splash(ServerLevel level, BlockPos pos, int count, float volume) {
+    double waterHeight = level.getFluidState(pos).getHeight(level, pos);
+    double y = pos.getY() + Math.max(0.55D, waterHeight + 0.01D);
+    level.sendParticles(
+        ParticleTypes.SPLASH, pos.getX() + 0.5D, y, pos.getZ() + 0.5D,
+        count, 0.14D, 0.04D, 0.14D, 0.04D);
+    level.playSound(null, pos, SoundEvents.PLAYER_SPLASH, SoundSource.BLOCKS, volume, 1.15F);
   }
 
   @Override

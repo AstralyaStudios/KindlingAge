@@ -17,6 +17,7 @@ public final class ModItemModelProvider extends ItemModelProvider {
     basicItem(ModItems.PLANT_FIBER.get());
     basicItem(ModItems.FIBER_CORD.get());
     basicItem(ModItems.WILD_SEEDS.get());
+    basicItem(ModItems.ROASTED_MUSHROOM.get());
     basicItem(ModItems.ROASTED_SEEDS.get());
     basicItem(ModItems.DRIED_FISH.get());
     basicItem(ModItems.JERKY.get());

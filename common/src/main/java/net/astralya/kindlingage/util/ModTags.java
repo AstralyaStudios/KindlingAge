@@ -5,6 +5,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 public final class ModTags {
@@ -25,6 +26,13 @@ public final class ModTags {
     private static TagKey<Block> create(String name) {
       return TagKey.create(Registries.BLOCK, new ResourceLocation(KindlingAge.MOD_ID, name));
     }
+  }
+
+  public static final class Items {
+    public static final TagKey<Item> MUSHROOMS =
+        TagKey.create(Registries.ITEM, new ResourceLocation("c", "mushrooms"));
+
+    private Items() {}
   }
 
   public static final class EntityTypes {

@@ -1,6 +1,6 @@
 {
   "type": "kindlingage:drying",
-  "duration": 120,
+  "duration": 4800,
   "ingredient": [
     {
       "item": "minecraft:cod"

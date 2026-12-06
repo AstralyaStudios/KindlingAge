@@ -110,7 +110,7 @@ public final class DryingRackBlock extends BaseEntityBlock {
       }
 
       if (dryingRack.insertItem(player, held)) {
-        level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.45F, 0.95F);
+        level.playSound(null, pos, SoundEvents.WOOL_HIT, SoundSource.BLOCKS, 0.35F, 1.0F);
         return InteractionResult.CONSUME;
       }
     }
@@ -120,7 +120,7 @@ public final class DryingRackBlock extends BaseEntityBlock {
     }
 
     if (dryingRack.extractNextItem(player)) {
-      level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.3F, 1.0F);
+      level.playSound(null, pos, SoundEvents.WOOL_HIT, SoundSource.BLOCKS, 0.3F, 1.15F);
       return InteractionResult.CONSUME;
     }
 
@@ -144,7 +144,8 @@ public final class DryingRackBlock extends BaseEntityBlock {
   public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
       Level level, BlockState state, BlockEntityType<T> type) {
     if (level.isClientSide) {
-      return null;
+      return createTickerHelper(
+          type, ModBlockEntityTypes.DRYING_RACK.get(), DryingRackBlockEntity::clientTick);
     }
 
     return createTickerHelper(

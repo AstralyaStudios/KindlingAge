@@ -17,6 +17,7 @@ public final class ModLanguageProvider extends LanguageProvider {
     add(ModItems.PLANT_FIBER.get(), "Plant Fiber");
     add(ModItems.FIBER_CORD.get(), "Fiber Cord");
     add(ModItems.WILD_SEEDS.get(), "Wild Seeds");
+    add(ModItems.ROASTED_MUSHROOM.get(), "Roasted Mushroom");
     add(ModItems.ROASTED_SEEDS.get(), "Roasted Seeds");
     add(ModItems.DRIED_FISH.get(), "Dried Fish");
     add(ModItems.JERKY.get(), "Jerky");

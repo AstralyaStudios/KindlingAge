@@ -3,6 +3,7 @@ package net.astralya.kindlingage.forge.datagen;
 import java.util.concurrent.CompletableFuture;
 import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.item.ModItems;
+import net.astralya.kindlingage.util.ModTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -11,6 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
@@ -32,6 +34,10 @@ public final class ModItemTagProvider extends ItemTagsProvider {
   @Override
   protected void addTags(HolderLookup.Provider provider) {
     tag(ItemTags.PICKAXES).add(ModItems.FLINT_PICK.get());
+
+    tag(ModTags.Items.MUSHROOMS)
+        .add(Items.BROWN_MUSHROOM, Items.RED_MUSHROOM)
+        .addOptionalTag(new ResourceLocation("forge", "mushrooms"));
 
     tag(TRIDENT_ENCHANTABLE).add(ModItems.HUNTING_SPEAR.get());
 

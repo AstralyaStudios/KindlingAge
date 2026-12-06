@@ -9,6 +9,7 @@ import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.forge.datagen.custom.DryingRackRecipeBuilder;
 import net.astralya.kindlingage.item.ModItems;
 import net.astralya.kindlingage.recipe.custom.ClayPotRecipe;
+import net.astralya.kindlingage.util.ModTags;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -170,6 +171,15 @@ public final class ModRecipeProvider extends RecipeProvider {
         .unlockedBy("has_wild_seeds", has(ModItems.WILD_SEEDS.get()))
         .save(writer, id("roasted_seeds_from_campfire"));
 
+    SimpleCookingRecipeBuilder.campfireCooking(
+            Ingredient.of(ModTags.Items.MUSHROOMS),
+            RecipeCategory.FOOD,
+            ModItems.ROASTED_MUSHROOM.get(),
+            0.1f,
+            600)
+        .unlockedBy("has_mushroom", has(ModTags.Items.MUSHROOMS))
+        .save(writer, id("roasted_mushroom_from_campfire"));
+
     SimpleCookingRecipeBuilder.smelting(
             Ingredient.of(ModItems.WET_CLAY_POT.get()),
             RecipeCategory.MISC,
@@ -191,7 +201,7 @@ public final class ModRecipeProvider extends RecipeProvider {
 
   private void buildClayPotRecipes(Consumer<FinishedRecipe> writer) {
     saveClayPotRecipe(
-        writer, "mushroom_stew", Items.MUSHROOM_STEW, 120, 0x926744,
+        writer, "mushroom_stew", Items.MUSHROOM_STEW, 1800, 0x926744,
         new ClayPotRecipe.Portion(Ingredient.of(Items.RED_MUSHROOM), 1),
         new ClayPotRecipe.Portion(Ingredient.of(Items.BROWN_MUSHROOM), 1));
     saveClayPotRecipe(
@@ -264,7 +274,7 @@ public final class ModRecipeProvider extends RecipeProvider {
         .save(writer, id("kelp_to_dried_kelp_drying"));
 
     DryingRackRecipeBuilder.drying(
-            RecipeCategory.MISC, Ingredient.of(ModItems.SOAKED_HIDE.get()), Items.LEATHER, 9600)
+            RecipeCategory.MISC, Ingredient.of(ModItems.SOAKED_HIDE.get()), Items.LEATHER, 120)
         .unlockedBy("has_soaked_hide", has(ModItems.SOAKED_HIDE.get()))
         .save(writer, id("soaked_hide_to_leather_drying"));
   }
