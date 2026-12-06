@@ -5,6 +5,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 @SuppressWarnings("SameParameterValue")
@@ -27,6 +28,13 @@ public final class ModTags {
       return TagKey.create(
           Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(KindlingAge.MOD_ID, name));
     }
+  }
+
+  public static final class Items {
+    public static final TagKey<Item> WOODCUTTING_TOOLS =
+        TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(KindlingAge.MOD_ID, "woodcutting_tools"));
+
+    private Items() {}
   }
 
   public static final class EntityTypes {

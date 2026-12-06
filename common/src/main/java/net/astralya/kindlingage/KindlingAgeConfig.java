@@ -7,6 +7,8 @@ import net.astralya.kindlingage.item.custom.HuntingSpearItem;
 public final class KindlingAgeConfig {
   public static final String PROGRESSION_CONFIG_CATEGORY = "progression";
   public static final String PREVENT_HAND_BREAKING_LOGS_KEY = "preventHandBreakingLogs";
+  public static final String WOODCUTTING_CONFIG_DESCRIPTION =
+      "If true, players need a woodcutting tool to harvest logs until they reach the Iron Age.";
 
   private static volatile boolean preventHandBreakingLogs = false;
 

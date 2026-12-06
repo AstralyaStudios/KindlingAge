@@ -41,30 +41,21 @@ public final class ModLanguageProvider extends LanguageProvider {
         add("itemGroup.kindlingage", "Kindling Age");
 
         add("advancements.kindlingage.root.title", "A Chip Off the Stone");
-        add("advancements.kindlingage.root.description", "Pick up flint and begin a harsher road");
-        add("advancements.kindlingage.spark.title", "Spark of the Idea");
-        add("advancements.kindlingage.spark.description", "Bundle Kindling for your first real fire");
-        add("advancements.kindlingage.gone_fishing.title", "Gone Fishing");
-        add("advancements.kindlingage.gone_fishing.description", "Craft a Fish Trap and let the water work");
-        add("advancements.kindlingage.sleeping_with_the_fishes.title", "Sleeping with the Fishes");
-        add("advancements.kindlingage.sleeping_with_the_fishes.description", "Use Wild Seeds as bait in a Fish Trap");
-        add("advancements.kindlingage.off_the_rack.title", "Off the Rack");
-        add("advancements.kindlingage.off_the_rack.description", "Craft a Drying Rack for slow food and stranger cures");
-        add("advancements.kindlingage.something_in_the_air.title", "Something in the Air");
-        add("advancements.kindlingage.something_in_the_air.description", "Dry raw fish or meat into trail-ready food");
-        add("advancements.kindlingage.leather_weather.title", "Leather Weather");
-        add("advancements.kindlingage.leather_weather.description", "Turn Rotten Flesh into Leather on a Drying Rack");
-        add("advancements.kindlingage.pot_luck.title", "Pot Luck");
-        add("advancements.kindlingage.pot_luck.description", "Dry a Wet Clay Pot into a proper Clay Pot");
-        add("advancements.kindlingage.water_you_waiting_for.title", "Water You Waiting For");
-        add("advancements.kindlingage.water_you_waiting_for.description", "Fill a Reed Scoop and carry water by hand");
+        add("advancements.kindlingage.root.description", "Use Flint on a stone surface to knap Flint Flakes.");
+        add("advancements.kindlingage.tools_of_the_trade.title", "Tools of the Trade");
+        add("advancements.kindlingage.tools_of_the_trade.description", "Obtain a Flint Knife, Flint Hatchet, and Flint Pick.");
         add("advancements.kindlingage.where_theres_smoke.title", "Where There's Smoke");
-        add("advancements.kindlingage.where_theres_smoke.description", "Set down a Hearth Pit for your first campfire meal");
-        add("advancements.kindlingage.point_taken.title", "Point Taken");
-        add("advancements.kindlingage.point_taken.description", "Craft a Hunting Spear fit for the early hunt");
-        add("advancements.kindlingage.the_long_and_short_of_it.title", "The Long and Short of It");
-        add("advancements.kindlingage.the_long_and_short_of_it.description", "Twist Plant Fiber into Fiber Cord");
-        add("advancements.kindlingage.seed_you_later.title", "Seed You Later");
-        add("advancements.kindlingage.seed_you_later.description", "Roast Wild Seeds before the road roasts you");
+        add("advancements.kindlingage.where_theres_smoke.description", "Use Kindling to light a Hearth Pit.");
+        add("advancements.kindlingage.make_camp.title", "Make Camp");
+        add("advancements.kindlingage.make_camp.description", "Sleep on a Reed Mat near a lit Hearth Pit.");
+        add("advancements.kindlingage.new_age.title", "New Age");
+        add("advancements.kindlingage.new_age.description", "Obtain an Iron Ingot to move beyond the primitive log restriction.");
+        add("advancements.kindlingage.gone_fishing.title", "Gone Fishing");
+        add("advancements.kindlingage.gone_fishing.description", "Collect a catch from a Fish Trap baited with Wild Seeds.");
+        add("advancements.kindlingage.something_in_the_air.title", "Preserved Provisions");
+        add("advancements.kindlingage.something_in_the_air.description", "Obtain Jerky or Dried Fish. Use a Drying Rack to make either.");
+        add("advancements.kindlingage.pot_luck.title", "Pot Luck");
+        add("advancements.kindlingage.pot_luck.description", "Use a Bowl to collect a cooked meal from a Clay Pot.");
+        add("message.kindlingage.woodcutting_tool_required", "You need a woodcutting tool to harvest logs. Reach the Iron Age to move beyond primitive tools.");
     }
 }

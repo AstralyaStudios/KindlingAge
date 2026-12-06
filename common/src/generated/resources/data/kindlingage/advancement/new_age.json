@@ -1,11 +1,11 @@
 {
-  "parent": "kindlingage:root",
+  "parent": "kindlingage:make_camp",
   "criteria": {
-    "has_hunting_spear": {
+    "has_iron_ingot": {
       "conditions": {
         "items": [
           {
-            "items": "kindlingage:hunting_spear"
+            "items": "minecraft:iron_ingot"
           }
         ]
       },
@@ -14,19 +14,20 @@
   },
   "display": {
     "description": {
-      "translate": "advancements.kindlingage.point_taken.description"
+      "translate": "advancements.kindlingage.new_age.description"
     },
+    "frame": "goal",
     "icon": {
       "count": 1,
-      "id": "kindlingage:hunting_spear"
+      "id": "minecraft:iron_ingot"
     },
     "title": {
-      "translate": "advancements.kindlingage.point_taken.title"
+      "translate": "advancements.kindlingage.new_age.title"
     }
   },
   "requirements": [
     [
-      "has_hunting_spear"
+      "has_iron_ingot"
     ]
   ],
   "sends_telemetry_event": true

@@ -2,6 +2,7 @@ package net.astralya.kindlingage.block.custom;
 
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
+import net.astralya.kindlingage.advancement.ModAdvancement;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.block.entity.custom.HearthPitBlockEntity;
 import net.astralya.kindlingage.item.ModItems;
@@ -109,6 +110,9 @@ public final class HearthPitBlock extends CampfireBlock {
 
       if (hearthPit.addKindling(player, stack)) {
         boolean wasLit = state.getValue(LIT);
+        if (!wasLit && hearthPit.isBurning()) {
+          ModAdvancement.WHERE_THERES_SMOKE.awardInteraction(player);
+        }
         level.playSound(
             null,
             pos,

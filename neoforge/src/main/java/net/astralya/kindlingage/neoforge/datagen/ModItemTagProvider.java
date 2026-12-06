@@ -2,6 +2,7 @@ package net.astralya.kindlingage.neoforge.datagen;
 
 import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.item.ModItems;
+import net.astralya.kindlingage.util.ModTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
@@ -22,6 +23,10 @@ public final class ModItemTagProvider extends ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider lookupProvider) {
+        tag(ModTags.Items.WOODCUTTING_TOOLS)
+                .addTag(ItemTags.AXES)
+                .add(ModItems.FLINT_HATCHET.get());
+
         tag(ItemTags.PICKAXES)
                 .add(ModItems.FLINT_PICK.get());
 

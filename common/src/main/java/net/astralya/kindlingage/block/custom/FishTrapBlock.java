@@ -1,6 +1,7 @@
 package net.astralya.kindlingage.block.custom;
 
 import com.mojang.serialization.MapCodec;
+import net.astralya.kindlingage.advancement.ModAdvancement;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.block.entity.custom.FishTrapBlockEntity;
 import net.astralya.kindlingage.item.ModItems;
@@ -168,6 +169,7 @@ public final class FishTrapBlock extends BaseEntityBlock implements SimpleWaterl
       }
 
       if (fishTrap.extractFish(player)) {
+        ModAdvancement.GONE_FISHING.awardInteraction(player);
         return InteractionResult.CONSUME;
       }
       return InteractionResult.PASS;

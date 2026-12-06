@@ -1,17 +1,11 @@
 {
   "criteria": {
-    "has_flint": {
-      "conditions": {
-        "items": [
-          {
-            "items": "minecraft:flint"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
+    "successful_interaction": {
+      "trigger": "minecraft:impossible"
     }
   },
   "display": {
+    "announce_to_chat": false,
     "background": "minecraft:textures/gui/advancements/backgrounds/adventure.png",
     "description": {
       "translate": "advancements.kindlingage.root.description"
@@ -26,7 +20,7 @@
   },
   "requirements": [
     [
-      "has_flint"
+      "successful_interaction"
     ]
   ],
   "sends_telemetry_event": true

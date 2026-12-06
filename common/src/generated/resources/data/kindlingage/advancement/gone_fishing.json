@@ -1,18 +1,12 @@
 {
-  "parent": "kindlingage:root",
+  "parent": "kindlingage:where_theres_smoke",
   "criteria": {
-    "has_fish_trap": {
-      "conditions": {
-        "items": [
-          {
-            "items": "kindlingage:fish_trap"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
+    "successful_interaction": {
+      "trigger": "minecraft:impossible"
     }
   },
   "display": {
+    "announce_to_chat": false,
     "description": {
       "translate": "advancements.kindlingage.gone_fishing.description"
     },
@@ -20,13 +14,14 @@
       "count": 1,
       "id": "kindlingage:fish_trap"
     },
+    "show_toast": false,
     "title": {
       "translate": "advancements.kindlingage.gone_fishing.title"
     }
   },
   "requirements": [
     [
-      "has_fish_trap"
+      "successful_interaction"
     ]
   ],
   "sends_telemetry_event": true

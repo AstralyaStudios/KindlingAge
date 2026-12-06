@@ -1,5 +1,5 @@
 {
-  "parent": "kindlingage:off_the_rack",
+  "parent": "kindlingage:where_theres_smoke",
   "criteria": {
     "has_dried_fish": {
       "conditions": {
@@ -23,14 +23,15 @@
     }
   },
   "display": {
+    "announce_to_chat": false,
     "description": {
       "translate": "advancements.kindlingage.something_in_the_air.description"
     },
-    "frame": "goal",
     "icon": {
       "count": 1,
-      "id": "kindlingage:dried_fish"
+      "id": "kindlingage:jerky"
     },
+    "show_toast": false,
     "title": {
       "translate": "advancements.kindlingage.something_in_the_air.title"
     }
