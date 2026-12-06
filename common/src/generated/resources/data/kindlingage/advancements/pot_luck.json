@@ -1,33 +1,12 @@
 {
-  "parent": "kindlingage:root",
+  "parent": "kindlingage:where_theres_smoke",
   "criteria": {
-    "has_clay_pot": {
-      "conditions": {
-        "items": [
-          {
-            "items": [
-              "kindlingage:clay_pot"
-            ]
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
-    "has_wet_clay_pot": {
-      "conditions": {
-        "items": [
-          {
-            "items": [
-              "kindlingage:wet_clay_pot"
-            ]
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
+    "successful_interaction": {
+      "trigger": "minecraft:impossible"
     }
   },
   "display": {
-    "announce_to_chat": true,
+    "announce_to_chat": false,
     "description": {
       "translate": "advancements.kindlingage.pot_luck.description"
     },
@@ -36,17 +15,14 @@
     "icon": {
       "item": "kindlingage:clay_pot"
     },
-    "show_toast": true,
+    "show_toast": false,
     "title": {
       "translate": "advancements.kindlingage.pot_luck.title"
     }
   },
   "requirements": [
     [
-      "has_wet_clay_pot"
-    ],
-    [
-      "has_clay_pot"
+      "successful_interaction"
     ]
   ],
   "sends_telemetry_event": true

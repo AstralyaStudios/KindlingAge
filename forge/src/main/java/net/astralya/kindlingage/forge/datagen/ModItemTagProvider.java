@@ -33,6 +33,10 @@ public final class ModItemTagProvider extends ItemTagsProvider {
 
   @Override
   protected void addTags(HolderLookup.Provider provider) {
+    tag(ModTags.Items.WOODCUTTING_TOOLS)
+        .addTag(ItemTags.AXES)
+        .add(ModItems.FLINT_HATCHET.get());
+
     tag(ItemTags.PICKAXES).add(ModItems.FLINT_PICK.get());
 
     tag(ModTags.Items.MUSHROOMS)

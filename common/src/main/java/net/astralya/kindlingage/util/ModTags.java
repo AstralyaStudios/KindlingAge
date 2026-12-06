@@ -32,6 +32,9 @@ public final class ModTags {
     public static final TagKey<Item> MUSHROOMS =
         TagKey.create(Registries.ITEM, new ResourceLocation("c", "mushrooms"));
 
+    public static final TagKey<Item> WOODCUTTING_TOOLS =
+        TagKey.create(Registries.ITEM, new ResourceLocation(KindlingAge.MOD_ID, "woodcutting_tools"));
+
     private Items() {}
   }
 

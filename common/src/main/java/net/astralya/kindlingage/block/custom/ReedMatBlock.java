@@ -1,5 +1,6 @@
 package net.astralya.kindlingage.block.custom;
 
+import net.astralya.kindlingage.advancement.ModAdvancement;
 import net.astralya.kindlingage.util.ActiveCamp;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -217,7 +218,12 @@ public final class ReedMatBlock extends BedBlock {
                 .isPresent()).isEmpty()) {
       level.setBlock(headPos, headState.setValue(OCCUPIED, false), Block.UPDATE_ALL);
     }
-    return super.use(level.getBlockState(pos), level, pos, player, hand, hit);
+    boolean wasSleeping = serverPlayer.isSleeping();
+    InteractionResult result = super.use(level.getBlockState(pos), level, pos, player, hand, hit);
+    if (!wasSleeping && serverPlayer.getSleepingPos().filter(headPos::equals).isPresent()) {
+      ModAdvancement.MAKE_CAMP.awardInteraction(serverPlayer);
+    }
+    return result;
   }
 
   private static void setRespawn(ServerPlayer player, BlockPos footPos) {

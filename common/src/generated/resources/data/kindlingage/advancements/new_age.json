@@ -1,12 +1,12 @@
 {
-  "parent": "kindlingage:root",
+  "parent": "kindlingage:make_camp",
   "criteria": {
-    "has_drying_rack": {
+    "has_iron_ingot": {
       "conditions": {
         "items": [
           {
             "items": [
-              "kindlingage:drying_rack"
+              "minecraft:iron_ingot"
             ]
           }
         ]
@@ -17,21 +17,21 @@
   "display": {
     "announce_to_chat": true,
     "description": {
-      "translate": "advancements.kindlingage.off_the_rack.description"
+      "translate": "advancements.kindlingage.new_age.description"
     },
-    "frame": "task",
+    "frame": "goal",
     "hidden": false,
     "icon": {
-      "item": "kindlingage:drying_rack"
+      "item": "minecraft:iron_ingot"
     },
     "show_toast": true,
     "title": {
-      "translate": "advancements.kindlingage.off_the_rack.title"
+      "translate": "advancements.kindlingage.new_age.title"
     }
   },
   "requirements": [
     [
-      "has_drying_rack"
+      "has_iron_ingot"
     ]
   ],
   "sends_telemetry_event": true

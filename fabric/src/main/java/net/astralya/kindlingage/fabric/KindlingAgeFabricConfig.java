@@ -96,7 +96,8 @@ final class KindlingAgeFabricConfig {
     try {
       Files.createDirectories(configPath.getParent());
       try (OutputStream outputStream = Files.newOutputStream(configPath)) {
-        properties.store(outputStream, "Kindling Age common configuration");
+        properties.store(outputStream, "Kindling Age common configuration\n"
+            + KindlingAgeConfig.WOODCUTTING_CONFIG_DESCRIPTION);
       }
     } catch (IOException exception) {
       KindlingAge.LOGGER.error("Failed to write Fabric config to {}", configPath, exception);

@@ -13,10 +13,10 @@ import net.minecraft.world.phys.Vec3;
 final class FlintInteractions {
   private FlintInteractions() {}
 
-  static void spawnResource(ServerLevel level, Vec3 position, ItemStack stack) {
+  static boolean spawnResource(ServerLevel level, Vec3 position, ItemStack stack) {
     ItemEntity drop = new ItemEntity(level, position.x, position.y, position.z, stack);
     drop.setDefaultPickUpDelay();
-    level.addFreshEntity(drop);
+    return level.addFreshEntity(drop);
   }
 
   static void play(

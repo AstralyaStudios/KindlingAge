@@ -1,0 +1,29 @@
+{
+  "parent": "kindlingage:where_theres_smoke",
+  "criteria": {
+    "successful_interaction": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kindlingage.make_camp.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "kindlingage:reed_mat"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.kindlingage.make_camp.title"
+    }
+  },
+  "requirements": [
+    [
+      "successful_interaction"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

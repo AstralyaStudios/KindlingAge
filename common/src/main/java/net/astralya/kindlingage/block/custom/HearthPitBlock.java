@@ -2,6 +2,7 @@ package net.astralya.kindlingage.block.custom;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.astralya.kindlingage.advancement.ModAdvancement;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.block.entity.custom.HearthPitBlockEntity;
 import net.astralya.kindlingage.item.ModItems;
@@ -124,6 +125,9 @@ public final class HearthPitBlock extends BaseEntityBlock {
 
       if (hearthPit.addKindling(player, held)) {
         boolean wasLit = state.getValue(LIT);
+        if (!wasLit && hearthPit.isBurning()) {
+          ModAdvancement.WHERE_THERES_SMOKE.awardInteraction(player);
+        }
         level.playSound(
             null,
             pos,

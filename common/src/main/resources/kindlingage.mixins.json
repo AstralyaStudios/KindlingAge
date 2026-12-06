@@ -9,6 +9,7 @@
   ],
   "mixins": [
     "PlayerMixin",
+    "PlayerAdvancementsMixin",
     "NaturalSpawnerMixin",
     "EntityPickMixin"
   ],

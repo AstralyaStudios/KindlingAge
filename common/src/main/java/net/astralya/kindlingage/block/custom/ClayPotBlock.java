@@ -1,5 +1,6 @@
 package net.astralya.kindlingage.block.custom;
 
+import net.astralya.kindlingage.advancement.ModAdvancement;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.block.entity.custom.ClayPotBlockEntity;
 import net.astralya.kindlingage.item.ModItems;
@@ -173,6 +174,7 @@ public final class ClayPotBlock extends BaseEntityBlock {
       ItemStack serving = pot.takeServing();
       if (!serving.isEmpty()) {
         player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, serving, false));
+        ModAdvancement.POT_LUCK.awardInteraction(player);
         level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.4F, 0.9F);
         return InteractionResult.CONSUME;
       }

@@ -67,7 +67,7 @@ final class KindlingAgeForgeConfig {
     builder.push(KindlingAgeConfig.PROGRESSION_CONFIG_CATEGORY);
     PREVENT_HAND_BREAKING_LOGS =
         builder
-            .comment("If true, players cannot break log blocks with an empty main hand.")
+            .comment(KindlingAgeConfig.WOODCUTTING_CONFIG_DESCRIPTION)
             .define(KindlingAgeConfig.PREVENT_HAND_BREAKING_LOGS_KEY, false);
     builder.pop();
 

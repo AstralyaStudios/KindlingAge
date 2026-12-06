@@ -2,6 +2,7 @@ package net.astralya.kindlingage.item.custom;
 
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.InteractionEvent;
+import net.astralya.kindlingage.advancement.ModAdvancement;
 import net.astralya.kindlingage.item.ModItems;
 import net.astralya.kindlingage.util.ModTags;
 import net.minecraft.core.BlockPos;
@@ -41,9 +42,12 @@ public final class FlintKnapping {
       }
       stack.shrink(1);
       Vec3 chipPosition = pos.getCenter().relative(face, 0.65D);
-      FlintInteractions.spawnResource(
+      boolean producedFlakes = FlintInteractions.spawnResource(
           serverLevel, chipPosition, new ItemStack(ModItems.FLINT_FLAKE.get(), 2));
       FlintInteractions.play(serverLevel, chipPosition, state, SoundEvents.STONE_HIT, 0.45F, 1.2F);
+      if (producedFlakes) {
+        ModAdvancement.ROOT.awardInteraction(player);
+      }
     }
     return EventResult.interruptTrue();
   }

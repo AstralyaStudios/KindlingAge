@@ -1,21 +1,12 @@
 {
-  "parent": "kindlingage:spark",
+  "parent": "kindlingage:tools_of_the_trade",
   "criteria": {
-    "has_hearth_pit": {
-      "conditions": {
-        "items": [
-          {
-            "items": [
-              "kindlingage:hearth_pit"
-            ]
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
+    "successful_interaction": {
+      "trigger": "minecraft:impossible"
     }
   },
   "display": {
-    "announce_to_chat": true,
+    "announce_to_chat": false,
     "description": {
       "translate": "advancements.kindlingage.where_theres_smoke.description"
     },
@@ -31,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_hearth_pit"
+      "successful_interaction"
     ]
   ],
   "sends_telemetry_event": true
