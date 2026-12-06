@@ -101,5 +101,6 @@ public final class ModBlocks {
 
   public static void init() {
     BLOCKS.register();
+    WickerBasketBlock.registerLidInteraction();
   }
 }

@@ -37,8 +37,6 @@ public final class ModLanguageProvider extends LanguageProvider {
         add(ModBlocks.FISH_TRAP.get(), "Fish Trap");
         add(ModBlocks.DRYING_RACK.get(), "Drying Rack");
         add("block.kindlingage.reed_mat.no_active_camp", "You need a lit Hearth Pit nearby to sleep.");
-        add("container.kindlingage.wicker_basket", "Wicker Basket");
-        add("container.kindlingage.crude_bag", "Crude Bag");
         add("itemGroup.kindlingage", "Kindling Age");
 
         add("advancements.kindlingage.root.title", "A Chip Off the Stone");

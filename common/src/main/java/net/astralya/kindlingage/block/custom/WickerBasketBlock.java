@@ -1,64 +1,61 @@
 package net.astralya.kindlingage.block.custom;
 
 import com.mojang.serialization.MapCodec;
-import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
+import dev.architectury.event.EventResult;
+import dev.architectury.event.events.common.InteractionEvent;
 import net.astralya.kindlingage.block.entity.custom.WickerBasketBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.stats.Stats;
-import net.minecraft.world.Containers;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class WickerBasketBlock extends BaseEntityBlock {
   public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+  public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
   public static final MapCodec<WickerBasketBlock> CODEC = simpleCodec(WickerBasketBlock::new);
+  public static final double INTERIOR_BASE_Y = 2.0D / 16.0D;
 
-  public static VoxelShape makeShape() {
-    return Shapes.or(
-        Shapes.box(0.0625D, 0.0D, 0.0625D, 0.9375D, 0.125D, 0.9375D),
-        Shapes.box(0.0625D, 0.4375D, 0.0625D, 0.9375D, 0.5D, 0.9375D),
-        Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, 0.3125D, 0.0625D),
-        Shapes.box(0.5625D, 0.3125D, 0.0D, 1.0D, 0.4375D, 0.0625D),
-        Shapes.box(0.0D, 0.3125D, 0.0D, 0.4375D, 0.4375D, 0.0625D),
-        Shapes.box(0.0D, 0.4375D, 0.0D, 1.0D, 0.5D, 0.0625D),
-        Shapes.box(0.0D, 0.0D, 0.9375D, 1.0D, 0.3125D, 1.0D),
-        Shapes.box(0.5625D, 0.3125D, 0.9375D, 1.0D, 0.4375D, 1.0D),
-        Shapes.box(0.0D, 0.3125D, 0.9375D, 0.4375D, 0.4375D, 1.0D),
-        Shapes.box(0.0D, 0.4375D, 0.9375D, 1.0D, 0.5D, 1.0D),
-        Shapes.box(0.0D, 0.0D, 0.0625D, 0.0625D, 0.3125D, 0.9375D),
-        Shapes.box(0.0D, 0.3125D, 0.0625D, 0.0625D, 0.4375D, 0.4375D),
-        Shapes.box(0.0D, 0.3125D, 0.5625D, 0.0625D, 0.4375D, 0.9375D),
-        Shapes.box(0.0D, 0.4375D, 0.0625D, 0.0625D, 0.5D, 0.9375D),
-        Shapes.box(0.9375D, 0.0D, 0.0625D, 1.0D, 0.3125D, 0.9375D),
-        Shapes.box(0.9375D, 0.3125D, 0.0625D, 1.0D, 0.4375D, 0.4375D),
-        Shapes.box(0.9375D, 0.3125D, 0.5625D, 1.0D, 0.4375D, 0.9375D),
-        Shapes.box(0.9375D, 0.4375D, 0.0625D, 1.0D, 0.5D, 0.9375D));
-  }
+  private static final double INNER_EDGE = 1.0D / 16.0D;
+  private static final double INNER_WIDTH = 1.0D - 2.0D * INNER_EDGE;
+  private static final double RIM_HEIGHT = 8.0D / 16.0D;
+  private static final VoxelShape CLOSED_SHAPE = Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, RIM_HEIGHT, 1.0D);
+  private static final VoxelShape OPEN_SHAPE = Shapes.or(
+      Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, INTERIOR_BASE_Y, 1.0D),
+      Shapes.box(0.0D, INTERIOR_BASE_Y, 0.0D, 1.0D, RIM_HEIGHT, INNER_EDGE),
+      Shapes.box(0.0D, INTERIOR_BASE_Y, 1.0D - INNER_EDGE, 1.0D, RIM_HEIGHT, 1.0D),
+      Shapes.box(0.0D, INTERIOR_BASE_Y, INNER_EDGE, INNER_EDGE, RIM_HEIGHT, 1.0D - INNER_EDGE),
+      Shapes.box(1.0D - INNER_EDGE, INTERIOR_BASE_Y, INNER_EDGE, 1.0D, RIM_HEIGHT, 1.0D - INNER_EDGE));
 
   public WickerBasketBlock(BlockBehaviour.Properties properties) {
     super(properties);
-    this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+    registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(OPEN, false));
   }
 
   @Override
@@ -68,8 +65,8 @@ public final class WickerBasketBlock extends BaseEntityBlock {
 
   @Override
   protected void createBlockStateDefinition(
-      StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
-    builder.add(FACING);
+      StateDefinition.Builder<Block, BlockState> builder) {
+    builder.add(FACING, OPEN);
   }
 
   @Override
@@ -91,7 +88,13 @@ public final class WickerBasketBlock extends BaseEntityBlock {
   @Override
   protected VoxelShape getShape(
       BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-    return makeShape();
+    return state.getValue(OPEN) ? OPEN_SHAPE : CLOSED_SHAPE;
+  }
+
+  @Override
+  protected VoxelShape getCollisionShape(
+      BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    return state.getValue(OPEN) ? OPEN_SHAPE : CLOSED_SHAPE;
   }
 
   @Override
@@ -99,31 +102,109 @@ public final class WickerBasketBlock extends BaseEntityBlock {
     return new WickerBasketBlockEntity(pos, state);
   }
 
+  public static float modelRotation(Direction facing) {
+    return switch (facing) {
+      case NORTH -> 180.0F;
+      case EAST -> 90.0F;
+      case WEST -> -90.0F;
+      default -> 0.0F;
+    };
+  }
+
+  public static double storageCenter(int index, int divisions) {
+    return INNER_EDGE + INNER_WIDTH * (index + 0.5D) / divisions;
+  }
+
+  private static int storageIndex(double coordinate, int divisions) {
+    return Math.clamp(
+        Mth.floor((coordinate - INNER_EDGE) * divisions / INNER_WIDTH), 0, divisions - 1);
+  }
+
+  private static int storagePosition(BlockState state, BlockPos pos, BlockHitResult hit) {
+    Vec3 local = hit.getLocation().subtract(pos.getCenter())
+        .yRot(-modelRotation(state.getValue(FACING)) * Mth.DEG_TO_RAD);
+    int columns = WickerBasketBlockEntity.COLUMNS;
+    int column = storageIndex(local.x + 0.5D, columns);
+    int row = storageIndex(local.z + 0.5D, WickerBasketBlockEntity.SIZE / columns);
+    return row * columns + column;
+  }
+
+  public static void registerLidInteraction() {
+    InteractionEvent.RIGHT_CLICK_BLOCK.register(WickerBasketBlock::toggleLid);
+  }
+
+  private static EventResult toggleLid(
+      Player player, InteractionHand hand, BlockPos pos, Direction face) {
+    if (hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || player.isSpectator()) {
+      return EventResult.pass();
+    }
+
+    Level level = player.level();
+    BlockState state = level.getBlockState(pos);
+    if (!(state.getBlock() instanceof WickerBasketBlock)) {
+      return EventResult.pass();
+    }
+
+    if (level instanceof ServerLevel) {
+      if (!level.mayInteract(player, pos)) {
+        return EventResult.interruptFalse();
+      }
+      if (level.setBlock(pos, state.cycle(OPEN), Block.UPDATE_ALL)) {
+        level.playSound(
+            null, pos, SoundEvents.BAMBOO_WOOD_TRAPDOOR_CLOSE, SoundSource.BLOCKS,
+            0.35F, state.getValue(OPEN) ? 0.95F : 1.1F);
+      }
+    }
+    return EventResult.interruptTrue();
+  }
+
+  @Override
+  protected ItemInteractionResult useItemOn(
+      ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+      InteractionHand hand, BlockHitResult hit) {
+    if (stack.isEmpty() || !state.getValue(OPEN) || player.isShiftKeyDown()) {
+      return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+    if (level.isClientSide) {
+      return ItemInteractionResult.SUCCESS;
+    }
+    if (level.getBlockEntity(pos) instanceof WickerBasketBlockEntity basket) {
+      if (basket.insert(storagePosition(state, pos, hit), stack)) {
+        level.playSound(null, pos, SoundEvents.BAMBOO_HIT, SoundSource.BLOCKS, 0.45F, 1.0F);
+      } else {
+        level.playSound(
+            null, pos, SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 0.25F, 0.85F);
+      }
+    }
+    return ItemInteractionResult.CONSUME;
+  }
+
   @Override
   protected InteractionResult useWithoutItem(
       BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    if (!state.getValue(OPEN) || player.isShiftKeyDown() || !player.getMainHandItem().isEmpty()) {
+      return InteractionResult.PASS;
+    }
     if (level.isClientSide) {
       return InteractionResult.SUCCESS;
     }
-
-    BlockEntity blockEntity = level.getBlockEntity(pos);
-    if (blockEntity instanceof WickerBasketBlockEntity basket) {
-      player.openMenu(basket);
-      player.awardStat(Stats.OPEN_CHEST);
-      level.gameEvent(player, GameEvent.CONTAINER_OPEN, pos);
-      return InteractionResult.CONSUME;
+    if (level.getBlockEntity(pos) instanceof WickerBasketBlockEntity basket) {
+      ItemStack stack = basket.take(storagePosition(state, pos, hit));
+      if (!stack.isEmpty()) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        level.playSound(null, pos, SoundEvents.GRASS_STEP, SoundSource.BLOCKS, 0.4F, 1.1F);
+      }
     }
-
-    throw new IllegalStateException("WickerBasket menu provider is missing!");
+    return InteractionResult.CONSUME;
   }
 
   @Override
   public void onRemove(
       BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-    if (!state.is(newState.getBlock())) {
+    if (!level.isClientSide && !state.is(newState.getBlock())) {
       BlockEntity blockEntity = level.getBlockEntity(pos);
       if (blockEntity instanceof WickerBasketBlockEntity basket) {
-        Containers.dropContents(level, pos, basket);
+        basket.dropContents(level, pos);
         level.updateNeighbourForOutputSignal(pos, this);
       }
     }
@@ -140,19 +221,9 @@ public final class WickerBasketBlock extends BaseEntityBlock {
   protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
     BlockEntity blockEntity = level.getBlockEntity(pos);
     if (blockEntity instanceof WickerBasketBlockEntity basket) {
-      return AbstractContainerMenu.getRedstoneSignalFromContainer(basket);
+      return basket.getComparatorSignal();
     }
 
     return 0;
-  }
-
-  @Override
-  public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
-      Level level, BlockState state, BlockEntityType<T> type) {
-    if (level.isClientSide) {
-      return null;
-    }
-    return createTickerHelper(
-        type, ModBlockEntityTypes.WICKER_BASKET.get(), WickerBasketBlockEntity::serverTick);
   }
 }
