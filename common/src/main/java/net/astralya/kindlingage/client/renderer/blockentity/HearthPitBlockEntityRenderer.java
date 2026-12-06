@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.function.Supplier;
 import net.astralya.kindlingage.KindlingAge;
+import net.astralya.kindlingage.block.custom.HearthPitBlock;
 import net.astralya.kindlingage.block.entity.custom.HearthPitBlockEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
@@ -12,9 +13,11 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class HearthPitBlockEntityRenderer implements BlockEntityRenderer<HearthPitBlockEntity> {
@@ -47,20 +50,19 @@ public final class HearthPitBlockEntityRenderer implements BlockEntityRenderer<H
       MultiBufferSource buffer,
       int packedLight,
       int packedOverlay) {
+    Level level = blockEntity.getLevel();
     if (blockEntity.getItems().stream().allMatch(ItemStack::isEmpty)) {
       return;
     }
 
     BlockState state = blockEntity.getBlockState();
+    Direction facing = state.getValue(HearthPitBlock.FACING);
+    poseStack.pushPose();
+    poseStack.translate(0.5F, 0.0F, 0.5F);
+    poseStack.mulPose(Axis.YP.rotationDegrees(rotationForNorthBasis(facing)));
+    poseStack.translate(-0.5F, 0.0F, -0.5F);
 
-    blockRenderer.renderModel(
-        poseStack.last(),
-        buffer.getBuffer(Sheets.solidBlockSheet()),
-        state,
-        stickModel.get(),
-        1.0F, 1.0F, 1.0F,
-        packedLight,
-        packedOverlay);
+    renderModel(poseStack, buffer, state, stickModel.get(), packedLight, packedOverlay);
 
     int seed = (int) blockEntity.getBlockPos().asLong();
     for (int slot = 0; slot < HearthPitBlockEntity.SLOT_COUNT; slot++) {
@@ -81,9 +83,29 @@ public final class HearthPitBlockEntityRenderer implements BlockEntityRenderer<H
           packedOverlay,
           poseStack,
           buffer,
-          blockEntity.getLevel(),
+          level,
           seed + slot);
       poseStack.popPose();
     }
+
+    poseStack.popPose();
+  }
+
+  private void renderModel(
+      PoseStack poseStack, MultiBufferSource buffer, BlockState state, BakedModel model,
+      int packedLight, int packedOverlay) {
+    blockRenderer.renderModel(
+        poseStack.last(), buffer.getBuffer(Sheets.solidBlockSheet()), state, model,
+        1.0F, 1.0F, 1.0F, packedLight, packedOverlay);
+  }
+
+  static float rotationForNorthBasis(Direction facing) {
+    return switch (facing) {
+      case NORTH -> 0.0F;
+      case SOUTH -> 180.0F;
+      case EAST -> 90.0F;
+      case WEST -> -90.0F;
+      default -> 0.0F;
+    };
   }
 }

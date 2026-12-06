@@ -43,7 +43,10 @@ public final class KindlingAgeForgeClient {
 
   @SubscribeEvent
   public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-    event.registerBlockEntityRenderer(ModBlockEntityTypes.CLAY_POT.get(), ClayPotBlockEntityRenderer::new);
+    event.registerBlockEntityRenderer(
+        ModBlockEntityTypes.CLAY_POT.get(),
+        context -> new ClayPotBlockEntityRenderer(context, () ->
+            Minecraft.getInstance().getModelManager().getModel(ClayPotBlockEntityRenderer.POT_SUPPORTS_MODEL)));
     event.registerBlockEntityRenderer(ModBlockEntityTypes.DRYING_RACK.get(), DryingRackBlockEntityRenderer::new);
     event.registerBlockEntityRenderer(ModBlockEntityTypes.FISH_TRAP.get(), FishTrapBlockEntityRenderer::new);
     event.registerBlockEntityRenderer(
@@ -55,5 +58,6 @@ public final class KindlingAgeForgeClient {
   @SubscribeEvent
   public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
     event.register(HearthPitBlockEntityRenderer.STICK_MODEL);
+    event.register(ClayPotBlockEntityRenderer.POT_SUPPORTS_MODEL);
   }
 }

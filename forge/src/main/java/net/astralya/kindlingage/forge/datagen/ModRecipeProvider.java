@@ -1,10 +1,14 @@
 package net.astralya.kindlingage.forge.datagen;
 
+import com.google.gson.JsonObject;
+import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.forge.datagen.custom.DryingRackRecipeBuilder;
 import net.astralya.kindlingage.item.ModItems;
+import net.astralya.kindlingage.recipe.custom.ClayPotRecipe;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -13,8 +17,11 @@ import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 
 public final class ModRecipeProvider extends RecipeProvider {
   public ModRecipeProvider(PackOutput output) {
@@ -25,6 +32,7 @@ public final class ModRecipeProvider extends RecipeProvider {
   protected void buildRecipes(Consumer<FinishedRecipe> writer) {
     buildCraftingRecipes(writer);
     buildCookingRecipes(writer);
+    buildClayPotRecipes(writer);
     buildDryingRecipes(writer);
   }
 
@@ -181,6 +189,58 @@ public final class ModRecipeProvider extends RecipeProvider {
         .save(writer, id("clay_pot_from_campfire"));
   }
 
+  private void buildClayPotRecipes(Consumer<FinishedRecipe> writer) {
+    saveClayPotRecipe(
+        writer, "mushroom_stew", Items.MUSHROOM_STEW, 120, 0x926744,
+        new ClayPotRecipe.Portion(Ingredient.of(Items.RED_MUSHROOM), 1),
+        new ClayPotRecipe.Portion(Ingredient.of(Items.BROWN_MUSHROOM), 1));
+    saveClayPotRecipe(
+        writer, "beetroot_soup", Items.BEETROOT_SOUP, 1800, 0xA13E45,
+        new ClayPotRecipe.Portion(Ingredient.of(Items.BEETROOT), 4));
+    saveClayPotRecipe(
+        writer, "rabbit_stew", Items.RABBIT_STEW, 1800, 0xC49A55,
+        new ClayPotRecipe.Portion(Ingredient.of(Items.RABBIT, Items.COOKED_RABBIT), 1),
+        new ClayPotRecipe.Portion(Ingredient.of(Items.POTATO, Items.BAKED_POTATO), 1),
+        new ClayPotRecipe.Portion(Ingredient.of(Items.CARROT), 1),
+        new ClayPotRecipe.Portion(Ingredient.of(Items.RED_MUSHROOM, Items.BROWN_MUSHROOM), 1));
+  }
+
+  private static void saveClayPotRecipe(
+      Consumer<FinishedRecipe> writer, String name, Item result, int duration, int liquidColor,
+      ClayPotRecipe.Portion... ingredients) {
+    ClayPotRecipe recipe = new ClayPotRecipe(
+        id(name + "_from_clay_pot"), List.of(ingredients), new ItemStack(result),
+        1000, duration, 2, Optional.of(liquidColor));
+    writer.accept(new ClayPotCookingData(recipe));
+  }
+
+  private record ClayPotCookingData(ClayPotRecipe recipe) implements FinishedRecipe {
+    @Override
+    public void serializeRecipeData(JsonObject json) {
+      ClayPotRecipe.Serializer.writeJson(json, recipe);
+    }
+
+    @Override
+    public ResourceLocation getId() {
+      return recipe.getId();
+    }
+
+    @Override
+    public RecipeSerializer<?> getType() {
+      return recipe.getSerializer();
+    }
+
+    @Override
+    public JsonObject serializeAdvancement() {
+      return null;
+    }
+
+    @Override
+    public ResourceLocation getAdvancementId() {
+      return null;
+    }
+  }
+
   private void buildDryingRecipes(Consumer<FinishedRecipe> writer) {
     DryingRackRecipeBuilder.drying(
             RecipeCategory.FOOD,
@@ -204,9 +264,9 @@ public final class ModRecipeProvider extends RecipeProvider {
         .save(writer, id("kelp_to_dried_kelp_drying"));
 
     DryingRackRecipeBuilder.drying(
-            RecipeCategory.MISC, Ingredient.of(Items.ROTTEN_FLESH), Items.LEATHER, 9600)
-        .unlockedBy("has_rotten_flesh", has(Items.ROTTEN_FLESH))
-        .save(writer, id("rotten_flesh_to_leather_drying"));
+            RecipeCategory.MISC, Ingredient.of(ModItems.SOAKED_HIDE.get()), Items.LEATHER, 9600)
+        .unlockedBy("has_soaked_hide", has(ModItems.SOAKED_HIDE.get()))
+        .save(writer, id("soaked_hide_to_leather_drying"));
   }
 
   private static ResourceLocation id(String path) {

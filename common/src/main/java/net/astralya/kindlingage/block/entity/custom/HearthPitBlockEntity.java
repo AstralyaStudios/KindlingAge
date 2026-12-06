@@ -3,6 +3,7 @@ package net.astralya.kindlingage.block.entity.custom;
 import net.astralya.kindlingage.block.custom.HearthPitBlock;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -208,15 +209,18 @@ public final class HearthPitBlockEntity extends BlockEntity {
           0.07D,
           0.0D);
     }
+    int facing = state.getValue(HearthPitBlock.FACING).get2DDataValue();
     for (int slot = 0; slot < SLOT_COUNT; slot++) {
       if (blockEntity.items.get(slot).isEmpty() || random.nextFloat() >= 0.2F) {
         continue;
       }
 
-      double offset = slot == 0 ? 0.8125D : 0.1875D;
-      double x = pos.getX() + offset;
+      Direction direction = Direction.from2DDataValue(Math.floorMod(facing + slot * 2, 4));
+      double x = pos.getX() + 0.5D
+          + (direction.getClockWise().getStepX() - direction.getStepX()) * 0.3125D;
       double y = pos.getY() + 0.5D;
-      double z = pos.getZ() + offset;
+      double z = pos.getZ() + 0.5D
+          + (direction.getClockWise().getStepZ() - direction.getStepZ()) * 0.3125D;
 
       for (int i = 0; i < 4; i++) {
         level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0D, 5.0E-4D, 0.0D);

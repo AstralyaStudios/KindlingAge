@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_rotten_flesh": {
+    "has_soaked_hide": {
       "conditions": {
         "items": [
           {
             "items": [
-              "minecraft:rotten_flesh"
+              "kindlingage:soaked_hide"
             ]
           }
         ]
@@ -15,20 +15,20 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "kindlingage:rotten_flesh_to_leather_drying"
+        "recipe": "kindlingage:soaked_hide_to_leather_drying"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [
     [
-      "has_rotten_flesh",
+      "has_soaked_hide",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "kindlingage:rotten_flesh_to_leather_drying"
+      "kindlingage:soaked_hide_to_leather_drying"
     ]
   },
   "sends_telemetry_event": true

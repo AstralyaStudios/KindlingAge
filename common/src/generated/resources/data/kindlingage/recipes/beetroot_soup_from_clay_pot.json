@@ -1,0 +1,18 @@
+{
+  "duration": 120,
+  "ingredients": [
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:beetroot"
+      }
+    }
+  ],
+  "liquid_color": "#A13E45",
+  "result": {
+    "item": "minecraft:beetroot_soup"
+  },
+  "servings": 2,
+  "type": "kindlingage:clay_pot_cooking",
+  "water_mb": 1000
+}

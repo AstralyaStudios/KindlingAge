@@ -1,14 +1,19 @@
 package net.astralya.kindlingage.block.entity.custom;
 
+import net.astralya.kindlingage.block.custom.DryingRackBlock;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.recipe.ModRecipeTypes;
 import net.astralya.kindlingage.recipe.custom.DryingRackRecipe;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.Container;
@@ -22,6 +27,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class DryingRackBlockEntity extends BlockEntity {
   public static final int SLOT_COUNT = 6;
+  private static final double[] SLOT_X = {4.0D / 16.0D, 8.0D / 16.0D, 12.0D / 16.0D};
+  private static final double[] SLOT_Y = {11.0D / 16.0D, 6.0D / 16.0D};
+  private static final double SLOT_Z = 3.1D / 16.0D;
 
   private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
   private final NonNullList<ItemStack> results = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
@@ -122,10 +130,14 @@ public final class DryingRackBlockEntity extends BlockEntity {
         continue;
       }
 
-      blockEntity.items.set(slot, blockEntity.results.get(slot).copy());
+      ItemStack driedStack = blockEntity.results.get(slot).copy();
+      blockEntity.items.set(slot, driedStack);
       blockEntity.results.set(slot, ItemStack.EMPTY);
       blockEntity.progress[slot] = 0;
       blockEntity.dryTimes[slot] = 0;
+      if (level instanceof ServerLevel serverLevel) {
+        emitDryingFinishedParticles(serverLevel, pos, state, slot, driedStack);
+      }
       visualChanged = true;
     }
 
@@ -217,6 +229,42 @@ public final class DryingRackBlockEntity extends BlockEntity {
     if (!player.getInventory().add(stack)) {
       player.drop(stack, false);
     }
+  }
+
+  private static void emitDryingFinishedParticles(
+      ServerLevel level, BlockPos pos, BlockState state, int slot, ItemStack driedStack) {
+    double[] slotPos = getSlotWorldPosition(state.getValue(DryingRackBlock.FACING), slot);
+    double x = pos.getX() + slotPos[0];
+    double y = pos.getY() + slotPos[1];
+    double z = pos.getZ() + slotPos[2];
+
+    level.sendParticles(ParticleTypes.CLOUD, x, y, z, 2, 0.03D, 0.03D, 0.03D, 0.005D);
+    level.sendParticles(
+        new ItemParticleOption(ParticleTypes.ITEM, driedStack),
+        x,
+        y,
+        z,
+        3,
+        0.03D,
+        0.03D,
+        0.03D,
+        0.01D);
+  }
+
+  private static double[] getSlotWorldPosition(Direction facing, int slot) {
+    int row = slot / 3;
+    int column = slot % 3;
+    double x = SLOT_X[column];
+    double y = SLOT_Y[row];
+    double z = SLOT_Z;
+
+    return switch (facing) {
+      case NORTH -> new double[] {x, y, z};
+      case SOUTH -> new double[] {1.0D - x, y, 1.0D - z};
+      case EAST -> new double[] {1.0D - z, y, x};
+      case WEST -> new double[] {z, y, 1.0D - x};
+      default -> new double[] {x, y, z};
+    };
   }
 
   private void markUpdated() {

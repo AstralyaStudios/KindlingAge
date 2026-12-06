@@ -44,6 +44,9 @@ public final class ModItems {
   public static final RegistrySupplier<Item> JERKY =
       ITEMS.register("jerky", () -> new Item(defaultProperties().food(ModFoodProperties.JERKY)));
 
+  public static final RegistrySupplier<Item> SOAKED_HIDE =
+      ITEMS.register("soaked_hide", () -> new Item(defaultProperties()));
+
   public static final RegistrySupplier<Item> KINDLING =
       ITEMS.register("kindling", () -> new Item(defaultProperties()));
 
