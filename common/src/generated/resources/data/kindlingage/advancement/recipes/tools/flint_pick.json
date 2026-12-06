@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_flint": {
+    "has_flint_flake": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:flint"
+            "items": "kindlingage:flint_flake"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "kindlingage:flint_flake"
+        "recipe": "kindlingage:flint_pick"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_flint"
+      "has_flint_flake"
     ]
   ],
   "rewards": {
     "recipes": [
-      "kindlingage:flint_flake"
+      "kindlingage:flint_pick"
     ]
   }
 }

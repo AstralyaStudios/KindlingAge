@@ -16,8 +16,10 @@ public final class ModTags {
         create("flint_knife_fiber_sources");
     public static final TagKey<Block> FLINT_KNIFE_WILD_SEED_SOURCES =
         create("flint_knife_wild_seed_sources");
-    public static final TagKey<Block> FLINT_KNIFE_STICK_SOURCES =
-        create("flint_knife_stick_sources");
+    public static final TagKey<Block> FLINT_HATCHET_STICK_SOURCES =
+        create("flint_hatchet_stick_sources");
+    public static final TagKey<Block> FLINT_KNAPPING_SURFACES =
+        create("flint_knapping_surfaces");
 
     private Blocks() {}
 

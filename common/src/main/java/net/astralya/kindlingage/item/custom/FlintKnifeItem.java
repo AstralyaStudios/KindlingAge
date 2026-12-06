@@ -3,18 +3,23 @@ package net.astralya.kindlingage.item.custom;
 import java.util.function.Supplier;
 import net.astralya.kindlingage.util.ModTags;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 public final class FlintKnifeItem extends Item {
   private static final float ATTACK_SPEED_MODIFIER = -2.6f;
@@ -42,33 +47,47 @@ public final class FlintKnifeItem extends Item {
   }
 
   @Override
-  public boolean mineBlock(
-      ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entity) {
-    if (level.isClientSide || !(entity instanceof Player player)) {
-      return super.mineBlock(stack, level, state, pos, entity);
+  public InteractionResult useOn(UseOnContext context) {
+    Level level = context.getLevel();
+    BlockPos pos = context.getClickedPos();
+    BlockState state = level.getBlockState(pos);
+    boolean fiber = state.is(ModTags.Blocks.FLINT_KNIFE_FIBER_SOURCES);
+    Player player = context.getPlayer();
+    if (player == null || (!fiber && !state.is(ModTags.Blocks.FLINT_KNIFE_WILD_SEED_SOURCES))) {
+      return InteractionResult.PASS;
     }
 
-    if (state.is(ModTags.Blocks.FLINT_KNIFE_FIBER_SOURCES)) {
-      spawnDrop(level, pos, new ItemStack(fiberItem.get(), fiberCount));
-      damageHeldStack(stack, player);
-      return true;
+    if (!(level instanceof ServerLevel serverLevel)) {
+      return InteractionResult.SUCCESS;
     }
 
-    if (state.is(ModTags.Blocks.FLINT_KNIFE_WILD_SEED_SOURCES)) {
-      if (level.random.nextFloat() < wildSeedChance) {
-        spawnDrop(level, pos, new ItemStack(wildSeedItem.get(), wildSeedCount));
+    if (state.getBlock() instanceof DoublePlantBlock) {
+      DoubleBlockHalf half = state.getValue(DoublePlantBlock.HALF);
+      BlockPos otherPos = half == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
+      BlockState otherState = level.getBlockState(otherPos);
+      if (otherState.is(state.getBlock()) && otherState.getValue(DoublePlantBlock.HALF) != half) {
+        if (!level.mayInteract(player, otherPos)
+            || !level.setBlock(
+                otherPos,
+                otherState.getFluidState().createLegacyBlock(),
+                Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE)) {
+          return InteractionResult.FAIL;
+        }
       }
-      damageHeldStack(stack, player);
-      return true;
+    }
+    if (!level.removeBlock(pos, false)) {
+      return InteractionResult.FAIL;
     }
 
-    if (state.is(ModTags.Blocks.FLINT_KNIFE_STICK_SOURCES)) {
-      spawnDrop(level, pos, new ItemStack(Items.STICK));
-      damageHeldStack(stack, player);
-      return true;
+    if (fiber) {
+      FlintInteractions.spawnResource(serverLevel, pos.getCenter(), new ItemStack(fiberItem.get(), fiberCount));
+    } else if (level.random.nextFloat() < wildSeedChance) {
+      FlintInteractions.spawnResource(serverLevel, pos.getCenter(), new ItemStack(wildSeedItem.get(), wildSeedCount));
     }
-
-    return super.mineBlock(stack, level, state, pos, entity);
+    FlintInteractions.play(
+        serverLevel, pos.getCenter(), state, SoundEvents.SHEEP_SHEAR, 0.25F, 1.4F);
+    context.getItemInHand().hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
+    return InteractionResult.CONSUME;
   }
 
   @Override
@@ -87,11 +106,6 @@ public final class FlintKnifeItem extends Item {
         entity.getOffhandItem() == stack ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
     EquipmentSlot slot = LivingEntity.getSlotForHand(hand);
     stack.hurtAndBreak(1, entity, slot);
-  }
-
-  private static void spawnDrop(Level level, BlockPos pos, ItemStack stack) {
-    level.addFreshEntity(
-        new ItemEntity(level, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, stack));
   }
 
   @Override

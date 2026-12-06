@@ -8,6 +8,8 @@ import net.astralya.kindlingage.item.custom.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.Tiers;
 
 public final class ModItems {
   public static final DeferredRegister<Item> ITEMS =
@@ -58,6 +60,16 @@ public final class ModItems {
       ITEMS.register(
           "flint_hatchet",
           () -> new FlintHatchetItem(ModToolTiers.FLINT, defaultProperties().durability(64)));
+
+  public static final RegistrySupplier<Item> FLINT_PICK =
+      ITEMS.register(
+          "flint_pick",
+          () ->
+              new PickaxeItem(
+                  Tiers.STONE,
+                  defaultProperties()
+                      .durability(64)
+                      .attributes(PickaxeItem.createAttributes(Tiers.STONE, 1.0F, -2.8F))));
 
   public static final RegistrySupplier<Item> HUNTING_SPEAR =
       ITEMS.register(

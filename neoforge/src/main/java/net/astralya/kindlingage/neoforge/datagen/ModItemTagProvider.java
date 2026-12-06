@@ -22,6 +22,9 @@ public final class ModItemTagProvider extends ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider lookupProvider) {
+        tag(ItemTags.PICKAXES)
+                .add(ModItems.FLINT_PICK.get());
+
         tag(ItemTags.TRIDENT_ENCHANTABLE)
                 .add(ModItems.HUNTING_SPEAR.get());
 

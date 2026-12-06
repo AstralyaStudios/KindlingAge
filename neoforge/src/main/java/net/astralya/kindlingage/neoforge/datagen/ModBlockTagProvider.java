@@ -25,8 +25,11 @@ public final class ModBlockTagProvider extends BlockTagsProvider {
         tag(ModTags.Blocks.FLINT_KNIFE_WILD_SEED_SOURCES)
                 .addTag(BlockTags.SMALL_FLOWERS);
 
-        tag(ModTags.Blocks.FLINT_KNIFE_STICK_SOURCES)
+        tag(ModTags.Blocks.FLINT_HATCHET_STICK_SOURCES)
                 .addTag(BlockTags.LEAVES);
+
+        tag(ModTags.Blocks.FLINT_KNAPPING_SURFACES)
+                .add(Blocks.STONE, Blocks.COBBLESTONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE);
 
         tag(BlockTags.MINEABLE_WITH_AXE)
                 .add(ModBlocks.WICKER_BASKET.get(), ModBlocks.FISH_TRAP.get(), ModBlocks.DRYING_RACK.get());
