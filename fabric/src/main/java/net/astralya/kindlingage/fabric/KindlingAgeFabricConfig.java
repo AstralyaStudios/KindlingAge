@@ -68,13 +68,7 @@ final class KindlingAgeFabricConfig {
             KindlingAgeConfig.PROGRESSION_CONFIG_CATEGORY
                 + "."
                 + KindlingAgeConfig.PREVENT_HAND_BREAKING_LOGS_KEY,
-            defaults.preventHandBreakingLogs()),
-        getBoolean(
-            properties,
-            KindlingAgeConfig.PROGRESSION_CONFIG_CATEGORY
-                + "."
-                + KindlingAgeConfig.REED_MAT_ALLOWS_SLEEPING_KEY,
-            defaults.reedMatAllowsSleeping()));
+            defaults.preventHandBreakingLogs()));
   }
 
   private static void write(Path configPath, KindlingAgeCommonConfig.Values values) {
@@ -98,11 +92,6 @@ final class KindlingAgeFabricConfig {
             + "."
             + KindlingAgeConfig.PREVENT_HAND_BREAKING_LOGS_KEY,
         Boolean.toString(values.preventHandBreakingLogs()));
-    properties.setProperty(
-        KindlingAgeConfig.PROGRESSION_CONFIG_CATEGORY
-            + "."
-            + KindlingAgeConfig.REED_MAT_ALLOWS_SLEEPING_KEY,
-        Boolean.toString(values.reedMatAllowsSleeping()));
 
     try {
       Files.createDirectories(configPath.getParent());

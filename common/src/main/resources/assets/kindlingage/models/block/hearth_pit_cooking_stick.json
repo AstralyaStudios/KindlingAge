@@ -1,0 +1,6 @@
+{
+  "parent": "kindlingage:block/hearth_pit_stick",
+  "textures": {
+    "4": "minecraft:block/stripped_oak_log"
+  }
+}

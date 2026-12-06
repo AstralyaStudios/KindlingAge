@@ -5,8 +5,8 @@ import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -21,12 +21,16 @@ import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 public final class HearthPitBlockEntity extends BlockEntity {
   public static final int SLOT_COUNT = 2;
-  private static final float COOK_TIME_MULTIPLIER = 0.5F;
+  private static final double COOK_TIME_MULTIPLIER = 1.5D;
+  private static final int BURN_TICKS_PER_KINDLING = 6_000;
+  private static final int MAX_BURN_TICKS = 48_000;
 
   private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
   private final int[] cookingProgress = new int[SLOT_COUNT];
@@ -34,28 +38,44 @@ public final class HearthPitBlockEntity extends BlockEntity {
   private final RecipeManager.CachedCheck<Container, CampfireCookingRecipe> quickCheck =
       RecipeManager.createCheck(RecipeType.CAMPFIRE_COOKING);
 
+  private int remainingBurnTicks;
+
   public HearthPitBlockEntity(BlockPos pos, BlockState state) {
     super(ModBlockEntityTypes.HEARTH_PIT.get(), pos, state);
   }
 
   public static int adjustedCookTime(int originalCookTime) {
-    return Math.max(1, Math.round(originalCookTime * COOK_TIME_MULTIPLIER));
-  }
-
-  public boolean canAccept(ItemStack stack) {
-    return findEmptySlot() >= 0 && getCookableRecipe(stack) != null;
+    long ticks = Math.round(originalCookTime * COOK_TIME_MULTIPLIER);
+    return (int) Math.min(Integer.MAX_VALUE, Math.max(1L, ticks));
   }
 
   public NonNullList<ItemStack> getItems() {
     return items;
   }
 
-  public ItemStack getRenderItem(int slot) {
-    if (slot < 0 || slot >= SLOT_COUNT) {
-      return ItemStack.EMPTY;
+  public boolean isBurning() {
+    return remainingBurnTicks > 0 && getBlockState().getValue(HearthPitBlock.LIT);
+  }
+
+  public boolean addKindling(Player player, ItemStack stack) {
+    if (level == null || level.isClientSide
+        || remainingBurnTicks > MAX_BURN_TICKS - BURN_TICKS_PER_KINDLING) {
+      return false;
     }
 
-    return items.get(slot);
+    remainingBurnTicks += BURN_TICKS_PER_KINDLING;
+    if (!player.getAbilities().instabuild) {
+      stack.shrink(1);
+    }
+    setLit(true);
+    setChanged();
+    return true;
+  }
+
+  public void extinguish() {
+    remainingBurnTicks = 0;
+    setLit(false);
+    setChanged();
   }
 
   public CampfireCookingRecipe getCookableRecipe(ItemStack stack) {
@@ -76,9 +96,16 @@ public final class HearthPitBlockEntity extends BlockEntity {
       return false;
     }
 
-    items.set(slot, stack.split(1));
+    items.set(slot, stack.copyWithCount(1));
+    if (!player.getAbilities().instabuild) {
+      stack.shrink(1);
+    }
     cookingProgress[slot] = 0;
     cookingTime[slot] = totalCookTime;
+    if (level != null) {
+      level.gameEvent(
+          GameEvent.BLOCK_CHANGE, worldPosition, GameEvent.Context.of(player, getBlockState()));
+    }
     markUpdated();
     return true;
   }
@@ -112,49 +139,54 @@ public final class HearthPitBlockEntity extends BlockEntity {
 
   public static void serverTick(
       Level level, BlockPos pos, BlockState state, HearthPitBlockEntity blockEntity) {
-    if (!state.getValue(HearthPitBlock.LIT)) {
+    if (!blockEntity.isBurning()) {
+      if (state.getValue(HearthPitBlock.LIT)) {
+        blockEntity.extinguish();
+      }
       return;
     }
 
-    boolean dirty = false;
     boolean visualChanged = false;
     for (int slot = 0; slot < SLOT_COUNT; slot++) {
       ItemStack stack = blockEntity.items.get(slot);
       if (stack.isEmpty()) {
-        if (blockEntity.cookingProgress[slot] != 0 || blockEntity.cookingTime[slot] != 0) {
-          blockEntity.cookingProgress[slot] = 0;
-          blockEntity.cookingTime[slot] = 0;
-          dirty = true;
-        }
         continue;
       }
 
-      CampfireCookingRecipe recipe =
-          blockEntity.quickCheck.getRecipeFor(new SimpleContainer(stack), level).orElse(null);
-      if (recipe == null) {
-        continue;
+      if (blockEntity.cookingTime[slot] <= 0) {
+        CampfireCookingRecipe recipe =
+            blockEntity.quickCheck.getRecipeFor(new SimpleContainer(stack), level).orElse(null);
+        blockEntity.cookingTime[slot] = recipe == null ? 1 : adjustedCookTime(recipe.getCookingTime());
       }
 
       blockEntity.cookingProgress[slot]++;
-      dirty = true;
-      if (blockEntity.cookingTime[slot] <= 0) {
-        blockEntity.cookingTime[slot] = adjustedCookTime(recipe.getCookingTime());
+      if (blockEntity.cookingProgress[slot] < blockEntity.cookingTime[slot]) {
+        continue;
       }
 
-      if (blockEntity.cookingProgress[slot] >= blockEntity.cookingTime[slot]) {
-        ItemStack result = assemble(recipe, stack, level.registryAccess());
+      SimpleContainer input = new SimpleContainer(stack);
+      ItemStack result =
+          blockEntity.quickCheck
+              .getRecipeFor(input, level)
+              .map(recipe -> recipe.assemble(input, level.registryAccess()))
+              .orElseGet(stack::copy);
+      if (result.isItemEnabled(level.enabledFeatures())) {
         Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), result);
-        blockEntity.items.set(slot, ItemStack.EMPTY);
-        blockEntity.cookingProgress[slot] = 0;
-        blockEntity.cookingTime[slot] = 0;
-        visualChanged = true;
       }
+      blockEntity.items.set(slot, ItemStack.EMPTY);
+      blockEntity.cookingProgress[slot] = 0;
+      blockEntity.cookingTime[slot] = 0;
+      level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
+      visualChanged = true;
     }
 
+    if (--blockEntity.remainingBurnTicks == 0) {
+      blockEntity.setLit(false);
+    }
     if (visualChanged) {
       blockEntity.markUpdated();
-    } else if (dirty) {
-      blockEntity.setChanged();
+    } else {
+      level.blockEntityChanged(pos);
     }
   }
 
@@ -165,14 +197,26 @@ public final class HearthPitBlockEntity extends BlockEntity {
     }
 
     RandomSource random = level.random;
+    if (random.nextFloat() < 0.12F) {
+      level.addAlwaysVisibleParticle(
+          ParticleTypes.CAMPFIRE_SIGNAL_SMOKE,
+          true,
+          pos.getX() + 0.5D + (random.nextDouble() - 0.5D) * 0.18D,
+          pos.getY() + 0.32D,
+          pos.getZ() + 0.5D + (random.nextDouble() - 0.5D) * 0.18D,
+          0.0D,
+          0.07D,
+          0.0D);
+    }
     for (int slot = 0; slot < SLOT_COUNT; slot++) {
       if (blockEntity.items.get(slot).isEmpty() || random.nextFloat() >= 0.2F) {
         continue;
       }
 
-      double x = pos.getX() + (slot == 0 ? 5.0D / 16.0D : 11.0D / 16.0D);
+      double offset = slot == 0 ? 0.8125D : 0.1875D;
+      double x = pos.getX() + offset;
       double y = pos.getY() + 0.5D;
-      double z = pos.getZ() + (slot == 0 ? 9.0D / 16.0D : 8.0D / 16.0D);
+      double z = pos.getZ() + offset;
 
       for (int i = 0; i < 4; i++) {
         level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0D, 5.0E-4D, 0.0D);
@@ -186,13 +230,14 @@ public final class HearthPitBlockEntity extends BlockEntity {
     ContainerHelper.saveAllItems(tag, items, true);
     tag.putIntArray("CookingProgress", cookingProgress);
     tag.putIntArray("CookingTime", cookingTime);
+    tag.putInt("BurnTicks", remainingBurnTicks);
   }
 
   @Override
   public void load(CompoundTag tag) {
     super.load(tag);
     items.clear();
-    if (tag.contains("Item", 10)) {
+    if (tag.contains("Item", Tag.TAG_COMPOUND)) {
       items.set(0, ItemStack.of(tag.getCompound("Item")));
     } else {
       ContainerHelper.loadAllItems(tag, items);
@@ -203,6 +248,12 @@ public final class HearthPitBlockEntity extends BlockEntity {
     for (int slot = 0; slot < SLOT_COUNT; slot++) {
       cookingProgress[slot] = slot < savedProgress.length ? Math.max(savedProgress[slot], 0) : 0;
       cookingTime[slot] = slot < savedTimes.length ? Math.max(savedTimes[slot], 0) : 0;
+    }
+
+    if (tag.contains("BurnTicks", Tag.TAG_INT)) {
+      remainingBurnTicks = Math.min(MAX_BURN_TICKS, Math.max(0, tag.getInt("BurnTicks")));
+    } else {
+      remainingBurnTicks = getBlockState().getValue(HearthPitBlock.LIT) ? BURN_TICKS_PER_KINDLING : 0;
     }
   }
 
@@ -218,9 +269,13 @@ public final class HearthPitBlockEntity extends BlockEntity {
     return ClientboundBlockEntityDataPacket.create(this);
   }
 
-  private static ItemStack assemble(
-      CampfireCookingRecipe recipe, ItemStack stack, RegistryAccess registryAccess) {
-    return recipe.assemble(new SimpleContainer(stack), registryAccess);
+  private void setLit(boolean lit) {
+    if (level != null && !level.isClientSide) {
+      BlockState state = getBlockState();
+      if (state.getValue(HearthPitBlock.LIT) != lit) {
+        level.setBlock(worldPosition, state.setValue(HearthPitBlock.LIT, lit), Block.UPDATE_ALL);
+      }
+    }
   }
 
   private int findEmptySlot() {
@@ -254,7 +309,7 @@ public final class HearthPitBlockEntity extends BlockEntity {
 
     if (level != null && !level.isClientSide) {
       BlockState state = getBlockState();
-      level.sendBlockUpdated(worldPosition, state, state, 3);
+      level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_ALL);
     }
   }
 }

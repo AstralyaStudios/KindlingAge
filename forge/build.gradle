@@ -42,6 +42,7 @@ dependencies {
 
 loom {
     forge {
+        mixinConfig "kindlingage.mixins.json"
     }
 
     runs {

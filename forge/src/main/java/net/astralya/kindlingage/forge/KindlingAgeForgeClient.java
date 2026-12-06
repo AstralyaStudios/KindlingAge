@@ -12,12 +12,14 @@ import net.astralya.kindlingage.client.screen.CrudeBagScreen;
 import net.astralya.kindlingage.client.screen.WickerBasketScreen;
 import net.astralya.kindlingage.entity.ModEntityTypes;
 import net.astralya.kindlingage.screen.ModMenuTypes;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -44,6 +46,14 @@ public final class KindlingAgeForgeClient {
     event.registerBlockEntityRenderer(ModBlockEntityTypes.CLAY_POT.get(), ClayPotBlockEntityRenderer::new);
     event.registerBlockEntityRenderer(ModBlockEntityTypes.DRYING_RACK.get(), DryingRackBlockEntityRenderer::new);
     event.registerBlockEntityRenderer(ModBlockEntityTypes.FISH_TRAP.get(), FishTrapBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(ModBlockEntityTypes.HEARTH_PIT.get(), HearthPitBlockEntityRenderer::new);
+    event.registerBlockEntityRenderer(
+        ModBlockEntityTypes.HEARTH_PIT.get(),
+        context -> new HearthPitBlockEntityRenderer(context, () ->
+            Minecraft.getInstance().getModelManager().getModel(HearthPitBlockEntityRenderer.STICK_MODEL)));
+  }
+
+  @SubscribeEvent
+  public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
+    event.register(HearthPitBlockEntityRenderer.STICK_MODEL);
   }
 }

@@ -6,6 +6,7 @@ import net.astralya.kindlingage.block.entity.custom.HearthPitBlockEntity;
 import net.astralya.kindlingage.item.ModItems;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -92,18 +93,27 @@ public final class HearthPitBlock extends BaseEntityBlock {
       BlockHitResult hit) {
     ItemStack held = player.getItemInHand(hand);
 
+    BlockEntity blockEntity = level.getBlockEntity(pos);
+    if (!(blockEntity instanceof HearthPitBlockEntity hearthPit)) {
+      return InteractionResult.PASS;
+    }
+
     if (held.is(ModItems.KINDLING.get())) {
       if (level.isClientSide) {
         return InteractionResult.SUCCESS;
       }
 
-      if (!state.getValue(LIT)) {
-        level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL);
+      if (hearthPit.addKindling(player, held)) {
+        boolean wasLit = state.getValue(LIT);
+        level.playSound(
+            null,
+            pos,
+            wasLit ? SoundEvents.CAMPFIRE_CRACKLE : SoundEvents.FLINTANDSTEEL_USE,
+            SoundSource.BLOCKS,
+            wasLit ? 0.45F : 0.8F,
+            1.0F);
+        player.awardStat(Stats.INTERACT_WITH_CAMPFIRE);
       }
-      if (!player.getAbilities().instabuild) {
-        held.shrink(1);
-      }
-      level.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.8F, 1.0F);
       return InteractionResult.CONSUME;
     }
 
@@ -112,17 +122,12 @@ public final class HearthPitBlock extends BaseEntityBlock {
         return InteractionResult.SUCCESS;
       }
 
-      level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_ALL);
+      hearthPit.extinguish();
       if (!player.getAbilities().instabuild) {
         player.setItemInHand(hand, new ItemStack(Items.BUCKET));
       }
-      level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 1.0F);
+      level.playSound(null, pos, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 0.8F, 1.0F);
       return InteractionResult.CONSUME;
-    }
-
-    BlockEntity blockEntity = level.getBlockEntity(pos);
-    if (!(blockEntity instanceof HearthPitBlockEntity hearthPit)) {
-      return InteractionResult.PASS;
     }
 
     CampfireCookingRecipe recipe = hearthPit.getCookableRecipe(held);
@@ -133,7 +138,7 @@ public final class HearthPitBlock extends BaseEntityBlock {
 
       int cookTime = HearthPitBlockEntity.adjustedCookTime(recipe.getCookingTime());
       if (hearthPit.insertItem(player, held, cookTime)) {
-        level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.45F, 1.0F);
+        player.awardStat(Stats.INTERACT_WITH_CAMPFIRE);
         return InteractionResult.CONSUME;
       }
     }
@@ -153,7 +158,7 @@ public final class HearthPitBlock extends BaseEntityBlock {
   @Override
   public void onRemove(
       BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-    if (!state.is(newState.getBlock())) {
+    if (!level.isClientSide && !state.is(newState.getBlock())) {
       BlockEntity blockEntity = level.getBlockEntity(pos);
       if (blockEntity instanceof HearthPitBlockEntity hearthPit) {
         hearthPit.dropContents(level, pos);

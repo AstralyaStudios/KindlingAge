@@ -13,7 +13,6 @@ public final class KindlingAgeCommonConfig {
         HuntingSpearItem.DEFAULT_SMALL_GAME_DAMAGE_BONUS,
         ClayPotBlockEntity.DEFAULT_WET_DURATION,
         FishTrapBlockEntity.DEFAULT_CATCH_INTERVAL,
-        false,
         false);
   }
 
@@ -35,8 +34,7 @@ public final class KindlingAgeCommonConfig {
             values.fishTrapCatchInterval(),
             FishTrapBlockEntity.MIN_CATCH_INTERVAL,
             FishTrapBlockEntity.MAX_CATCH_INTERVAL),
-        values.preventHandBreakingLogs(),
-        values.reedMatAllowsSleeping());
+        values.preventHandBreakingLogs());
   }
 
   private static double clamp(double value, double min, double max) {
@@ -55,6 +53,5 @@ public final class KindlingAgeCommonConfig {
       double huntingSpearSmallGameDamageBonus,
       int wetClayPotDuration,
       int fishTrapCatchInterval,
-      boolean preventHandBreakingLogs,
-      boolean reedMatAllowsSleeping) {}
+      boolean preventHandBreakingLogs) {}
 }

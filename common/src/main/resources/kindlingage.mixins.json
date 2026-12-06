@@ -6,7 +6,8 @@
   "client": [
   ],
   "mixins": [
-    "PlayerMixin"
+    "PlayerMixin",
+    "NaturalSpawnerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

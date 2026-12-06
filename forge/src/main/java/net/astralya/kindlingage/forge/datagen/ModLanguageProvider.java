@@ -37,6 +37,7 @@ public final class ModLanguageProvider extends LanguageProvider {
     add(ModBlocks.WET_CLAY_POT.get(), "Wet Clay Pot");
     add(ModBlocks.WICKER_BASKET.get(), "Wicker Basket");
 
+    add("block.kindlingage.reed_mat.no_active_camp", "You need a lit Hearth Pit nearby to sleep.");
     add("container.kindlingage.wicker_basket", "Wicker Basket");
     add("container.kindlingage.crude_bag", "Crude Bag");
     add("itemGroup.kindlingage", "Kindling Age");
