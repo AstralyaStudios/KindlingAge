@@ -7,13 +7,10 @@ import net.astralya.kindlingage.client.renderer.blockentity.ClayPotBlockEntityRe
 import net.astralya.kindlingage.client.renderer.blockentity.DryingRackBlockEntityRenderer;
 import net.astralya.kindlingage.client.renderer.blockentity.FishTrapBlockEntityRenderer;
 import net.astralya.kindlingage.client.renderer.blockentity.HearthPitBlockEntityRenderer;
+import net.astralya.kindlingage.client.renderer.blockentity.WickerBasketBlockEntityRenderer;
 import net.astralya.kindlingage.client.renderer.entity.ThrownSpearRenderer;
-import net.astralya.kindlingage.client.screen.CrudeBagScreen;
-import net.astralya.kindlingage.client.screen.WickerBasketScreen;
 import net.astralya.kindlingage.entity.ModEntityTypes;
-import net.astralya.kindlingage.screen.ModMenuTypes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -32,8 +29,6 @@ public final class KindlingAgeForgeClient {
   public static void onClientSetup(FMLClientSetupEvent event) {
     event.enqueueWork(
         () -> {
-          MenuScreens.register(ModMenuTypes.WICKER_BASKET.get(), WickerBasketScreen::new);
-          MenuScreens.register(ModMenuTypes.CRUDE_BAG.get(), CrudeBagScreen::new);
           ItemBlockRenderTypes.setRenderLayer(ModBlocks.WICKER_BASKET.get(), RenderType.cutout());
           ItemBlockRenderTypes.setRenderLayer(ModBlocks.HEARTH_PIT.get(), RenderType.cutout());
           ItemBlockRenderTypes.setRenderLayer(ModBlocks.REED_MAT.get(), RenderType.cutout());
@@ -49,6 +44,7 @@ public final class KindlingAgeForgeClient {
             Minecraft.getInstance().getModelManager().getModel(ClayPotBlockEntityRenderer.POT_SUPPORTS_MODEL)));
     event.registerBlockEntityRenderer(ModBlockEntityTypes.DRYING_RACK.get(), DryingRackBlockEntityRenderer::new);
     event.registerBlockEntityRenderer(ModBlockEntityTypes.FISH_TRAP.get(), FishTrapBlockEntityRenderer::new);
+    event.registerBlockEntityRenderer(ModBlockEntityTypes.WICKER_BASKET.get(), WickerBasketBlockEntityRenderer::new);
     event.registerBlockEntityRenderer(
         ModBlockEntityTypes.HEARTH_PIT.get(),
         context -> new HearthPitBlockEntityRenderer(context, () ->

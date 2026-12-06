@@ -1,8 +1,12 @@
 {
   "variants": {
-    "facing=north": { "model": "kindlingage:block/wicker_basket", "y": 180 },
-    "facing=south": { "model": "kindlingage:block/wicker_basket" },
-    "facing=west": { "model": "kindlingage:block/wicker_basket", "y": 90 },
-    "facing=east": { "model": "kindlingage:block/wicker_basket", "y": 270 }
+    "facing=north,open=false": { "model": "kindlingage:block/wicker_basket", "y": 180 },
+    "facing=south,open=false": { "model": "kindlingage:block/wicker_basket" },
+    "facing=west,open=false":  { "model": "kindlingage:block/wicker_basket", "y": 90 },
+    "facing=east,open=false":  { "model": "kindlingage:block/wicker_basket", "y": 270 },
+    "facing=north,open=true":  { "model": "kindlingage:block/wicker_basket_open", "y": 180 },
+    "facing=south,open=true":  { "model": "kindlingage:block/wicker_basket_open" },
+    "facing=west,open=true":   { "model": "kindlingage:block/wicker_basket_open", "y": 90 },
+    "facing=east,open=true":   { "model": "kindlingage:block/wicker_basket_open", "y": 270 }
   }
 }

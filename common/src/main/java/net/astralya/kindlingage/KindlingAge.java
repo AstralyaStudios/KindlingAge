@@ -7,7 +7,6 @@ import net.astralya.kindlingage.item.ModCreativeModeTabs;
 import net.astralya.kindlingage.item.ModItems;
 import net.astralya.kindlingage.item.custom.FlintKnapping;
 import net.astralya.kindlingage.recipe.ModRecipeTypes;
-import net.astralya.kindlingage.screen.ModMenuTypes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,7 +22,6 @@ public final class KindlingAge {
     ModBlockEntityTypes.init();
     ModItems.init();
     ModRecipeTypes.init();
-    ModMenuTypes.init();
     ModCreativeModeTabs.init();
     FlintKnapping.init();
   }
