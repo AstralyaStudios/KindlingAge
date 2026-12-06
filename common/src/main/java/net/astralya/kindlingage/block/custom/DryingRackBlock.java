@@ -136,7 +136,7 @@ public final class DryingRackBlock extends BaseEntityBlock {
     }
 
     if (dryingRack.insertItem(player, stack)) {
-      level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.45F, 0.95F);
+      level.playSound(null, pos, SoundEvents.WOOL_HIT, SoundSource.BLOCKS, 0.35F, 1.0F);
       return ItemInteractionResult.SUCCESS;
     }
 
@@ -177,7 +177,7 @@ public final class DryingRackBlock extends BaseEntityBlock {
     }
 
     if (dryingRack.extractNextItem(player)) {
-      level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.3F, 1.0F);
+      level.playSound(null, pos, SoundEvents.WOOL_HIT, SoundSource.BLOCKS, 0.3F, 1.15F);
       return InteractionResult.CONSUME;
     }
 

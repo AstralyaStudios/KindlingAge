@@ -204,6 +204,19 @@ public final class ModRecipeProvider extends RecipeProvider implements IConditio
             recipeOutput,
             ResourceLocation.fromNamespaceAndPath("kindlingage", "roasted_seeds_from_campfire"));
 
+    SimpleCookingRecipeBuilder.campfireCooking(
+            Ingredient.of(Tags.Items.MUSHROOMS),
+            RecipeCategory.FOOD,
+            ModItems.ROASTED_MUSHROOM.get(),
+            0.1f,
+            600)
+        .unlockedBy(
+            "has_mushroom",
+            inventoryTrigger(ItemPredicate.Builder.item().of(Tags.Items.MUSHROOMS).build()))
+        .save(
+            recipeOutput,
+            ResourceLocation.fromNamespaceAndPath("kindlingage", "roasted_mushroom_from_campfire"));
+
     SimpleCookingRecipeBuilder.smelting(
             Ingredient.of(ModBlocks.WET_CLAY_POT.get().asItem()),
             RecipeCategory.MISC,
@@ -290,7 +303,7 @@ public final class ModRecipeProvider extends RecipeProvider implements IConditio
             ResourceLocation.fromNamespaceAndPath("kindlingage", "kelp_to_dried_kelp_drying"));
 
     DryingRackRecipeBuilder.drying(
-            RecipeCategory.MISC, Ingredient.of(ModItems.SOAKED_HIDE.get()), Items.LEATHER, 9600)
+            RecipeCategory.MISC, Ingredient.of(ModItems.SOAKED_HIDE.get()), Items.LEATHER, 120)
         .unlockedBy(
             "has_soaked_hide",
             inventoryTrigger(ItemPredicate.Builder.item().of(ModItems.SOAKED_HIDE.get()).build()))

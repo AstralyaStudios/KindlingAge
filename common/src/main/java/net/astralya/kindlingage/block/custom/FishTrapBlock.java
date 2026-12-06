@@ -168,7 +168,6 @@ public final class FishTrapBlock extends BaseEntityBlock implements SimpleWaterl
       }
 
       if (fishTrap.extractFish(player)) {
-        level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.3F, 0.9F);
         return InteractionResult.CONSUME;
       }
       return InteractionResult.PASS;
@@ -256,8 +255,7 @@ public final class FishTrapBlock extends BaseEntityBlock implements SimpleWaterl
   public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
       Level level, BlockState state, BlockEntityType<T> type) {
     if (level.isClientSide) {
-      return createTickerHelper(
-          type, ModBlockEntityTypes.FISH_TRAP.get(), FishTrapBlockEntity::clientTick);
+      return null;
     }
 
     return createTickerHelper(

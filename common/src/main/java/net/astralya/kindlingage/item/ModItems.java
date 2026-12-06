@@ -25,13 +25,17 @@ public final class ModItems {
       ITEMS.register("fiber_cord", () -> new Item(defaultProperties()));
 
   public static final RegistrySupplier<Item> WILD_SEEDS =
-      ITEMS.register(
-          "wild_seeds", () -> new Item(defaultProperties().food(ModFoodProperties.WILD_SEEDS)));
+      ITEMS.register("wild_seeds", () -> new Item(defaultProperties()));
 
   public static final RegistrySupplier<Item> ROASTED_SEEDS =
       ITEMS.register(
           "roasted_seeds",
           () -> new Item(defaultProperties().food(ModFoodProperties.ROASTED_SEEDS)));
+
+  public static final RegistrySupplier<Item> ROASTED_MUSHROOM =
+      ITEMS.register(
+          "roasted_mushroom",
+          () -> new Item(defaultProperties().stacksTo(64).food(ModFoodProperties.ROASTED_MUSHROOM)));
 
   public static final RegistrySupplier<Item> DRIED_FISH =
       ITEMS.register(
