@@ -2,6 +2,7 @@ package net.astralya.kindlingage.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import java.util.function.IntFunction;
 import net.astralya.kindlingage.block.custom.FishTrapBlock;
 import net.astralya.kindlingage.block.entity.custom.FishTrapBlockEntity;
 import net.astralya.kindlingage.item.ModItems;
@@ -15,12 +16,14 @@ import net.minecraft.world.item.ItemStack;
 
 public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<FishTrapBlockEntity> {
   private static final int MAX_RENDERED_ITEMS = 8;
-  private static final float ITEM_SCALE = 0.5F;
+  private static final float ITEM_SCALE = 0.5f;
   private static final float STACK_STEP = 0.02F;
   private static final float BASE_Y = 2.01F / 16.0F;
+
   private static final float FISH_X = 5.0F / 16.0F;
   private static final float SEEDS_X = 11.0F / 16.0F;
   private static final float PILE_Z = 8.0F / 16.0F;
+
   private static final float[] PILE_ROTATIONS = {
     0.0F, 27.5F, -18.0F, 41.0F, -33.0F, 14.0F, -9.0F, 36.0F
   };
@@ -41,6 +44,7 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
       int packedOverlay) {
     Direction facing = blockEntity.getBlockState().getValue(FishTrapBlock.FACING);
 
+    ItemStack bait = new ItemStack(ModItems.WILD_SEEDS.get());
     renderPile(
         blockEntity,
         poseStack,
@@ -48,11 +52,12 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
         packedLight,
         packedOverlay,
         facing,
-        new ItemStack(ModItems.WILD_SEEDS.get()),
+        index -> bait,
         blockEntity.getBaitCount(),
         SEEDS_X,
         PILE_Z,
         17);
+
     renderPile(
         blockEntity,
         poseStack,
@@ -60,7 +65,7 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
         packedLight,
         packedOverlay,
         facing,
-        blockEntity.getCatchStack(),
+        blockEntity::getCatchStack,
         blockEntity.getCatchCount(),
         FISH_X,
         PILE_Z,
@@ -74,16 +79,13 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
       int packedLight,
       int packedOverlay,
       Direction facing,
-      ItemStack stack,
+      IntFunction<ItemStack> stackAt,
       int count,
       float x,
       float z,
       int rotationOffset) {
-    if (stack.isEmpty() || count <= 0) {
-      return;
-    }
-
     int renderedCount = Math.min(MAX_RENDERED_ITEMS, count);
+
     for (int i = 0; i < renderedCount; i++) {
       float rotation = PILE_ROTATIONS[Math.floorMod(rotationOffset + i, PILE_ROTATIONS.length)];
 
@@ -96,7 +98,7 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
       poseStack.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
 
       itemRenderer.renderStatic(
-          stack,
+          stackAt.apply(i),
           ItemDisplayContext.GROUND,
           packedLight,
           packedOverlay,

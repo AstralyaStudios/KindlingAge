@@ -14,6 +14,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -199,6 +200,15 @@ public final class HearthPitBlock extends BaseEntityBlock {
     }
 
     return InteractionResult.PASS;
+  }
+
+  @Override
+  public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    if (!level.isClientSide
+        && isLitHearth(state)
+        && !ClayPotBlock.isMounted(level.getBlockState(pos.above()))) {
+      super.entityInside(state, level, pos, entity);
+    }
   }
 
   @Override

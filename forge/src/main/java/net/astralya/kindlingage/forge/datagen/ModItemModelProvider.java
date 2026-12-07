@@ -23,8 +23,8 @@ public final class ModItemModelProvider extends ItemModelProvider {
     basicItem(ModItems.JERKY.get());
     basicItem(ModItems.SOAKED_HIDE.get());
     basicItem(ModItems.KINDLING.get());
-    basicItem(ModItems.FLINT_KNIFE.get());
-    basicItem(ModItems.FLINT_HATCHET.get());
+    handheldItem("flint_knife");
+    handheldItem("flint_hatchet");
     handheldItem("flint_pick");
     handheldItem("hunting_spear");
     basicItem(ModItems.CRUDE_BAG.get());

@@ -296,7 +296,7 @@ public final class ModRecipeProvider extends RecipeProvider {
         .save(writer, id("kelp_to_dried_kelp_drying"));
 
     DryingRackRecipeBuilder.drying(
-            RecipeCategory.MISC, Ingredient.of(ModItems.SOAKED_HIDE.get()), Items.LEATHER, 120)
+            RecipeCategory.MISC, Ingredient.of(ModItems.SOAKED_HIDE.get()), Items.LEATHER, 4800)
         .unlockedBy("has_soaked_hide", has(ModItems.SOAKED_HIDE.get()))
         .save(writer, id("soaked_hide_to_leather_drying"));
   }

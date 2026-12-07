@@ -84,7 +84,8 @@ public final class ModBlocks {
                       .mapColor(MapColor.STONE)
                       .strength(1.5F)
                       .sound(SoundType.STONE)
-                      .noOcclusion()));
+                      .noOcclusion()
+                      .lightLevel(state -> state.getValue(HearthPitBlock.LIT) ? 13 : 0)));
 
   public static final RegistrySupplier<Block> FISH_TRAP =
       BLOCKS.register(

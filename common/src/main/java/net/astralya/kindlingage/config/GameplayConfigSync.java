@@ -41,7 +41,11 @@ public final class GameplayConfigSync {
         ID,
         (buffer, context) -> {
           Settings settings =
-              new Settings(buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
+              new Settings(
+                  buffer.readDouble(),
+                  buffer.readDouble(),
+                  buffer.readDouble(),
+                  buffer.readableBytes() >= Integer.BYTES ? buffer.readInt() : 0);
           context.queue(() -> clientSettings = settings);
         });
     ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> clientSettings = null);
@@ -90,9 +94,10 @@ public final class GameplayConfigSync {
       buffer.writeDouble(values.hearthCookingMultiplier());
       buffer.writeDouble(values.wildSeedDropChance());
       buffer.writeDouble(values.gravelWashingSuccessChance());
+      buffer.writeInt(values.wetClayPotDuration());
       NetworkManager.sendToPlayer(player, ID, buffer);
     }
   }
 
-  public record Settings(double cookingMultiplier, double seedChance, double gravelChance) {}
+  public record Settings(double cookingMultiplier, double seedChance, double gravelChance, int wetClayPotDuration) {}
 }

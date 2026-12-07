@@ -4,6 +4,7 @@ import net.astralya.kindlingage.block.custom.FishTrapBlock;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.item.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -16,9 +17,11 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -34,9 +37,9 @@ public final class FishTrapBlockEntity extends BlockEntity {
   private static volatile int catchInterval = DEFAULT_CATCH_INTERVAL;
 
   private int baitCount;
-  private int catchCount;
+  private int codCount;
+  private int salmonCount;
   private int progress;
-  private ItemStack catchStack = ItemStack.EMPTY;
 
   public FishTrapBlockEntity(BlockPos pos, BlockState state) {
     super(ModBlockEntityTypes.FISH_TRAP.get(), pos, state);
@@ -54,12 +57,12 @@ public final class FishTrapBlockEntity extends BlockEntity {
     return baitCount;
   }
 
-  public int getCatchCount() {
-    return catchCount;
+  public ItemStack getCatchStack(int index) {
+    return new ItemStack(index < codCount ? Items.COD : Items.SALMON);
   }
 
-  public ItemStack getCatchStack() {
-    return catchStack;
+  public int getCatchCount() {
+    return codCount + salmonCount;
   }
 
   public boolean insertSeed(Player player, ItemStack stack) {
@@ -90,15 +93,17 @@ public final class FishTrapBlockEntity extends BlockEntity {
   }
 
   public boolean extractFish(Player player) {
-    if (catchCount <= 0 || catchStack.isEmpty()) {
+    if (getCatchCount() == 0) {
       return false;
     }
 
-    catchCount--;
-    giveOrDrop(player, catchStack.copy());
-    if (catchCount == 0) {
-      catchStack = ItemStack.EMPTY;
+    ItemStack fish = getCatchStack(0);
+    if (fish.is(Items.COD)) {
+      codCount--;
+    } else {
+      salmonCount--;
     }
+    giveOrDrop(player, fish);
     markUpdated();
     if (level instanceof ServerLevel serverLevel) {
       splash(serverLevel, worldPosition, 3, 0.25F);
@@ -116,31 +121,33 @@ public final class FishTrapBlockEntity extends BlockEntity {
           new ItemStack(ModItems.WILD_SEEDS.get(), baitCount));
     }
 
-    if (catchCount > 0 && !catchStack.isEmpty()) {
+    if (codCount > 0) {
       Containers.dropItemStack(
           level,
           pos.getX() + 0.5D,
           pos.getY() + 0.25D,
           pos.getZ() + 0.5D,
-          catchStack.copyWithCount(catchCount));
+          new ItemStack(Items.COD, codCount));
+    }
+    if (salmonCount > 0) {
+      Containers.dropItemStack(
+          level,
+          pos.getX() + 0.5D,
+          pos.getY() + 0.25D,
+          pos.getZ() + 0.5D,
+          new ItemStack(Items.SALMON, salmonCount));
     }
   }
 
   public static void serverTick(
       Level level, BlockPos pos, BlockState state, FishTrapBlockEntity blockEntity) {
-    if (!state.getValue(FishTrapBlock.WATERLOGGED)) {
-      blockEntity.resetProgressIfNeeded();
-      return;
-    }
-
-    if (blockEntity.baitCount <= 0 || blockEntity.catchCount >= MAX_CATCH) {
-      blockEntity.resetProgressIfNeeded();
-      return;
-    }
-
-    ItemStack generatedCatch = blockEntity.getGeneratedCatch(level, pos);
-    if (generatedCatch.isEmpty() || !blockEntity.canStoreCatch(generatedCatch)) {
-      blockEntity.resetProgressIfNeeded();
+    if (!state.getValue(FishTrapBlock.WATERLOGGED)
+        || blockEntity.baitCount <= 0
+        || blockEntity.getCatchCount() >= MAX_CATCH) {
+      if (blockEntity.progress != 0) {
+        blockEntity.progress = 0;
+        blockEntity.setChanged();
+      }
       return;
     }
 
@@ -155,7 +162,11 @@ public final class FishTrapBlockEntity extends BlockEntity {
 
     blockEntity.progress = 0;
     blockEntity.baitCount--;
-    blockEntity.addCatch(generatedCatch);
+    if (getCatchItem(level, pos) == Items.COD) {
+      blockEntity.codCount++;
+    } else {
+      blockEntity.salmonCount++;
+    }
     blockEntity.markUpdated();
     if (level instanceof ServerLevel serverLevel) {
       splash(serverLevel, pos, 5, 0.4F);
@@ -201,23 +212,27 @@ public final class FishTrapBlockEntity extends BlockEntity {
   protected void saveAdditional(CompoundTag tag) {
     super.saveAdditional(tag);
     tag.putInt("BaitCount", baitCount);
-    tag.putInt("CatchCount", catchCount);
+    tag.putInt("CodCount", codCount);
+    tag.putInt("SalmonCount", salmonCount);
     tag.putInt("Progress", progress);
-    if (!catchStack.isEmpty()) {
-      tag.put("CatchStack", catchStack.save(new CompoundTag()));
-    }
   }
 
   @Override
   public void load(CompoundTag tag) {
     super.load(tag);
     baitCount = Mth.clamp(tag.getInt("BaitCount"), 0, MAX_BAIT);
-    catchCount = Mth.clamp(tag.getInt("CatchCount"), 0, MAX_CATCH);
+    codCount = Mth.clamp(tag.getInt("CodCount"), 0, MAX_CATCH);
+    salmonCount = Mth.clamp(tag.getInt("SalmonCount"), 0, MAX_CATCH - codCount);
     progress = Math.max(tag.getInt("Progress"), 0);
-    catchStack =
-        tag.contains("CatchStack") ? ItemStack.of(tag.getCompound("CatchStack")) : ItemStack.EMPTY;
-    if (catchCount == 0) {
-      catchStack = ItemStack.EMPTY;
+    if (!tag.contains("CodCount") && !tag.contains("SalmonCount") && tag.contains("CatchStack")) {
+      int legacyCount = Mth.clamp(tag.getInt("CatchCount"), 0, MAX_CATCH);
+      ItemStack legacyCatch =
+          ItemStack.of(tag.getCompound("CatchStack"));
+      if (legacyCatch.is(Items.COD)) {
+        codCount = legacyCount;
+      } else if (legacyCatch.is(Items.SALMON)) {
+        salmonCount = legacyCount;
+      }
     }
   }
 
@@ -233,40 +248,15 @@ public final class FishTrapBlockEntity extends BlockEntity {
     return ClientboundBlockEntityDataPacket.create(this);
   }
 
-  private void resetProgressIfNeeded() {
-    if (progress != 0) {
-      progress = 0;
-      setChanged();
-    }
-  }
-
-  private void addCatch(ItemStack generated) {
-    if (catchStack.isEmpty()) {
-      catchStack = generated;
-      catchCount = 1;
-      return;
-    }
-
-    if (ItemStack.isSameItemSameTags(catchStack, generated)) {
-      catchCount = Math.min(MAX_CATCH, catchCount + 1);
-    }
-  }
-
-  private ItemStack getGeneratedCatch(Level level, BlockPos pos) {
-    var biome = level.getBiome(pos);
+  private static Item getCatchItem(Level level, BlockPos pos) {
+    Holder<Biome> biome = level.getBiome(pos);
     if (biome.is(BiomeTags.IS_RIVER)) {
-      return new ItemStack(Items.SALMON);
+      return Items.SALMON;
     }
-
     if (biome.is(BiomeTags.IS_OCEAN)) {
-      return new ItemStack(Items.COD);
+      return Items.COD;
     }
-
-    return new ItemStack(Items.COD);
-  }
-
-  private boolean canStoreCatch(ItemStack generated) {
-    return catchStack.isEmpty() || ItemStack.isSameItemSameTags(catchStack, generated);
+    return level.getRandom().nextBoolean() ? Items.COD : Items.SALMON;
   }
 
   private void giveOrDrop(Player player, ItemStack stack) {

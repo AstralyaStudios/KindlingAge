@@ -76,6 +76,19 @@ public final class ModItemTagProvider extends ItemTagsProvider {
         .addOptionalTag(new ResourceLocation("c", "seeds"))
         .addOptionalTag(new ResourceLocation("forge", "seeds"));
 
+    tag(
+            TagKey.create(
+                Registries.ITEM, new ResourceLocation("c", "tools/knives")))
+        .add(ModItems.FLINT_KNIFE.get());
+    tag(
+            TagKey.create(
+                Registries.ITEM, new ResourceLocation("forge", "tools/knives")))
+        .add(ModItems.FLINT_KNIFE.get());
+    tag(
+            TagKey.create(
+                Registries.ITEM, new ResourceLocation("farmersdelight", "tools/knives")))
+        .add(ModItems.FLINT_KNIFE.get());
+
     tag(ItemTags.PICKAXES).add(ModItems.FLINT_PICK.get());
 
     tag(ModTags.Items.MUSHROOMS)

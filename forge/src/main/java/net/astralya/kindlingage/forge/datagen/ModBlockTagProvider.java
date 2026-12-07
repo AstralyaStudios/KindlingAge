@@ -30,7 +30,13 @@ public final class ModBlockTagProvider extends BlockTagsProvider {
     tag(ModTags.Blocks.FLINT_HATCHET_STICK_SOURCES).addTag(BlockTags.LEAVES);
 
     tag(ModTags.Blocks.FLINT_KNAPPING_SURFACES)
-        .add(Blocks.STONE, Blocks.COBBLESTONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE);
+        .add(
+            Blocks.STONE,
+            Blocks.COBBLESTONE,
+            Blocks.MOSSY_COBBLESTONE,
+            Blocks.GRANITE,
+            Blocks.DIORITE,
+            Blocks.ANDESITE);
 
     tag(BlockTags.MINEABLE_WITH_AXE)
         .add(ModBlocks.WICKER_BASKET.get(), ModBlocks.FISH_TRAP.get(), ModBlocks.DRYING_RACK.get());

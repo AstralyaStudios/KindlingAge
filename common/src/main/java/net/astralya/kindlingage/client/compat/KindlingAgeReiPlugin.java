@@ -55,6 +55,7 @@ public class KindlingAgeReiPlugin implements REIClientPlugin {
     for (RecipeDisplay recipe : RecipeDisplay.washing()) {
       registry.add(new Display(recipe));
     }
+    registry.add(new Display(RecipeDisplay.airDrying()));
     registry.add(new Display(RecipeDisplay.knapping()));
     RecipeDisplay.gathering().forEach(recipe -> registry.add(new Display(recipe)));
   }

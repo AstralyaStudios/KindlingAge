@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -47,7 +48,14 @@ public final class ThrownSpearRenderer extends EntityRenderer<ThrownSpearEntity>
 
     BakedModel model = itemRenderer.getItemModelShaper().getItemModel(stack);
     itemRenderer.render(
-        stack, ItemDisplayContext.GROUND, false, poseStack, buffer, packedLight, 0, model);
+        stack,
+        ItemDisplayContext.GROUND,
+        false,
+        poseStack,
+        buffer,
+        packedLight,
+        OverlayTexture.NO_OVERLAY,
+        model);
 
     poseStack.popPose();
     super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);

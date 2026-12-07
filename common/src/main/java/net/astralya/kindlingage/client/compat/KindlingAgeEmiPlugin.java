@@ -56,6 +56,8 @@ public class KindlingAgeEmiPlugin implements EmiPlugin {
     for (RecipeDisplay recipe : RecipeDisplay.washing()) {
       registry.addRecipe(new Display(categories.get(recipe.kind()), recipe));
     }
+    RecipeDisplay airDrying = RecipeDisplay.airDrying();
+    registry.addRecipe(new Display(categories.get(airDrying.kind()), airDrying));
     RecipeDisplay knapping = RecipeDisplay.knapping();
     registry.addRecipe(new Display(categories.get(knapping.kind()), knapping));
     RecipeDisplay.gathering()

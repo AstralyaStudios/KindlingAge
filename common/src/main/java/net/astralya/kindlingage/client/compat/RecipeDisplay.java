@@ -49,6 +49,7 @@ record RecipeDisplay(
 
   enum Kind {
     DRYING("drying", ModBlocks.DRYING_RACK),
+    AIR_DRYING("air_drying", ModItems.WET_CLAY_POT),
     COOKING("clay_pot_cooking", ModBlocks.CLAY_POT),
     WASHING("clay_pot_washing", ModBlocks.CLAY_POT),
     KNAPPING("flint_knapping", () -> Items.FLINT),
@@ -98,6 +99,20 @@ record RecipeDisplay(
             water(recipe.waterMb()),
             duration(recipe.duration()),
             Component.translatable("recipe.kindlingage.servings", recipe.servings())),
+        List.of());
+  }
+
+  static RecipeDisplay airDrying() {
+    return new RecipeDisplay(
+        id("/air_dry_clay_pot"),
+        Kind.AIR_DRYING,
+        List.of(List.of(new ItemStack(ModItems.WET_CLAY_POT.get()))),
+        List.of(),
+        new ItemStack(ModItems.CLAY_POT.get()),
+        1.0F,
+        List.of(
+            Component.translatable("recipe.kindlingage.air_drying_sun"),
+            Component.translatable("recipe.kindlingage.air_drying_heat")),
         List.of());
   }
 
@@ -218,6 +233,20 @@ record RecipeDisplay(
 
   @Override
   public List<Component> details() {
+    if (kind == Kind.AIR_DRYING) {
+      GameplayConfigSync.Settings settings = GameplayConfigSync.clientSettings();
+      List<Component> lines = new ArrayList<>(details);
+      if (settings == null || settings.wetClayPotDuration() <= 0) {
+        lines.add(0, GameplayConfigSync.unavailable());
+      } else {
+        int ticks = settings.wetClayPotDuration();
+        lines.add(
+            0,
+            Component.translatable(
+                "recipe.kindlingage.air_drying_time", ticks / 20.0, ((ticks + 1) / 2) / 20.0));
+      }
+      return lines;
+    }
     if (!configuredChance()) {
       return details;
     }
@@ -272,7 +301,8 @@ record RecipeDisplay(
   }
 
   int height() {
-    int lineCount = configuredChance() ? MAX_TEXT_LINES : visibleLines().size();
+    int lineCount =
+        configuredChance() || kind == Kind.AIR_DRYING ? MAX_TEXT_LINES : visibleLines().size();
     return detailsY() + lineCount * LINE_HEIGHT + 2;
   }
 
