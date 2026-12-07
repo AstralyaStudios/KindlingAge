@@ -1,5 +1,5 @@
 modLoader = "javafml"
-loaderVersion = "[47,)"
+loaderVersion = "[47,48)"
 license = "${mod_license}"
 issueTrackerURL = "https://github.com/AstralyaStudios/KindlingAge/issues"
 
@@ -7,20 +7,24 @@ issueTrackerURL = "https://github.com/AstralyaStudios/KindlingAge/issues"
 modId = "${mod_id}"
 version = "${version}"
 displayName = "${mod_name}"
+displayURL = "https://github.com/AstralyaStudios/KindlingAge/wiki"
 authors = "${mod_authors}"
 description = '''${mod_description}'''
+
+[features.${mod_id}]
+javaVersion = "[17,)"
 
 [[dependencies.${mod_id}]]
 modId = "forge"
 mandatory = true
-versionRange = "[47,)"
+versionRange = "[47,48)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[${minecraft_version},1.20.2)"
+versionRange = "[${minecraft_version}]"
 ordering = "NONE"
 side = "BOTH"
 
