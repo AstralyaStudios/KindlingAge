@@ -18,6 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public final class FlintKnapping {
+  public static final int FLAKE_COUNT = 2;
+
   private FlintKnapping() {}
 
   public static void init() {
@@ -43,7 +45,7 @@ public final class FlintKnapping {
       stack.shrink(1);
       Vec3 chipPosition = pos.getCenter().relative(face, 0.65D);
       boolean producedFlakes = FlintInteractions.spawnResource(
-          serverLevel, chipPosition, new ItemStack(ModItems.FLINT_FLAKE.get(), 2));
+          serverLevel, chipPosition, new ItemStack(ModItems.FLINT_FLAKE.get(), FLAKE_COUNT));
       FlintInteractions.play(serverLevel, chipPosition, state, SoundEvents.STONE_HIT, 0.45F, 1.2F);
       if (producedFlakes) {
         ModAdvancement.ROOT.awardInteraction(player);

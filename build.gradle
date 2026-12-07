@@ -21,6 +21,11 @@ allprojects {
     }
 }
 
+def recipeViewer = providers.gradleProperty('recipe_viewer').getOrElse('jei')
+if (!(recipeViewer in ['none', 'jei', 'rei', 'emi'])) {
+    throw new GradleException("Invalid recipe_viewer '${recipeViewer}'. Use none, jei, rei, or emi.")
+}
+
 subprojects {
     apply plugin: "dev.architectury.loom"
     apply plugin: "architectury-plugin"
@@ -41,7 +46,76 @@ subprojects {
         silentMojangMappingsLicense()
     }
 
+    repositories {
+        maven {
+            name = 'JEI'
+            url = 'https://maven.blamejared.com/'
+            content { includeGroup 'mezz.jei' }
+        }
+        maven {
+            name = 'Shedaniel'
+            url = 'https://maven.shedaniel.me/'
+            content {
+                includeGroup 'me.shedaniel'
+                includeGroup 'me.shedaniel.cloth'
+            }
+        }
+        maven {
+            name = 'Sleeping Town'
+            url = 'https://repo.sleeping.town/'
+            content { includeGroup 'dev.emi' }
+        }
+    }
+
+    def viewerPlatform = project.name
+    def commonModule = viewerPlatform == 'common'
+    def fabricMappings = viewerPlatform != 'forge'
+    def jeiCommonApi = fabricMappings ? 'common-api-intermediary' : 'common-api'
+    def reiApi = commonModule ? 'api' : "api-${viewerPlatform}"
+    def emiApi = commonModule ? 'fabric' : viewerPlatform
+
     dependencies {
+        modCompileOnly("mezz.jei:jei-${rootProject.minecraft_version}-${jeiCommonApi}:${rootProject.jei_version}") {
+            transitive = false
+        }
+        modCompileOnly "me.shedaniel:RoughlyEnoughItems-${reiApi}:${rootProject.rei_version}"
+        modCompileOnly("dev.emi:emi-${emiApi}:${rootProject.emi_version}:api") {
+            transitive = false
+        }
+
+        if (!commonModule) {
+            switch (recipeViewer) {
+                case 'jei':
+                    modLocalRuntime("mezz.jei:jei-${rootProject.minecraft_version}-${viewerPlatform}:${rootProject.jei_version}") {
+                        transitive = false
+                    }
+                    break
+                case 'rei':
+                    modLocalRuntime("me.shedaniel:RoughlyEnoughItems-${viewerPlatform}:${rootProject.rei_version}") {
+                        transitive = false
+                    }
+                    def clothVersion = viewerPlatform == 'fabric'
+                            ? rootProject.cloth_config_fabric_version : rootProject.cloth_config_forge_version
+                    modLocalRuntime("me.shedaniel.cloth:cloth-config-${viewerPlatform}:${clothVersion}") {
+                        transitive = false
+                    }
+                    if (viewerPlatform == 'fabric') {
+                        modLocalRuntime("me.shedaniel:error-notifier-fabric:${rootProject.rei_error_notifier_version}") {
+                            transitive = false
+                        }
+                        modLocalRuntime("me.shedaniel.cloth:basic-math:${rootProject.rei_basic_math_version}") {
+                            transitive = false
+                        }
+                    }
+                    break
+                case 'emi':
+                    modLocalRuntime("dev.emi:emi-${viewerPlatform}:${rootProject.emi_version}") {
+                        transitive = false
+                    }
+                    break
+            }
+        }
+
         minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
         mappings loom.layered {
             officialMojangMappings()

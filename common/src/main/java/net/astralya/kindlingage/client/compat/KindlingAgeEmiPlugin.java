@@ -1,0 +1,91 @@
+package net.astralya.kindlingage.client.compat;
+
+import dev.emi.emi.api.EmiPlugin;
+import dev.emi.emi.api.EmiRegistry;
+import dev.emi.emi.api.recipe.BasicEmiRecipe;
+import dev.emi.emi.api.recipe.EmiInfoRecipe;
+import dev.emi.emi.api.recipe.EmiRecipeCategory;
+import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
+import dev.emi.emi.api.render.EmiTexture;
+import dev.emi.emi.api.stack.EmiIngredient;
+import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.api.widget.WidgetHolder;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import net.astralya.kindlingage.block.ModBlocks;
+import net.astralya.kindlingage.recipe.ModRecipeTypes;
+import net.minecraft.network.chat.Component;
+
+public class KindlingAgeEmiPlugin implements EmiPlugin {
+  @Override
+  public void register(EmiRegistry registry) {
+    Map<RecipeDisplay.Kind, EmiRecipeCategory> categories = new EnumMap<>(RecipeDisplay.Kind.class);
+    for (RecipeDisplay.Kind kind : RecipeDisplay.Kind.values()) {
+      EmiStack icon = EmiStack.of(kind.workstation.get());
+      EmiRecipeCategory category = new EmiRecipeCategory(kind.id, icon) {
+        @Override
+        public Component getName() {
+          return kind.title();
+        }
+      };
+      categories.put(kind, category);
+      registry.addCategory(category);
+      if (kind != RecipeDisplay.Kind.KNAPPING) {
+        registry.addWorkstation(category, icon);
+      }
+    }
+
+    EmiStack hearth = EmiStack.of(ModBlocks.HEARTH_PIT.get());
+    registry.addWorkstation(VanillaEmiRecipeCategories.CAMPFIRE_COOKING, hearth);
+    registry.addRecipe(new EmiInfoRecipe(List.of(hearth), List.of(RecipeDisplay.hearthInfo()),
+        RecipeDisplay.id("/hearth_pit_cooking")));
+
+    var recipes = registry.getRecipeManager();
+    recipes.getAllRecipesFor(ModRecipeTypes.DRYING.get()).stream().map(RecipeDisplay::drying)
+        .forEach(recipe -> registry.addRecipe(new Display(categories.get(recipe.kind()), recipe)));
+    recipes.getAllRecipesFor(ModRecipeTypes.CLAY_POT_COOKING.get()).stream().map(RecipeDisplay::cooking)
+        .forEach(recipe -> registry.addRecipe(new Display(categories.get(recipe.kind()), recipe)));
+    for (RecipeDisplay recipe : RecipeDisplay.washing()) {
+      registry.addRecipe(new Display(categories.get(recipe.kind()), recipe));
+    }
+    RecipeDisplay knapping = RecipeDisplay.knapping();
+    registry.addRecipe(new Display(categories.get(knapping.kind()), knapping));
+  }
+
+  private static final class Display extends BasicEmiRecipe {
+    private final RecipeDisplay recipe;
+
+    Display(EmiRecipeCategory category, RecipeDisplay recipe) {
+      super(category, recipe.id(), RecipeDisplay.WIDTH, recipe.height());
+      this.recipe = recipe;
+      inputs = recipe.inputs().stream()
+          .map(stacks -> EmiIngredient.of(stacks.stream().map(EmiStack::of).toList(),
+              stacks.isEmpty() ? 1 : stacks.get(0).getCount()))
+          .toList();
+      if (!recipe.surfaces().isEmpty()) {
+        catalysts = List.of(EmiIngredient.of(recipe.surfaces().stream().map(EmiStack::of).toList()));
+      }
+      outputs = List.of(EmiStack.of(recipe.result().copy()).setChance(recipe.chance()));
+    }
+
+    @Override
+    public void addWidgets(WidgetHolder widgets) {
+      for (int i = 0; i < inputs.size(); i++) {
+        widgets.addSlot(inputs.get(i), RecipeDisplay.inputX(i), RecipeDisplay.inputY(i));
+      }
+      if (!catalysts.isEmpty()) {
+        int i = inputs.size();
+        widgets.addSlot(catalysts.get(0), RecipeDisplay.inputX(i), RecipeDisplay.inputY(i)).catalyst(true);
+      }
+      widgets.addTexture(EmiTexture.EMPTY_ARROW, RecipeDisplay.WIDTH - 43, recipe.resultY());
+      widgets.addSlot(outputs.get(0), RecipeDisplay.WIDTH - 19, recipe.resultY()).recipeContext(this);
+      for (int i = 0; i < recipe.details().size(); i++) {
+        widgets.addText(recipe.details().get(i), 2, recipe.detailsY() + i * 11, 0x404040, false);
+      }
+      if (!recipe.surfaceNames().isEmpty()) {
+        widgets.addTooltipText(recipe.surfaceNames(), 2, recipe.surfaceTooltipY(), RecipeDisplay.WIDTH - 2, 11);
+      }
+    }
+  }
+}

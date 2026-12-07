@@ -29,7 +29,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 
 public final class HearthPitBlockEntity extends BlockEntity {
   public static final int SLOT_COUNT = 2;
-  private static final double COOK_TIME_MULTIPLIER = 1.5D;
+  public static final double COOK_TIME_MULTIPLIER = 1.5D;
   private static final int BURN_TICKS_PER_KINDLING = 6_000;
   private static final int MAX_BURN_TICKS = 48_000;
 

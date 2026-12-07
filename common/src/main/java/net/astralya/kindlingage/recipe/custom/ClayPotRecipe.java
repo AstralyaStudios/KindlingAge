@@ -36,7 +36,7 @@ public record ClayPotRecipe(
     int servings,
     Optional<Integer> liquidColor)
     implements Recipe<Container> {
-  private static final int MAX_INGREDIENTS = 64;
+  public static final int MAX_INGREDIENTS = 64;
 
   public record Portion(Ingredient ingredient, int count) {}
 

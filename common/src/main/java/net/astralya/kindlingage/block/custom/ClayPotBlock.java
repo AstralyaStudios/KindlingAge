@@ -42,6 +42,8 @@ public final class ClayPotBlock extends BaseEntityBlock {
   public static final float MOUNTED_OFFSET = -4.0F / 16.0F;
 
   private static final int BUCKET_MB = 1000;
+  public static final int WASHING_WATER_MB = 250;
+  public static final float GRAVEL_FLINT_CHANCE = 0.5F;
   private static final int BOTTLE_MB = 250;
 
   private static final VoxelShape SHAPE =
@@ -153,11 +155,11 @@ public final class ClayPotBlock extends BaseEntityBlock {
     }
 
     if (rottenFlesh || gravel) {
-      if (pot.drainWater(BOTTLE_MB)) {
+      if (pot.drainWater(WASHING_WATER_MB)) {
         stack.shrink(1);
         ItemStack result = rottenFlesh
             ? new ItemStack(ModItems.SOAKED_HIDE.get())
-            : (level.random.nextBoolean() ? new ItemStack(Items.FLINT) : ItemStack.EMPTY);
+            : (level.random.nextFloat() < GRAVEL_FLINT_CHANCE ? new ItemStack(Items.FLINT) : ItemStack.EMPTY);
         if (!result.isEmpty() && !player.getInventory().add(result)) {
           player.drop(result, false);
         }

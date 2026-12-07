@@ -41,5 +41,17 @@
   "item.kindlingage.water_reed_scoop": "Water Reed Scoop",
   "item.kindlingage.wild_seeds": "Wild Seeds",
   "itemGroup.kindlingage": "Kindling Age",
-  "message.kindlingage.woodcutting_tool_required": "You need a woodcutting tool to harvest logs. Reach the Iron Age to move beyond primitive tools."
+  "message.kindlingage.woodcutting_tool_required": "You need a woodcutting tool to harvest logs. Reach the Iron Age to move beyond primitive tools.",
+  "recipe.kindlingage.chance": "Flint chance: %s%% per wash",
+  "recipe.kindlingage.clay_pot_cooking": "Clay Pot Cooking",
+  "recipe.kindlingage.clay_pot_washing": "Clay Pot Washing",
+  "recipe.kindlingage.drying": "Drying Rack",
+  "recipe.kindlingage.duration": "Time: %s s",
+  "recipe.kindlingage.flint_knapping": "Flint Knapping",
+  "recipe.kindlingage.hearth_time": "Hearth Pit cooking takes %s× the listed Campfire time.",
+  "recipe.kindlingage.knapping_other_surfaces": "Hover for surfaces without an item form.",
+  "recipe.kindlingage.knapping_surface": "The surface is not consumed.",
+  "recipe.kindlingage.knapping_use": "Right-click a stone surface with Flint.",
+  "recipe.kindlingage.servings": "Servings: %s (collect with bowls)",
+  "recipe.kindlingage.water": "Water consumed: %s mB"
 }
