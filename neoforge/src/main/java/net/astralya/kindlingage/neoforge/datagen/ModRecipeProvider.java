@@ -319,7 +319,7 @@ public final class ModRecipeProvider extends RecipeProvider implements IConditio
             ResourceLocation.fromNamespaceAndPath("kindlingage", "kelp_to_dried_kelp_drying"));
 
     DryingRackRecipeBuilder.drying(
-            RecipeCategory.MISC, Ingredient.of(ModItems.SOAKED_HIDE.get()), Items.LEATHER, 120)
+            RecipeCategory.MISC, Ingredient.of(ModItems.SOAKED_HIDE.get()), Items.LEATHER, 4800)
         .unlockedBy(
             "has_soaked_hide",
             inventoryTrigger(ItemPredicate.Builder.item().of(ModItems.SOAKED_HIDE.get()).build()))

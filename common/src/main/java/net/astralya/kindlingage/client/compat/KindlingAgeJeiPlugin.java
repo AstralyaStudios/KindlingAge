@@ -58,6 +58,8 @@ public class KindlingAgeJeiPlugin implements IModPlugin {
               .toList());
     }
     registration.addRecipes(type(RecipeDisplay.Kind.WASHING), RecipeDisplay.washing());
+    registration.addRecipes(
+        type(RecipeDisplay.Kind.AIR_DRYING), List.of(RecipeDisplay.airDrying()));
     registration.addRecipes(type(RecipeDisplay.Kind.KNAPPING), List.of(RecipeDisplay.knapping()));
     registration.addRecipes(type(RecipeDisplay.Kind.GATHERING), RecipeDisplay.gathering());
     registration.addIngredientInfo(ModBlocks.HEARTH_PIT.get(), RecipeDisplay.hearthInfo());

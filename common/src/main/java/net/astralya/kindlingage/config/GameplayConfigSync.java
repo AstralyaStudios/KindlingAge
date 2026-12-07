@@ -28,8 +28,14 @@ public final class GameplayConfigSync {
             buffer.writeDouble(value.cookingMultiplier());
             buffer.writeDouble(value.seedChance());
             buffer.writeDouble(value.gravelChance());
+            buffer.writeInt(value.wetClayPotDuration());
           },
-          buffer -> new Settings(buffer.readDouble(), buffer.readDouble(), buffer.readDouble()));
+          buffer ->
+              new Settings(
+                  buffer.readDouble(),
+                  buffer.readDouble(),
+                  buffer.readDouble(),
+                  buffer.readableBytes() >= Integer.BYTES ? buffer.readInt() : 0));
 
   private static volatile MinecraftServer server;
   private static volatile Settings clientSettings;
@@ -103,11 +109,12 @@ public final class GameplayConfigSync {
           new Settings(
               values.hearthCookingMultiplier(),
               values.wildSeedDropChance(),
-              values.gravelWashingSuccessChance()));
+              values.gravelWashingSuccessChance(),
+              values.wetClayPotDuration()));
     }
   }
 
-  public record Settings(double cookingMultiplier, double seedChance, double gravelChance)
+  public record Settings(double cookingMultiplier, double seedChance, double gravelChance, int wetClayPotDuration)
       implements CustomPacketPayload {
     @Override
     public Type<Settings> type() {

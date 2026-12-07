@@ -15,6 +15,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
@@ -181,6 +182,15 @@ public final class HearthPitBlock extends CampfireBlock {
       }
     }
     return placed;
+  }
+
+  @Override
+  protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    if (!level.isClientSide
+        && isLitHearth(state)
+        && !ClayPotBlock.isMounted(level.getBlockState(pos.above()))) {
+      super.entityInside(state, level, pos, entity);
+    }
   }
 
   @Override

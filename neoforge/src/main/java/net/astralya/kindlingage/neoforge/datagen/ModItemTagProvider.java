@@ -5,10 +5,12 @@ import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.item.ModItems;
 import net.astralya.kindlingage.util.ModTags;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 public final class ModItemTagProvider extends ItemTagsProvider {
@@ -38,6 +40,14 @@ public final class ModItemTagProvider extends ItemTagsProvider {
     tag(ModTags.Items.HEARTH_SEEDS)
         .add(ModItems.WILD_SEEDS.get(), ModItems.ROASTED_SEEDS.get())
         .addOptionalTag(ResourceLocation.fromNamespaceAndPath("c", "seeds"));
+
+    tag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "tools/knife")))
+        .add(ModItems.FLINT_KNIFE.get());
+    tag(
+            TagKey.create(
+                Registries.ITEM,
+                ResourceLocation.fromNamespaceAndPath("farmersdelight", "tools/knives")))
+        .add(ModItems.FLINT_KNIFE.get());
 
     tag(ItemTags.PICKAXES).add(ModItems.FLINT_PICK.get());
 

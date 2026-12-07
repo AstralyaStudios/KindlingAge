@@ -2,9 +2,11 @@ package net.astralya.kindlingage.fabric;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Properties;
 import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.block.entity.custom.ClayPotBlockEntity;
@@ -99,68 +101,86 @@ final class KindlingAgeFabricConfig {
   }
 
   private static void write(Path configPath, KindlingAgeCommonConfig.Values values) {
-    Properties properties = new Properties();
-    properties.setProperty(
+    Map<String, String> properties = new LinkedHashMap<>();
+    properties.put(
         HuntingSpearItem.CONFIG_CATEGORY
             + "."
             + HuntingSpearItem.CONFIG_SMALL_GAME_DAMAGE_MULTIPLIER_KEY,
         Double.toString(values.huntingSpearSmallGameDamageMultiplier()));
-    properties.setProperty(
+    properties.put(
         HuntingSpearItem.CONFIG_CATEGORY
             + "."
             + HuntingSpearItem.CONFIG_SMALL_GAME_DAMAGE_BONUS_KEY,
         Double.toString(values.huntingSpearSmallGameDamageBonus()));
-    properties.setProperty(
+    properties.put(
         ClayPotBlockEntity.CONFIG_CATEGORY + "." + ClayPotBlockEntity.CONFIG_WET_DURATION_KEY,
         Integer.toString(values.wetClayPotDuration()));
-    properties.setProperty(
+    properties.put(
         FishTrapBlockEntity.CONFIG_CATEGORY + "." + FishTrapBlockEntity.CONFIG_CATCH_INTERVAL_KEY,
         Integer.toString(values.fishTrapCatchInterval()));
-    properties.setProperty(
+    properties.put(
         KindlingAgeConfig.PROGRESSION_CONFIG_CATEGORY
             + "."
             + KindlingAgeConfig.PREVENT_HAND_BREAKING_LOGS_KEY,
         Boolean.toString(values.preventHandBreakingLogs()));
 
-    properties.setProperty(
+    properties.put(
         "hearth." + KindlingAgeCommonConfig.HEARTH_FUEL_DURATION_KEY,
         Integer.toString(values.hearthFuelDuration()));
-    properties.setProperty(
+    properties.put(
         "hearth." + KindlingAgeCommonConfig.HEARTH_COOKING_MULTIPLIER_KEY,
         Double.toString(values.hearthCookingMultiplier()));
-    properties.setProperty(
+    properties.put(
         "camp." + KindlingAgeCommonConfig.ACTIVE_CAMP_RADIUS_KEY,
         Integer.toString(values.activeCampRadius()));
-    properties.setProperty(
+    properties.put(
         "camp." + KindlingAgeCommonConfig.ACTIVE_CAMP_SPAWN_PROTECTION_KEY,
         Boolean.toString(values.activeCampSpawnProtection()));
-    properties.setProperty(
+    properties.put(
         "gathering." + KindlingAgeCommonConfig.WILD_SEED_DROP_CHANCE_KEY,
         Double.toString(values.wildSeedDropChance()));
-    properties.setProperty(
+    properties.put(
         "gathering." + KindlingAgeCommonConfig.GRAVEL_WASHING_SUCCESS_CHANCE_KEY,
         Double.toString(values.gravelWashingSuccessChance()));
 
+    Map<String, String> descriptions =
+        Map.of(
+            KindlingAgeConfig.PROGRESSION_CONFIG_CATEGORY
+                + "."
+                + KindlingAgeConfig.PREVENT_HAND_BREAKING_LOGS_KEY,
+            KindlingAgeConfig.WOODCUTTING_CONFIG_DESCRIPTION,
+            "hearth." + KindlingAgeCommonConfig.HEARTH_FUEL_DURATION_KEY,
+            KindlingAgeCommonConfig.HEARTH_FUEL_DURATION_DESCRIPTION,
+            "hearth." + KindlingAgeCommonConfig.HEARTH_COOKING_MULTIPLIER_KEY,
+            KindlingAgeCommonConfig.HEARTH_COOKING_MULTIPLIER_DESCRIPTION,
+            "camp." + KindlingAgeCommonConfig.ACTIVE_CAMP_RADIUS_KEY,
+            KindlingAgeCommonConfig.ACTIVE_CAMP_RADIUS_DESCRIPTION,
+            "camp." + KindlingAgeCommonConfig.ACTIVE_CAMP_SPAWN_PROTECTION_KEY,
+            KindlingAgeCommonConfig.ACTIVE_CAMP_SPAWN_PROTECTION_DESCRIPTION,
+            "gathering." + KindlingAgeCommonConfig.WILD_SEED_DROP_CHANCE_KEY,
+            KindlingAgeCommonConfig.WILD_SEED_DROP_CHANCE_DESCRIPTION,
+            "gathering." + KindlingAgeCommonConfig.GRAVEL_WASHING_SUCCESS_CHANCE_KEY,
+            KindlingAgeCommonConfig.GRAVEL_WASHING_SUCCESS_CHANCE_DESCRIPTION);
+
+    StringBuilder content = new StringBuilder("# Kindling Age common configuration\n");
+    String previousCategory = "";
+    for (Map.Entry<String, String> entry : properties.entrySet()) {
+      String key = entry.getKey();
+      String category = key.substring(0, key.indexOf('.'));
+      if (!category.equals(previousCategory)) {
+        content.append('\n');
+        previousCategory = category;
+      }
+      String description = descriptions.get(key);
+      if (description != null) {
+        content.append("# ").append(description).append('\n');
+      }
+      content.append(key).append('=').append(entry.getValue()).append('\n');
+    }
+
     try {
       Files.createDirectories(configPath.getParent());
-      try (OutputStream outputStream = Files.newOutputStream(configPath)) {
-        properties.store(
-            outputStream,
-            "Kindling Age common configuration\n"
-                + KindlingAgeConfig.WOODCUTTING_CONFIG_DESCRIPTION
-                + "\nhearth.hearthFuelDuration: "
-                + KindlingAgeCommonConfig.HEARTH_FUEL_DURATION_DESCRIPTION
-                + "\nhearth.hearthCookingMultiplier: "
-                + KindlingAgeCommonConfig.HEARTH_COOKING_MULTIPLIER_DESCRIPTION
-                + "\ncamp.activeCampRadius: "
-                + KindlingAgeCommonConfig.ACTIVE_CAMP_RADIUS_DESCRIPTION
-                + "\ncamp.activeCampSpawnProtection: "
-                + KindlingAgeCommonConfig.ACTIVE_CAMP_SPAWN_PROTECTION_DESCRIPTION
-                + "\ngathering.wildSeedDropChance: "
-                + KindlingAgeCommonConfig.WILD_SEED_DROP_CHANCE_DESCRIPTION
-                + "\ngathering.gravelWashingSuccessChance: "
-                + KindlingAgeCommonConfig.GRAVEL_WASHING_SUCCESS_CHANCE_DESCRIPTION);
-      }
+      Files.writeString(configPath, content, StandardCharsets.ISO_8859_1);
     } catch (IOException exception) {
       KindlingAge.LOGGER.error("Failed to write Fabric config to {}", configPath, exception);
     }

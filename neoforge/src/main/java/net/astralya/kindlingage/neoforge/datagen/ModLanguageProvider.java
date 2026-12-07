@@ -2,6 +2,7 @@ package net.astralya.kindlingage.neoforge.datagen;
 
 import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.block.ModBlocks;
+import net.astralya.kindlingage.entity.ModEntityTypes;
 import net.astralya.kindlingage.item.ModItems;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -38,6 +39,7 @@ public final class ModLanguageProvider extends LanguageProvider {
     add(ModBlocks.FISH_TRAP.get(), "Fish Trap");
     add(ModBlocks.DRYING_RACK.get(), "Drying Rack");
     add("block.kindlingage.reed_mat.no_active_camp", "You need a lit Hearth Pit nearby to sleep.");
+    add(ModEntityTypes.THROWN_SPEAR.get(), "Thrown Spear");
     add("itemGroup.kindlingage", "Kindling Age");
 
     add("advancements.kindlingage.root.title", "A Chip Off the Stone");
@@ -76,6 +78,14 @@ public final class ModLanguageProvider extends LanguageProvider {
         "message.kindlingage.woodcutting_tool_required",
         "You need a woodcutting tool to harvest logs. Reach the Iron Age to move beyond primitive tools.");
 
+    add("recipe.kindlingage.air_drying", "Air Drying");
+    add(
+        "recipe.kindlingage.air_drying_sun",
+        "Daylight under open sky. Speed varies by biome and weather.");
+    add(
+        "recipe.kindlingage.air_drying_heat",
+        "Or right above a lit Hearth, lit campfire, or fire (normal or soul).");
+    add("recipe.kindlingage.air_drying_time", "Base: %s s · With heat: %s s");
     add("recipe.kindlingage.chance", "Flint chance: %s per wash");
     add("recipe.kindlingage.clay_pot_cooking", "Clay Pot Cooking");
     add("recipe.kindlingage.clay_pot_washing", "Clay Pot Washing");

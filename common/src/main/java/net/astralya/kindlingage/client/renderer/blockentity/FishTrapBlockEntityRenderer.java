@@ -2,6 +2,7 @@ package net.astralya.kindlingage.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import java.util.function.IntFunction;
 import net.astralya.kindlingage.block.custom.FishTrapBlock;
 import net.astralya.kindlingage.block.entity.custom.FishTrapBlockEntity;
 import net.astralya.kindlingage.item.ModItems;
@@ -43,6 +44,7 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
       int packedOverlay) {
     Direction facing = blockEntity.getBlockState().getValue(FishTrapBlock.FACING);
 
+    ItemStack bait = new ItemStack(ModItems.WILD_SEEDS.get());
     renderPile(
         blockEntity,
         poseStack,
@@ -50,7 +52,7 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
         packedLight,
         packedOverlay,
         facing,
-        new ItemStack(ModItems.WILD_SEEDS.get()),
+        index -> bait,
         blockEntity.getBaitCount(),
         SEEDS_X,
         PILE_Z,
@@ -63,7 +65,7 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
         packedLight,
         packedOverlay,
         facing,
-        blockEntity.getCatchStack(),
+        blockEntity::getCatchStack,
         blockEntity.getCatchCount(),
         FISH_X,
         PILE_Z,
@@ -77,15 +79,11 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
       int packedLight,
       int packedOverlay,
       Direction facing,
-      ItemStack stack,
+      IntFunction<ItemStack> stackAt,
       int count,
       float x,
       float z,
       int rotationOffset) {
-    if (stack.isEmpty() || count <= 0) {
-      return;
-    }
-
     int renderedCount = Math.min(MAX_RENDERED_ITEMS, count);
 
     for (int i = 0; i < renderedCount; i++) {
@@ -100,7 +98,7 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
       poseStack.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
 
       itemRenderer.renderStatic(
-          stack,
+          stackAt.apply(i),
           ItemDisplayContext.GROUND,
           packedLight,
           packedOverlay,
