@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.recipe.ModRecipeTypes;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 public class KindlingAgeEmiPlugin implements EmiPlugin {
@@ -70,6 +71,11 @@ public class KindlingAgeEmiPlugin implements EmiPlugin {
     }
 
     @Override
+    public boolean supportsRecipeTree() {
+      return !recipe.configuredChance();
+    }
+
+    @Override
     public void addWidgets(WidgetHolder widgets) {
       for (int i = 0; i < inputs.size(); i++) {
         widgets.addSlot(inputs.get(i), RecipeDisplay.inputX(i), RecipeDisplay.inputY(i));
@@ -80,9 +86,13 @@ public class KindlingAgeEmiPlugin implements EmiPlugin {
       }
       widgets.addTexture(EmiTexture.EMPTY_ARROW, RecipeDisplay.WIDTH - 43, recipe.resultY());
       widgets.addSlot(outputs.get(0), RecipeDisplay.WIDTH - 19, recipe.resultY()).recipeContext(this);
-      for (int i = 0; i < recipe.details().size(); i++) {
-        widgets.addText(recipe.details().get(i), 2, recipe.detailsY() + i * 11, 0x404040, false);
-      }
+      widgets.addDrawable(0, 0, RecipeDisplay.WIDTH, recipe.height(), (gui, mouseX, mouseY, delta) -> {
+        List<Component> details = recipe.details();
+        for (int i = 0; i < details.size(); i++) {
+          gui.drawString(Minecraft.getInstance().font, details.get(i), 2,
+              recipe.detailsY() + i * 11, 0x404040, false);
+        }
+      });
       if (!recipe.surfaceNames().isEmpty()) {
         widgets.addTooltipText(recipe.surfaceNames(), 2, recipe.surfaceTooltipY(), RecipeDisplay.WIDTH - 2, 11);
       }

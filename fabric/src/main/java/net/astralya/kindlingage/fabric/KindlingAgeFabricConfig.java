@@ -68,7 +68,19 @@ final class KindlingAgeFabricConfig {
             KindlingAgeConfig.PROGRESSION_CONFIG_CATEGORY
                 + "."
                 + KindlingAgeConfig.PREVENT_HAND_BREAKING_LOGS_KEY,
-            defaults.preventHandBreakingLogs()));
+            defaults.preventHandBreakingLogs()),
+        getInt(properties, "hearth." + KindlingAgeCommonConfig.HEARTH_FUEL_DURATION_KEY,
+            defaults.hearthFuelDuration()),
+        getDouble(properties, "hearth." + KindlingAgeCommonConfig.HEARTH_COOKING_MULTIPLIER_KEY,
+            defaults.hearthCookingMultiplier()),
+        getInt(properties, "camp." + KindlingAgeCommonConfig.ACTIVE_CAMP_RADIUS_KEY,
+            defaults.activeCampRadius()),
+        getBoolean(properties, "camp." + KindlingAgeCommonConfig.ACTIVE_CAMP_SPAWN_PROTECTION_KEY,
+            defaults.activeCampSpawnProtection()),
+        getDouble(properties, "gathering." + KindlingAgeCommonConfig.WILD_SEED_DROP_CHANCE_KEY,
+            defaults.wildSeedDropChance()),
+        getDouble(properties, "gathering." + KindlingAgeCommonConfig.GRAVEL_WASHING_SUCCESS_CHANCE_KEY,
+            defaults.gravelWashingSuccessChance()));
   }
 
   private static void write(Path configPath, KindlingAgeCommonConfig.Values values) {
@@ -93,11 +105,24 @@ final class KindlingAgeFabricConfig {
             + KindlingAgeConfig.PREVENT_HAND_BREAKING_LOGS_KEY,
         Boolean.toString(values.preventHandBreakingLogs()));
 
+    properties.setProperty("hearth." + KindlingAgeCommonConfig.HEARTH_FUEL_DURATION_KEY, Integer.toString(values.hearthFuelDuration()));
+    properties.setProperty("hearth." + KindlingAgeCommonConfig.HEARTH_COOKING_MULTIPLIER_KEY, Double.toString(values.hearthCookingMultiplier()));
+    properties.setProperty("camp." + KindlingAgeCommonConfig.ACTIVE_CAMP_RADIUS_KEY, Integer.toString(values.activeCampRadius()));
+    properties.setProperty("camp." + KindlingAgeCommonConfig.ACTIVE_CAMP_SPAWN_PROTECTION_KEY, Boolean.toString(values.activeCampSpawnProtection()));
+    properties.setProperty("gathering." + KindlingAgeCommonConfig.WILD_SEED_DROP_CHANCE_KEY, Double.toString(values.wildSeedDropChance()));
+    properties.setProperty("gathering." + KindlingAgeCommonConfig.GRAVEL_WASHING_SUCCESS_CHANCE_KEY, Double.toString(values.gravelWashingSuccessChance()));
+
     try {
       Files.createDirectories(configPath.getParent());
       try (OutputStream outputStream = Files.newOutputStream(configPath)) {
         properties.store(outputStream, "Kindling Age common configuration\n"
-            + KindlingAgeConfig.WOODCUTTING_CONFIG_DESCRIPTION);
+            + KindlingAgeConfig.WOODCUTTING_CONFIG_DESCRIPTION
+            + "\nhearth.hearthFuelDuration: " + KindlingAgeCommonConfig.HEARTH_FUEL_DURATION_DESCRIPTION
+            + "\nhearth.hearthCookingMultiplier: " + KindlingAgeCommonConfig.HEARTH_COOKING_MULTIPLIER_DESCRIPTION
+            + "\ncamp.activeCampRadius: " + KindlingAgeCommonConfig.ACTIVE_CAMP_RADIUS_DESCRIPTION
+            + "\ncamp.activeCampSpawnProtection: " + KindlingAgeCommonConfig.ACTIVE_CAMP_SPAWN_PROTECTION_DESCRIPTION
+            + "\ngathering.wildSeedDropChance: " + KindlingAgeCommonConfig.WILD_SEED_DROP_CHANCE_DESCRIPTION
+            + "\ngathering.gravelWashingSuccessChance: " + KindlingAgeCommonConfig.GRAVEL_WASHING_SUCCESS_CHANCE_DESCRIPTION);
       }
     } catch (IOException exception) {
       KindlingAge.LOGGER.error("Failed to write Fabric config to {}", configPath, exception);

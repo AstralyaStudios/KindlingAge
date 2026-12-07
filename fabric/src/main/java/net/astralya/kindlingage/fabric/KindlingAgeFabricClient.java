@@ -1,5 +1,6 @@
 package net.astralya.kindlingage.fabric;
 
+import net.astralya.kindlingage.GameplayConfigSync;
 import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.client.renderer.blockentity.ClayPotBlockEntityRenderer;
@@ -21,6 +22,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 public final class KindlingAgeFabricClient implements ClientModInitializer {
   @Override
   public void onInitializeClient() {
+    GameplayConfigSync.initClient();
     ModelLoadingPlugin.register(context -> context.addModels(
         HearthPitBlockEntityRenderer.STICK_MODEL, ClayPotBlockEntityRenderer.POT_SUPPORTS_MODEL));
 

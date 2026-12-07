@@ -10,7 +10,7 @@ public final class KindlingAgeConfig {
   public static final String WOODCUTTING_CONFIG_DESCRIPTION =
       "If true, players need a woodcutting tool to harvest logs until they reach the Iron Age.";
 
-  private static volatile boolean preventHandBreakingLogs = false;
+  private static volatile KindlingAgeCommonConfig.Values values = KindlingAgeCommonConfig.defaults();
 
   private KindlingAgeConfig() {}
 
@@ -21,7 +21,8 @@ public final class KindlingAgeConfig {
         sanitized.huntingSpearSmallGameDamageBonus());
     ClayPotBlockEntity.applyConfig(sanitized.wetClayPotDuration());
     FishTrapBlockEntity.applyConfig(sanitized.fishTrapCatchInterval());
-    preventHandBreakingLogs = sanitized.preventHandBreakingLogs();
+    KindlingAgeConfig.values = sanitized;
+    GameplayConfigSync.broadcast();
   }
 
   public static void reset() {
@@ -29,15 +30,10 @@ public final class KindlingAgeConfig {
   }
 
   public static KindlingAgeCommonConfig.Values snapshot() {
-    return new KindlingAgeCommonConfig.Values(
-        HuntingSpearItem.getSmallGameDamageMultiplier(),
-        HuntingSpearItem.getSmallGameDamageBonus(),
-        ClayPotBlockEntity.getWetClayPotDuration(),
-        FishTrapBlockEntity.getCatchInterval(),
-        preventHandBreakingLogs);
+    return values;
   }
 
   public static boolean preventHandBreakingLogs() {
-    return preventHandBreakingLogs;
+    return values.preventHandBreakingLogs();
   }
 }

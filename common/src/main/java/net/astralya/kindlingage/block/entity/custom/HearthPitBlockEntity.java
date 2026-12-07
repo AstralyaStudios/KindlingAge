@@ -1,5 +1,7 @@
 package net.astralya.kindlingage.block.entity.custom;
 
+import net.astralya.kindlingage.KindlingAgeConfig;
+import net.astralya.kindlingage.KindlingAgeCommonConfig;
 import net.astralya.kindlingage.block.custom.HearthPitBlock;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.minecraft.core.BlockPos;
@@ -29,9 +31,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 
 public final class HearthPitBlockEntity extends BlockEntity {
   public static final int SLOT_COUNT = 2;
-  public static final double COOK_TIME_MULTIPLIER = 1.5D;
-  private static final int BURN_TICKS_PER_KINDLING = 6_000;
-  private static final int MAX_BURN_TICKS = 48_000;
+  private static final int MAX_SAVED_BURN_TICKS = KindlingAgeCommonConfig.MAX_HEARTH_FUEL_DURATION * 8;
 
   private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
   private final int[] cookingProgress = new int[SLOT_COUNT];
@@ -46,7 +46,7 @@ public final class HearthPitBlockEntity extends BlockEntity {
   }
 
   public static int adjustedCookTime(int originalCookTime) {
-    long ticks = Math.round(originalCookTime * COOK_TIME_MULTIPLIER);
+    long ticks = Math.round(originalCookTime * KindlingAgeConfig.snapshot().hearthCookingMultiplier());
     return (int) Math.min(Integer.MAX_VALUE, Math.max(1L, ticks));
   }
 
@@ -59,12 +59,13 @@ public final class HearthPitBlockEntity extends BlockEntity {
   }
 
   public boolean addKindling(Player player, ItemStack stack) {
+    int fuelDuration = KindlingAgeConfig.snapshot().hearthFuelDuration();
     if (level == null || level.isClientSide
-        || remainingBurnTicks > MAX_BURN_TICKS - BURN_TICKS_PER_KINDLING) {
+        || remainingBurnTicks > fuelDuration * 7) {
       return false;
     }
 
-    remainingBurnTicks += BURN_TICKS_PER_KINDLING;
+    remainingBurnTicks += fuelDuration;
     if (!player.getAbilities().instabuild) {
       stack.shrink(1);
     }
@@ -255,9 +256,9 @@ public final class HearthPitBlockEntity extends BlockEntity {
     }
 
     if (tag.contains("BurnTicks", Tag.TAG_INT)) {
-      remainingBurnTicks = Math.min(MAX_BURN_TICKS, Math.max(0, tag.getInt("BurnTicks")));
+      remainingBurnTicks = Math.min(MAX_SAVED_BURN_TICKS, Math.max(0, tag.getInt("BurnTicks")));
     } else {
-      remainingBurnTicks = getBlockState().getValue(HearthPitBlock.LIT) ? BURN_TICKS_PER_KINDLING : 0;
+      remainingBurnTicks = getBlockState().getValue(HearthPitBlock.LIT) ? KindlingAgeCommonConfig.DEFAULT_HEARTH_FUEL_DURATION : 0;
     }
   }
 

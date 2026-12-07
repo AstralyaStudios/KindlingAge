@@ -1,5 +1,6 @@
 package net.astralya.kindlingage.block.custom;
 
+import net.astralya.kindlingage.KindlingAgeConfig;
 import net.astralya.kindlingage.advancement.ModAdvancement;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.block.entity.custom.ClayPotBlockEntity;
@@ -43,7 +44,6 @@ public final class ClayPotBlock extends BaseEntityBlock {
 
   private static final int BUCKET_MB = 1000;
   public static final int WASHING_WATER_MB = 250;
-  public static final float GRAVEL_FLINT_CHANCE = 0.5F;
   private static final int BOTTLE_MB = 250;
 
   private static final VoxelShape SHAPE =
@@ -159,7 +159,7 @@ public final class ClayPotBlock extends BaseEntityBlock {
         stack.shrink(1);
         ItemStack result = rottenFlesh
             ? new ItemStack(ModItems.SOAKED_HIDE.get())
-            : (level.random.nextFloat() < GRAVEL_FLINT_CHANCE ? new ItemStack(Items.FLINT) : ItemStack.EMPTY);
+            : (level.random.nextFloat() < KindlingAgeConfig.snapshot().gravelWashingSuccessChance() ? new ItemStack(Items.FLINT) : ItemStack.EMPTY);
         if (!result.isEmpty() && !player.getInventory().add(result)) {
           player.drop(result, false);
         }

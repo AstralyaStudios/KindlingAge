@@ -24,5 +24,6 @@ public final class KindlingAge {
     ModRecipeTypes.init();
     ModCreativeModeTabs.init();
     FlintKnapping.init();
+    GameplayConfigSync.init();
   }
 }

@@ -1,5 +1,6 @@
 package net.astralya.kindlingage.forge;
 
+import net.astralya.kindlingage.GameplayConfigSync;
 import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
@@ -27,6 +28,7 @@ public final class KindlingAgeForgeClient {
 
   @SubscribeEvent
   public static void onClientSetup(FMLClientSetupEvent event) {
+    GameplayConfigSync.initClient();
     event.enqueueWork(
         () -> {
           ItemBlockRenderTypes.setRenderLayer(ModBlocks.WICKER_BASKET.get(), RenderType.cutout());
