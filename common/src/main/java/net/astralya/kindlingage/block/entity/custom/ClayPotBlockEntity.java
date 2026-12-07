@@ -7,6 +7,7 @@ import net.astralya.kindlingage.block.custom.HearthPitBlock;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.recipe.ModRecipeTypes;
 import net.astralya.kindlingage.recipe.custom.ClayPotRecipe;
+import net.astralya.kindlingage.util.SunlightCheck;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -33,7 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 public final class ClayPotBlockEntity extends BlockEntity implements Clearable {
-  public static final String CONFIG_CATEGORY = "clay_pot";
+  public static final String CONFIG_CATEGORY = "blocks";
   public static final String CONFIG_WET_DURATION_KEY = "wetClayPotDuration";
   public static final int CAPACITY_MB = 2000;
   public static final int MAX_DISPLAY_INGREDIENTS = 4;
@@ -49,6 +50,7 @@ public final class ClayPotBlockEntity extends BlockEntity implements Clearable {
   private static volatile int wetClayPotDuration = DEFAULT_WET_DURATION;
 
   private float dryingProgress;
+  private SunlightCheck sunlightCheck;
   private int waterMb;
   private final List<ItemStack> ingredients = new ArrayList<>();
   private final List<ItemStack> cookingVisuals = new ArrayList<>(MAX_DISPLAY_INGREDIENTS);
@@ -382,12 +384,15 @@ public final class ClayPotBlockEntity extends BlockEntity implements Clearable {
     return dryingProgress >= target;
   }
 
-  private static float getSunIncrement(Level level, BlockPos pos) {
-    if (level == null || level.isClientSide) {
+  private float getSunIncrement(Level level, BlockPos pos) {
+    if (level == null) {
       return 0.0F;
     }
 
-    return level.isDay() && level.canSeeSky(pos.above()) ? 1.0F : 0.0F;
+    if (sunlightCheck == null) {
+      sunlightCheck = new SunlightCheck(level, pos);
+    }
+    return sunlightCheck.getGenerationMultiplier(pos);
   }
 
   public AABB getRenderBoundingBox() {
@@ -492,6 +497,7 @@ public final class ClayPotBlockEntity extends BlockEntity implements Clearable {
     wasCooking = false;
 
     dryingProgress = tag.getFloat("DryingProgress");
+    sunlightCheck = null;
     if (dryingProgress < 0.0F) {
       dryingProgress = 0.0F;
     } else if (dryingProgress > getWetClayPotDuration()) {

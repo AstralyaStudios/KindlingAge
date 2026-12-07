@@ -28,8 +28,12 @@ public final class ModTags {
   }
 
   public static final class Items {
+    public static final TagKey<Item> RAW_MEAT = commonTag("foods/raw_meat");
+    public static final TagKey<Item> RAW_FISH = commonTag("foods/raw_fish");
+    public static final TagKey<Item> COOKED_MEAT = commonTag("foods/cooked_meat");
+    public static final TagKey<Item> COOKED_FISH = commonTag("foods/cooked_fish");
     public static final TagKey<Item> MUSHROOMS =
-        TagKey.create(Registries.ITEM, new ResourceLocation("c", "mushrooms"));
+        commonTag("mushrooms");
 
     public static final TagKey<Item> WOODCUTTING_TOOLS =
         TagKey.create(
@@ -46,6 +50,10 @@ public final class ModTags {
         TagKey.create(Registries.ITEM, new ResourceLocation(KindlingAge.MOD_ID, "hearth_seeds"));
 
     private Items() {}
+
+    private static TagKey<Item> commonTag(String path) {
+      return TagKey.create(Registries.ITEM, new ResourceLocation("c", path));
+    }
   }
 
   public static final class EntityTypes {

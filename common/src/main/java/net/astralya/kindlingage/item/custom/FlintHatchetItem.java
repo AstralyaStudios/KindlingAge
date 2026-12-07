@@ -1,10 +1,15 @@
 package net.astralya.kindlingage.item.custom;
 
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.Multimap;
 import net.astralya.kindlingage.util.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
@@ -16,7 +21,12 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class FlintHatchetItem extends AxeItem {
   public FlintHatchetItem(Tier tier, Properties properties) {
-    super(tier, 4.0F, -3.1F, properties);
+    super(tier, 0.0F, 0.0F, properties);
+  }
+
+  @Override
+  public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
+    return ImmutableMultimap.of();
   }
 
   @Override

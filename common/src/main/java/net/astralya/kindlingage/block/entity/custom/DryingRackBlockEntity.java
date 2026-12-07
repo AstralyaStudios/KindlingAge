@@ -14,6 +14,8 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
@@ -69,7 +71,10 @@ public final class DryingRackBlockEntity extends BlockEntity {
       return false;
     }
 
-    items.set(slot, stack.split(1));
+    items.set(slot, stack.copyWithCount(1));
+    if (!player.getAbilities().instabuild) {
+      stack.shrink(1);
+    }
     results.set(slot, recipe.result().copy());
     dryTimes[slot] = recipe.duration();
     progress[slot] = 0;
@@ -136,7 +141,7 @@ public final class DryingRackBlockEntity extends BlockEntity {
       blockEntity.progress[slot] = 0;
       blockEntity.dryTimes[slot] = 0;
       if (level instanceof ServerLevel serverLevel) {
-        emitDryingFinishedParticles(serverLevel, pos, state, slot, driedStack);
+        emitDryingFinishedEffects(serverLevel, pos, state, slot, driedStack);
       }
       visualChanged = true;
     }
@@ -260,7 +265,7 @@ public final class DryingRackBlockEntity extends BlockEntity {
     }
   }
 
-  private static void emitDryingFinishedParticles(
+  private static void emitDryingFinishedEffects(
       ServerLevel level, BlockPos pos, BlockState state, int slot, ItemStack driedStack) {
     double[] slotPos = getSlotWorldPosition(state.getValue(DryingRackBlock.FACING), slot);
     double x = pos.getX() + slotPos[0];
@@ -278,6 +283,9 @@ public final class DryingRackBlockEntity extends BlockEntity {
         0.03D,
         0.03D,
         0.01D);
+
+    float pitch = 0.9F + level.getRandom().nextFloat() * 0.2F;
+    level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6F, pitch);
   }
 
   private static double[] getSlotWorldPosition(Direction facing, int slot) {

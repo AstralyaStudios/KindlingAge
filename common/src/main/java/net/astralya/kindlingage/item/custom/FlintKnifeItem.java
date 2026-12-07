@@ -1,5 +1,7 @@
 package net.astralya.kindlingage.item.custom;
 
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.Multimap;
 import java.util.function.Supplier;
 import net.astralya.kindlingage.config.KindlingAgeConfig;
 import net.astralya.kindlingage.util.ModTags;
@@ -10,10 +12,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -22,10 +26,11 @@ import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
-public final class FlintKnifeItem extends SwordItem {
+public final class FlintKnifeItem extends Item {
   public static final int FIBER_COUNT = 1;
   public static final int WILD_SEED_COUNT = 1;
 
+  private final Multimap<Attribute, AttributeModifier> meleeAttributes;
   private final Supplier<Item> fiberItem;
   private final int fiberCount;
   private final Supplier<Item> wildSeedItem;
@@ -38,7 +43,17 @@ public final class FlintKnifeItem extends SwordItem {
       Supplier<Item> wildSeedItem,
       int wildSeedCount,
       Properties properties) {
-    super(tier, 1, -2.6F, properties);
+    super(properties);
+    meleeAttributes =
+        ImmutableMultimap.of(
+            Attributes.ATTACK_DAMAGE,
+            new AttributeModifier(
+                BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", 1 + tier.getAttackDamageBonus(),
+                AttributeModifier.Operation.ADDITION),
+            Attributes.ATTACK_SPEED,
+            new AttributeModifier(
+                BASE_ATTACK_SPEED_UUID, "Weapon modifier", -2.6F,
+                AttributeModifier.Operation.ADDITION));
     this.fiberItem = fiberItem;
     this.fiberCount = fiberCount;
     this.wildSeedItem = wildSeedItem;
@@ -100,8 +115,8 @@ public final class FlintKnifeItem extends SwordItem {
   }
 
   @Override
-  public boolean isCorrectToolForDrops(BlockState state) {
-    return false;
+  public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
+    return slot == EquipmentSlot.MAINHAND ? meleeAttributes : super.getDefaultAttributeModifiers(slot);
   }
 
   @Override

@@ -161,34 +161,41 @@ public final class FishTrapBlock extends BaseEntityBlock implements SimpleWaterl
     }
 
     ItemStack held = player.getItemInHand(hand);
-    if (held.is(ModItems.WILD_SEEDS.get())) {
-      if (level.isClientSide) {
-        return fishTrap.getBaitCount() < FishTrapBlockEntity.MAX_BAIT
-            ? InteractionResult.SUCCESS
-            : InteractionResult.PASS;
-      }
+    FishTrapBlockEntity.InteractionZone zone = fishTrap.getInteractionZone(hit, state);
+    if (zone == FishTrapBlockEntity.InteractionZone.SEED) {
+      if (held.is(ModItems.WILD_SEEDS.get())) {
+        if (level.isClientSide) {
+          return fishTrap.getBaitCount() < FishTrapBlockEntity.MAX_BAIT
+              ? InteractionResult.SUCCESS
+              : InteractionResult.PASS;
+        }
 
-      if (fishTrap.insertSeed(player, held)) {
-        level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.5F, 1.0F);
-        return InteractionResult.CONSUME;
+        if (fishTrap.insertSeed(player, held)) {
+          level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.5F, 1.0F);
+          return InteractionResult.CONSUME;
+        }
+      } else if (held.isEmpty() && hand == InteractionHand.MAIN_HAND) {
+        if (level.isClientSide) {
+          return fishTrap.getBaitCount() > 0 ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        }
+
+        if (fishTrap.extractSeed(player)) {
+          level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.3F, 1.2F);
+          return InteractionResult.CONSUME;
+        }
       }
       return InteractionResult.PASS;
     }
 
-    if (level.isClientSide) {
-      return fishTrap.getCatchCount() > 0 || fishTrap.getBaitCount() > 0
-          ? InteractionResult.SUCCESS
-          : InteractionResult.PASS;
-    }
+    if (zone == FishTrapBlockEntity.InteractionZone.FISH && hand == InteractionHand.MAIN_HAND) {
+      if (level.isClientSide) {
+        return fishTrap.getCatchCount() > 0 ? InteractionResult.SUCCESS : InteractionResult.PASS;
+      }
 
-    if (fishTrap.extractFish(player)) {
-      ModAdvancement.GONE_FISHING.awardInteraction(player);
-      return InteractionResult.CONSUME;
-    }
-
-    if (fishTrap.extractSeed(player)) {
-      level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.3F, 1.0F);
-      return InteractionResult.CONSUME;
+      if (fishTrap.extractFish(player)) {
+        ModAdvancement.GONE_FISHING.awardInteraction(player);
+        return InteractionResult.CONSUME;
+      }
     }
 
     return InteractionResult.PASS;

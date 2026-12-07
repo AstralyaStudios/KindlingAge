@@ -5,9 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "minecraft:beef"
-            ]
+            "tag": "c:foods/raw_meat"
           }
         ]
       },

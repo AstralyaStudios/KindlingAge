@@ -81,11 +81,13 @@ public final class ModLanguageProvider extends LanguageProvider {
         "You need a woodcutting tool to harvest logs. Reach the Iron Age to move beyond primitive tools.");
 
     add("recipe.kindlingage.air_drying", "Air Drying");
-    add("recipe.kindlingage.air_drying_sun", "Needs open sky and daylight.");
+    add(
+        "recipe.kindlingage.air_drying_sun",
+        "Daylight under open sky. Speed varies by biome and weather.");
     add(
         "recipe.kindlingage.air_drying_heat",
         "Or right above a lit Hearth, lit campfire, or fire (normal or soul).");
-    add("recipe.kindlingage.air_drying_time", "Sun: %s s · Heat: %s s");
+    add("recipe.kindlingage.air_drying_time", "Base: %s s · With heat: %s s");
     add("recipe.kindlingage.chance", "Flint chance: %s per wash");
     add("recipe.kindlingage.clay_pot_cooking", "Clay Pot Cooking");
     add("recipe.kindlingage.clay_pot_washing", "Clay Pot Washing");

@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Properties;
@@ -13,6 +14,7 @@ import net.astralya.kindlingage.block.entity.custom.ClayPotBlockEntity;
 import net.astralya.kindlingage.block.entity.custom.FishTrapBlockEntity;
 import net.astralya.kindlingage.config.KindlingAgeCommonConfig;
 import net.astralya.kindlingage.config.KindlingAgeConfig;
+import net.astralya.kindlingage.config.LegacyConfigKeys;
 import net.astralya.kindlingage.item.custom.HuntingSpearItem;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -44,6 +46,7 @@ final class KindlingAgeFabricConfig {
       }
     }
 
+    migrateKeys(properties);
     KindlingAgeCommonConfig.Values defaults = KindlingAgeCommonConfig.defaults();
     return new KindlingAgeCommonConfig.Values(
         getDouble(
@@ -98,6 +101,16 @@ final class KindlingAgeFabricConfig {
             properties,
             "gathering." + KindlingAgeCommonConfig.GRAVEL_WASHING_SUCCESS_CHANCE_KEY,
             defaults.gravelWashingSuccessChance()));
+  }
+
+  static void migrateKeys(Properties properties) {
+    for (LegacyConfigKeys keys : LegacyConfigKeys.RENAMED) {
+      for (String alias : keys.aliases()) {
+        if (properties.containsKey(alias)) {
+          properties.putIfAbsent(keys.canonical(), properties.remove(alias));
+        }
+      }
+    }
   }
 
   private static void write(Path configPath, KindlingAgeCommonConfig.Values values) {
@@ -180,7 +193,14 @@ final class KindlingAgeFabricConfig {
 
     try {
       Files.createDirectories(configPath.getParent());
-      Files.writeString(configPath, content, StandardCharsets.ISO_8859_1);
+      Path temporary =
+          Files.createTempFile(configPath.getParent(), FILE_NAME, ".tmp");
+      try {
+        Files.writeString(temporary, content, StandardCharsets.ISO_8859_1);
+        Files.move(temporary, configPath, StandardCopyOption.ATOMIC_MOVE);
+      } finally {
+        Files.deleteIfExists(temporary);
+      }
     } catch (IOException exception) {
       KindlingAge.LOGGER.error("Failed to write Fabric config to {}", configPath, exception);
     }

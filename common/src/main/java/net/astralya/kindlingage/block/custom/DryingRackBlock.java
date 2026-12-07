@@ -104,15 +104,16 @@ public final class DryingRackBlock extends BaseEntityBlock {
 
     ItemStack held = player.getItemInHand(hand);
 
-    if (!held.isEmpty() && dryingRack.canAcceptItem(held)) {
+    if (!held.isEmpty()) {
       if (level.isClientSide) {
-        return InteractionResult.SUCCESS;
+        return dryingRack.canAcceptItem(held) ? InteractionResult.SUCCESS : InteractionResult.PASS;
       }
 
       if (dryingRack.insertItem(player, held)) {
         level.playSound(null, pos, SoundEvents.WOOL_HIT, SoundSource.BLOCKS, 0.35F, 1.0F);
         return InteractionResult.CONSUME;
       }
+      return InteractionResult.PASS;
     }
 
     if (level.isClientSide) {

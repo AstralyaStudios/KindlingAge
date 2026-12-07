@@ -1,17 +1,30 @@
 package net.astralya.kindlingage.forge;
 
+import com.electronwill.nightconfig.core.CommentedConfig;
+import com.electronwill.nightconfig.toml.TomlParser;
+import com.electronwill.nightconfig.toml.TomlWriter;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.block.entity.custom.ClayPotBlockEntity;
 import net.astralya.kindlingage.block.entity.custom.FishTrapBlockEntity;
 import net.astralya.kindlingage.config.KindlingAgeCommonConfig;
 import net.astralya.kindlingage.config.KindlingAgeConfig;
+import net.astralya.kindlingage.config.LegacyConfigKeys;
 import net.astralya.kindlingage.item.custom.HuntingSpearItem;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.minecraftforge.fml.loading.FMLPaths;
 
 final class KindlingAgeForgeConfig {
+  private static final String FILE_NAME = KindlingAge.MOD_ID + "-common.toml";
   private static final ForgeConfigSpec SPEC;
 
   private static final ForgeConfigSpec.DoubleValue HUNTING_SPEAR_SMALL_GAME_DAMAGE_MULTIPLIER;
@@ -59,9 +72,6 @@ final class KindlingAgeForgeConfig {
                 ClayPotBlockEntity.DEFAULT_WET_DURATION,
                 ClayPotBlockEntity.MIN_WET_DURATION,
                 ClayPotBlockEntity.MAX_WET_DURATION);
-    builder.pop();
-
-    builder.push(FishTrapBlockEntity.CONFIG_CATEGORY);
     FISH_TRAP_CATCH_INTERVAL =
         builder
             .comment("Time in ticks between fish trap catches while baited and underwater.")
@@ -140,9 +150,56 @@ final class KindlingAgeForgeConfig {
   private KindlingAgeForgeConfig() {}
 
   static void init(IEventBus modEventBus) {
-    ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, SPEC);
+    // Forge corrects unknown keys before posting its config-loading event.
+    Path path = FMLPaths.CONFIGDIR.get().resolve(FILE_NAME);
+    try {
+      migrateFile(path);
+    } catch (IOException | RuntimeException exception) {
+      throw new IllegalStateException(
+          "Could not migrate Kindling Age configuration at " + path, exception);
+    }
+    ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, SPEC, FILE_NAME);
     modEventBus.addListener(KindlingAgeForgeConfig::onConfigLoading);
     modEventBus.addListener(KindlingAgeForgeConfig::onConfigReloading);
+  }
+
+  static void migrateFile(Path path) throws IOException {
+    if (!Files.exists(path)) {
+      return;
+    }
+
+    CommentedConfig config;
+    try (Reader reader = Files.newBufferedReader(path)) {
+      config = new TomlParser().parse(reader);
+    }
+
+    boolean changed = false;
+    for (LegacyConfigKeys keys : LegacyConfigKeys.RENAMED) {
+      for (String alias : keys.aliases()) {
+        if (!config.contains(alias)) {
+          continue;
+        }
+        if (!config.contains(keys.canonical())) {
+          config.set(keys.canonical(), config.get(alias));
+          config.setComment(keys.canonical(), config.getComment(alias));
+        }
+        config.remove(alias);
+        config.removeComment(alias);
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      Path temporary = Files.createTempFile(path.getParent(), FILE_NAME, ".tmp");
+      try {
+        try (Writer writer = Files.newBufferedWriter(temporary)) {
+          new TomlWriter().write(config, writer);
+        }
+        Files.move(temporary, path, StandardCopyOption.ATOMIC_MOVE);
+      } finally {
+        Files.deleteIfExists(temporary);
+      }
+    }
   }
 
   private static void onConfigLoading(ModConfigEvent.Loading event) {

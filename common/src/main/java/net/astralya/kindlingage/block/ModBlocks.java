@@ -59,9 +59,8 @@ public final class ModBlocks {
           () ->
               new ClayPotBlock(
                   BlockBehaviour.Properties.of()
-                      .mapColor(MapColor.TERRACOTTA_ORANGE)
                       .strength(1.0F)
-                      .sound(SoundType.DECORATED_POT)
+                      .sound(SoundType.STONE)
                       .noOcclusion()));
 
   public static final RegistrySupplier<Block> WET_CLAY_POT =
@@ -70,7 +69,6 @@ public final class ModBlocks {
           () ->
               new WetClayPotBlock(
                   BlockBehaviour.Properties.of()
-                      .mapColor(MapColor.CLAY)
                       .strength(0.5F)
                       .sound(SoundType.GRAVEL)
                       .noOcclusion()));
@@ -85,7 +83,7 @@ public final class ModBlocks {
                       .strength(1.5F)
                       .sound(SoundType.STONE)
                       .noOcclusion()
-                      .lightLevel(state -> state.getValue(HearthPitBlock.LIT) ? 13 : 0)));
+                      .lightLevel(state -> HearthPitBlock.isLitHearth(state) ? 13 : 0)));
 
   public static final RegistrySupplier<Block> FISH_TRAP =
       BLOCKS.register(
@@ -95,7 +93,7 @@ public final class ModBlocks {
                   BlockBehaviour.Properties.of()
                       .mapColor(MapColor.WOOD)
                       .strength(0.8F)
-                      .sound(SoundType.WOOD)
+                      .sound(SoundType.GRASS)
                       .noOcclusion()));
 
   private ModBlocks() {}

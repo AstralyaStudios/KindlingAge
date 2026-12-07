@@ -18,11 +18,6 @@ import net.minecraftforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
 public final class ModItemTagProvider extends ItemTagsProvider {
-  private static final TagKey<Item> TRIDENT_ENCHANTABLE = vanillaTag("enchantable/trident");
-  private static final TagKey<Item> DURABILITY_ENCHANTABLE = vanillaTag("enchantable/durability");
-  private static final TagKey<Item> MINING_ENCHANTABLE = vanillaTag("enchantable/mining");
-  private static final TagKey<Item> MINING_LOOT_ENCHANTABLE = vanillaTag("enchantable/mining_loot");
-
   public ModItemTagProvider(
       PackOutput output,
       CompletableFuture<HolderLookup.Provider> lookupProvider,
@@ -35,32 +30,27 @@ public final class ModItemTagProvider extends ItemTagsProvider {
   protected void addTags(HolderLookup.Provider provider) {
     tag(ModTags.Items.WOODCUTTING_TOOLS).addTag(ItemTags.AXES).add(ModItems.FLINT_HATCHET.get());
 
+    tag(ModTags.Items.RAW_MEAT)
+        .add(Items.BEEF, Items.PORKCHOP, Items.CHICKEN, Items.RABBIT, Items.MUTTON)
+        .addOptionalTag(new ResourceLocation("c", "foods/raw_meats"));
+    tag(ModTags.Items.COOKED_MEAT)
+        .add(Items.COOKED_BEEF, Items.COOKED_PORKCHOP, Items.COOKED_CHICKEN, Items.COOKED_RABBIT, Items.COOKED_MUTTON)
+        .addOptionalTag(new ResourceLocation("c", "foods/cooked_meats"));
+    tag(ModTags.Items.RAW_FISH)
+        .add(Items.COD, Items.SALMON, Items.TROPICAL_FISH, Items.PUFFERFISH)
+        .addOptionalTag(new ResourceLocation("c", "foods/raw_fishes"));
+    tag(ModTags.Items.COOKED_FISH)
+        .add(Items.COOKED_COD, Items.COOKED_SALMON)
+        .addOptionalTag(new ResourceLocation("c", "foods/cooked_fishes"));
+
     tag(ModTags.Items.HEARTH_MEAT)
-        .add(
-            Items.BEEF,
-            Items.PORKCHOP,
-            Items.CHICKEN,
-            Items.RABBIT,
-            Items.MUTTON,
-            Items.COOKED_BEEF,
-            Items.COOKED_PORKCHOP,
-            Items.COOKED_CHICKEN,
-            Items.COOKED_RABBIT,
-            Items.COOKED_MUTTON,
-            ModItems.JERKY.get())
-        .addOptionalTag(new ResourceLocation("c", "foods/raw_meat"))
-        .addOptionalTag(new ResourceLocation("c", "foods/cooked_meat"));
+        .add(ModItems.JERKY.get())
+        .addTag(ModTags.Items.RAW_MEAT)
+        .addTag(ModTags.Items.COOKED_MEAT);
     tag(ModTags.Items.HEARTH_FISH)
-        .add(
-            Items.COD,
-            Items.SALMON,
-            Items.TROPICAL_FISH,
-            Items.PUFFERFISH,
-            Items.COOKED_COD,
-            Items.COOKED_SALMON,
-            ModItems.DRIED_FISH.get())
-        .addOptionalTag(new ResourceLocation("c", "foods/raw_fish"))
-        .addOptionalTag(new ResourceLocation("c", "foods/cooked_fish"));
+        .add(ModItems.DRIED_FISH.get())
+        .addTag(ModTags.Items.RAW_FISH)
+        .addTag(ModTags.Items.COOKED_FISH);
     tag(ModTags.Items.HEARTH_MUSHROOMS)
         .addTag(ModTags.Items.MUSHROOMS)
         .add(ModItems.ROASTED_MUSHROOM.get());
@@ -76,6 +66,8 @@ public final class ModItemTagProvider extends ItemTagsProvider {
         .addOptionalTag(new ResourceLocation("c", "seeds"))
         .addOptionalTag(new ResourceLocation("forge", "seeds"));
 
+    tag(TagKey.create(Registries.ITEM, new ResourceLocation("c", "tools/knife")))
+        .add(ModItems.FLINT_KNIFE.get());
     tag(
             TagKey.create(
                 Registries.ITEM, new ResourceLocation("c", "tools/knives")))
@@ -94,20 +86,5 @@ public final class ModItemTagProvider extends ItemTagsProvider {
     tag(ModTags.Items.MUSHROOMS)
         .add(Items.BROWN_MUSHROOM, Items.RED_MUSHROOM)
         .addOptionalTag(new ResourceLocation("forge", "mushrooms"));
-
-    tag(TRIDENT_ENCHANTABLE).add(ModItems.HUNTING_SPEAR.get());
-
-    tag(DURABILITY_ENCHANTABLE)
-        .add(ModItems.HUNTING_SPEAR.get())
-        .add(ModItems.FLINT_HATCHET.get())
-        .add(ModItems.FLINT_KNIFE.get());
-
-    tag(MINING_ENCHANTABLE).add(ModItems.FLINT_HATCHET.get());
-
-    tag(MINING_LOOT_ENCHANTABLE).add(ModItems.FLINT_HATCHET.get());
-  }
-
-  private static TagKey<Item> vanillaTag(String path) {
-    return TagKey.create(Registries.ITEM, new ResourceLocation("minecraft", path));
   }
 }

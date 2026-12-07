@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "net.astralya.kindlingage.fabric.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "minVersion": "0.8",
+  "client": [
+    "SpearReachMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

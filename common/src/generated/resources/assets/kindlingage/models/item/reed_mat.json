@@ -1,3 +1,6 @@
 {
-  "parent": "kindlingage:block/reed_mat_foot"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kindlingage:item/reed_mat"
+  }
 }

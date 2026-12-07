@@ -276,18 +276,18 @@ public final class ModRecipeProvider extends RecipeProvider {
   private void buildDryingRecipes(Consumer<FinishedRecipe> writer) {
     DryingRackRecipeBuilder.drying(
             RecipeCategory.FOOD,
-            Ingredient.of(Items.COD, Items.SALMON, Items.TROPICAL_FISH, Items.PUFFERFISH),
+            Ingredient.of(ModTags.Items.RAW_FISH),
             ModItems.DRIED_FISH.get(),
             4800)
-        .unlockedBy("has_raw_fish", has(Items.COD))
+        .unlockedBy("has_raw_fish", has(ModTags.Items.RAW_FISH))
         .save(writer, id("raw_fish_to_dried_fish_drying"));
 
     DryingRackRecipeBuilder.drying(
             RecipeCategory.FOOD,
-            Ingredient.of(Items.BEEF, Items.PORKCHOP, Items.MUTTON, Items.CHICKEN, Items.RABBIT),
+            Ingredient.of(ModTags.Items.RAW_MEAT),
             ModItems.JERKY.get(),
             4800)
-        .unlockedBy("has_raw_meat", has(Items.BEEF))
+        .unlockedBy("has_raw_meat", has(ModTags.Items.RAW_MEAT))
         .save(writer, id("raw_meat_to_jerky_drying"));
 
     DryingRackRecipeBuilder.drying(

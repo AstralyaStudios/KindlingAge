@@ -30,7 +30,7 @@ public final class ModItemModelProvider extends ItemModelProvider {
     basicItem(ModItems.CRUDE_BAG.get());
     basicItem(ModItems.REED_SCOOP.get());
     basicItem(ModItems.WATER_REED_SCOOP.get());
-    blockItem("reed_mat", "reed_mat_foot");
+    basicItem(ModItems.REED_MAT.get());
 
     blockItem("wicker_basket");
     blockItem("drying_rack");

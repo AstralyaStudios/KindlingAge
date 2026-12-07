@@ -60,12 +60,15 @@ public final class HearthPitBlockEntity extends BlockEntity {
   }
 
   public boolean isBurning() {
-    return remainingBurnTicks > 0 && getBlockState().getValue(HearthPitBlock.LIT);
+    return remainingBurnTicks > 0 && HearthPitBlock.isLitHearth(getBlockState());
   }
 
   public boolean addKindling(Player player, ItemStack stack) {
     int fuelDuration = KindlingAgeConfig.snapshot().hearthFuelDuration();
-    if (level == null || level.isClientSide || remainingBurnTicks > fuelDuration * 7) {
+    if (level == null
+        || level.isClientSide
+        || getBlockState().getValue(HearthPitBlock.WATERLOGGED)
+        || remainingBurnTicks > fuelDuration * 7) {
       return false;
     }
 
@@ -112,24 +115,6 @@ public final class HearthPitBlockEntity extends BlockEntity {
       level.gameEvent(
           GameEvent.BLOCK_CHANGE, worldPosition, GameEvent.Context.of(player, getBlockState()));
     }
-    markUpdated();
-    return true;
-  }
-
-  public boolean canExtract() {
-    return findOccupiedSlot() >= 0;
-  }
-
-  public boolean extractItem(Player player) {
-    int slot = findOccupiedSlot();
-    if (slot < 0) {
-      return false;
-    }
-
-    giveOrDrop(player, items.get(slot));
-    items.set(slot, ItemStack.EMPTY);
-    cookingProgress[slot] = 0;
-    cookingTime[slot] = 0;
     markUpdated();
     return true;
   }
@@ -311,22 +296,6 @@ public final class HearthPitBlockEntity extends BlockEntity {
     }
 
     return -1;
-  }
-
-  private int findOccupiedSlot() {
-    for (int slot = 0; slot < SLOT_COUNT; slot++) {
-      if (!items.get(slot).isEmpty()) {
-        return slot;
-      }
-    }
-
-    return -1;
-  }
-
-  private void giveOrDrop(Player player, ItemStack stack) {
-    if (!player.getInventory().add(stack)) {
-      player.drop(stack, false);
-    }
   }
 
   private void markUpdated() {

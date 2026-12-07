@@ -18,12 +18,6 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
   private static final int MAX_RENDERED_ITEMS = 8;
   private static final float ITEM_SCALE = 0.5f;
   private static final float STACK_STEP = 0.02F;
-  private static final float BASE_Y = 2.01F / 16.0F;
-
-  private static final float FISH_X = 5.0F / 16.0F;
-  private static final float SEEDS_X = 11.0F / 16.0F;
-  private static final float PILE_Z = 8.0F / 16.0F;
-
   private static final float[] PILE_ROTATIONS = {
     0.0F, 27.5F, -18.0F, 41.0F, -33.0F, 14.0F, -9.0F, 36.0F
   };
@@ -54,8 +48,8 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
         facing,
         index -> bait,
         blockEntity.getBaitCount(),
-        SEEDS_X,
-        PILE_Z,
+        (float) FishTrapBlockEntity.SEED_RENDER_X,
+        (float) FishTrapBlockEntity.PILE_RENDER_Z,
         17);
 
     renderPile(
@@ -67,8 +61,8 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
         facing,
         blockEntity::getCatchStack,
         blockEntity.getCatchCount(),
-        FISH_X,
-        PILE_Z,
+        (float) FishTrapBlockEntity.FISH_RENDER_X,
+        (float) FishTrapBlockEntity.PILE_RENDER_Z,
         53);
   }
 
@@ -92,7 +86,7 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
       poseStack.pushPose();
       poseStack.translate(0.5F, 0.0F, 0.5F);
       poseStack.mulPose(Axis.YP.rotationDegrees(rotationForNorthBasis(facing)));
-      poseStack.translate(x - 0.5F, BASE_Y + i * STACK_STEP, z - 0.5F);
+      poseStack.translate(x - 0.5F, FishTrapBlockEntity.PILE_RENDER_Y + i * STACK_STEP, z - 0.5F);
       poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
       poseStack.mulPose(Axis.ZP.rotationDegrees(rotation));
       poseStack.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);

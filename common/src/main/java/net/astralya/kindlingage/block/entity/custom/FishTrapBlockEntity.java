@@ -4,6 +4,7 @@ import net.astralya.kindlingage.block.custom.FishTrapBlock;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.item.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -24,16 +25,25 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public final class FishTrapBlockEntity extends BlockEntity {
-  public static final String CONFIG_CATEGORY = "fish_trap";
-  public static final String CONFIG_CATCH_INTERVAL_KEY = "catchInterval";
+  public static final String CONFIG_CATEGORY = "blocks";
+  public static final String CONFIG_CATCH_INTERVAL_KEY = "fishTrapCatchInterval";
   public static final int DEFAULT_CATCH_INTERVAL = 1200;
   public static final int MIN_CATCH_INTERVAL = 100;
   public static final int MAX_CATCH_INTERVAL = 72000;
   public static final int MAX_BAIT = 8;
   public static final int MAX_CATCH = 16;
 
+  public static final double BASE_MIN = 0.125D;
+  public static final double BASE_MAX = 0.875D;
+  public static final double BASE_SPLIT_X = 0.5D;
+  public static final double SEED_RENDER_X = (BASE_SPLIT_X + BASE_MAX) * 0.5D;
+  public static final double FISH_RENDER_X = (BASE_MIN + BASE_SPLIT_X) * 0.5D;
+  public static final double PILE_RENDER_Z = (BASE_MIN + BASE_MAX) * 0.5D;
+  public static final double PILE_RENDER_Y = 0.203125D;
   private static volatile int catchInterval = DEFAULT_CATCH_INTERVAL;
 
   private int baitCount;
@@ -51,6 +61,12 @@ public final class FishTrapBlockEntity extends BlockEntity {
 
   public static int getCatchInterval() {
     return catchInterval;
+  }
+
+  public enum InteractionZone {
+    NONE,
+    SEED,
+    FISH
   }
 
   public int getBaitCount() {
@@ -137,6 +153,23 @@ public final class FishTrapBlockEntity extends BlockEntity {
           pos.getZ() + 0.5D,
           new ItemStack(Items.SALMON, salmonCount));
     }
+  }
+
+  public InteractionZone getInteractionZone(BlockHitResult hit, BlockState state) {
+    Vec3 rotated = getRotatedHitLocation(hit, state);
+
+    if (rotated.x < BASE_MIN
+        || rotated.x > BASE_MAX
+        || rotated.z < BASE_MIN
+        || rotated.z > BASE_MAX) {
+      return InteractionZone.NONE;
+    }
+
+    if (rotated.x >= BASE_SPLIT_X) {
+      return InteractionZone.SEED;
+    }
+
+    return InteractionZone.FISH;
   }
 
   public static void serverTick(
@@ -257,6 +290,26 @@ public final class FishTrapBlockEntity extends BlockEntity {
       return Items.COD;
     }
     return level.getRandom().nextBoolean() ? Items.COD : Items.SALMON;
+  }
+
+  private Vec3 getLocalHitLocation(BlockHitResult hit) {
+    return hit.getLocation().subtract(Vec3.atLowerCornerOf(worldPosition));
+  }
+
+  private Vec3 getRotatedHitLocation(BlockHitResult hit, BlockState state) {
+    return rotateToNorth(getLocalHitLocation(hit), state.getValue(FishTrapBlock.FACING));
+  }
+
+  private static Vec3 rotateToNorth(Vec3 local, Direction facing) {
+    double x = local.x;
+    double z = local.z;
+    return switch (facing) {
+      case NORTH -> new Vec3(x, local.y, z);
+      case SOUTH -> new Vec3(1.0D - x, local.y, 1.0D - z);
+      case EAST -> new Vec3(z, local.y, 1.0D - x);
+      case WEST -> new Vec3(1.0D - z, local.y, x);
+      default -> local;
+    };
   }
 
   private void giveOrDrop(Player player, ItemStack stack) {
