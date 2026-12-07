@@ -205,6 +205,10 @@ public final class FishTrapBlock extends BaseEntityBlock implements SimpleWaterl
       return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
+    if (stack.isEmpty()) {
+      return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
     if (!stack.is(ModItems.WILD_SEEDS.get())) {
       return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
     }
