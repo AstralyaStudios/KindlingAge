@@ -20,6 +20,15 @@
     ],
     "client": [
       "net.astralya.kindlingage.fabric.KindlingAgeFabricClient"
+    ],
+    "jei_mod_plugin": [
+      "net.astralya.kindlingage.client.compat.KindlingAgeJeiPlugin"
+    ],
+    "rei_client": [
+      "net.astralya.kindlingage.client.compat.KindlingAgeReiPlugin"
+    ],
+    "emi": [
+      "net.astralya.kindlingage.client.compat.KindlingAgeEmiPlugin"
     ]
   },
   "mixins": [

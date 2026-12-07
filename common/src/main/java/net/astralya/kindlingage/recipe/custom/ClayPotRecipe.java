@@ -33,7 +33,7 @@ public record ClayPotRecipe(
     int servings,
     Optional<Integer> liquidColor)
     implements Recipe<ClayPotRecipe.Input> {
-  private static final int MAX_INGREDIENTS = 64;
+  public static final int MAX_INGREDIENTS = 64;
 
   public record Input(List<ItemStack> items) implements RecipeInput {
     @Override

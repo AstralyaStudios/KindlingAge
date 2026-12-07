@@ -57,5 +57,18 @@ public final class ModLanguageProvider extends LanguageProvider {
         add("advancements.kindlingage.pot_luck.title", "Pot Luck");
         add("advancements.kindlingage.pot_luck.description", "Use a Bowl to collect a cooked meal from a Clay Pot.");
         add("message.kindlingage.woodcutting_tool_required", "You need a woodcutting tool to harvest logs. Reach the Iron Age to move beyond primitive tools.");
+
+        add("recipe.kindlingage.chance", "Flint chance: %s%% per wash");
+        add("recipe.kindlingage.clay_pot_cooking", "Clay Pot Cooking");
+        add("recipe.kindlingage.clay_pot_washing", "Clay Pot Washing");
+        add("recipe.kindlingage.drying", "Drying Rack");
+        add("recipe.kindlingage.duration", "Time: %s s");
+        add("recipe.kindlingage.flint_knapping", "Flint Knapping");
+        add("recipe.kindlingage.hearth_time", "Hearth Pit cooking takes %s× the listed Campfire time.");
+        add("recipe.kindlingage.knapping_other_surfaces", "Hover for surfaces without an item form.");
+        add("recipe.kindlingage.knapping_surface", "The surface is not consumed.");
+        add("recipe.kindlingage.knapping_use", "Right-click a stone surface with Flint.");
+        add("recipe.kindlingage.servings", "Servings: %s (collect with bowls)");
+        add("recipe.kindlingage.water", "Water consumed: %s mB");
     }
 }

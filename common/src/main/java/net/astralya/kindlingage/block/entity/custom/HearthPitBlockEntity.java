@@ -36,7 +36,7 @@ public final class HearthPitBlockEntity extends BlockEntity implements Clearable
   private static final int BURN_TICKS_PER_KINDLING = 6_000;
   private static final int MAX_BURN_TICKS = 48_000;
   private static final int LEGACY_TICKS_PER_CHARGE = BURN_TICKS_PER_KINDLING / 6;
-  private static final double COOK_TIME_MULTIPLIER = 1.5D;
+  public static final double COOK_TIME_MULTIPLIER = 1.5D;
 
   private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
   private final int[] cookingProgress = new int[SLOT_COUNT];
