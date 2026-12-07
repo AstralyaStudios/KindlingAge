@@ -1,5 +1,6 @@
 package net.astralya.kindlingage.neoforge;
 
+import net.astralya.kindlingage.GameplayConfigSync;
 import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
@@ -29,6 +30,7 @@ public final class KindlingAgeNeoForgeClient {
             ModelResourceLocation.standalone(ClayPotBlockEntityRenderer.POT_SUPPORTS_MODEL);
 
     public KindlingAgeNeoForgeClient(IEventBus modEventBus) {
+        GameplayConfigSync.initClient();
         KindlingAge.initClient();
         modEventBus.addListener(KindlingAgeNeoForgeClient::onClientSetup);
         modEventBus.addListener(KindlingAgeNeoForgeClient::registerEntityRenderers);

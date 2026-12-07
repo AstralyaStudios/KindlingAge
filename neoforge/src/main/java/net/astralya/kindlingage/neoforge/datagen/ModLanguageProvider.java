@@ -58,7 +58,7 @@ public final class ModLanguageProvider extends LanguageProvider {
         add("advancements.kindlingage.pot_luck.description", "Use a Bowl to collect a cooked meal from a Clay Pot.");
         add("message.kindlingage.woodcutting_tool_required", "You need a woodcutting tool to harvest logs. Reach the Iron Age to move beyond primitive tools.");
 
-        add("recipe.kindlingage.chance", "Flint chance: %s%% per wash");
+        add("recipe.kindlingage.chance", "Flint chance: %s per wash");
         add("recipe.kindlingage.clay_pot_cooking", "Clay Pot Cooking");
         add("recipe.kindlingage.clay_pot_washing", "Clay Pot Washing");
         add("recipe.kindlingage.drying", "Drying Rack");
@@ -70,5 +70,8 @@ public final class ModLanguageProvider extends LanguageProvider {
         add("recipe.kindlingage.knapping_use", "Right-click a stone surface with Flint.");
         add("recipe.kindlingage.servings", "Servings: %s (collect with bowls)");
         add("recipe.kindlingage.water", "Water consumed: %s mB");
+        add("recipe.kindlingage.config_seed_chance", "Wild Seeds drop chance: %s");
+        add("recipe.kindlingage.hearth_config_info", "The server sets Hearth cooking speed. Hover over the Hearth Pit for the current multiplier.");
+        add("recipe.kindlingage.server_config_unavailable", "Server recipe settings unavailable.");
     }
 }

@@ -1,5 +1,6 @@
 package net.astralya.kindlingage.item.custom;
 
+import net.astralya.kindlingage.KindlingAgeConfig;
 import java.util.function.Supplier;
 import net.astralya.kindlingage.util.ModTags;
 import net.minecraft.core.BlockPos;
@@ -28,7 +29,6 @@ public final class FlintKnifeItem extends Item {
   private final int fiberCount;
   private final Supplier<Item> wildSeedItem;
   private final int wildSeedCount;
-  private final float wildSeedChance;
 
   public FlintKnifeItem(
       Tier tier,
@@ -36,14 +36,12 @@ public final class FlintKnifeItem extends Item {
       int fiberCount,
       Supplier<Item> wildSeedItem,
       int wildSeedCount,
-      float wildSeedChance,
       Properties properties) {
     super(properties.attributes(SwordItem.createAttributes(tier, 1, ATTACK_SPEED_MODIFIER)));
     this.fiberItem = fiberItem;
     this.fiberCount = fiberCount;
     this.wildSeedItem = wildSeedItem;
     this.wildSeedCount = wildSeedCount;
-    this.wildSeedChance = wildSeedChance;
   }
 
   @Override
@@ -81,7 +79,7 @@ public final class FlintKnifeItem extends Item {
 
     if (fiber) {
       FlintInteractions.spawnResource(serverLevel, pos.getCenter(), new ItemStack(fiberItem.get(), fiberCount));
-    } else if (level.random.nextFloat() < wildSeedChance) {
+    } else if (level.random.nextFloat() < KindlingAgeConfig.snapshot().wildSeedDropChance()) {
       FlintInteractions.spawnResource(serverLevel, pos.getCenter(), new ItemStack(wildSeedItem.get(), wildSeedCount));
     }
     FlintInteractions.play(

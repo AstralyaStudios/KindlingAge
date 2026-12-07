@@ -1,5 +1,7 @@
 package net.astralya.kindlingage.block.entity.custom;
 
+import net.astralya.kindlingage.KindlingAgeConfig;
+import net.astralya.kindlingage.KindlingAgeCommonConfig;
 import java.util.Optional;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.minecraft.core.BlockPos;
@@ -33,10 +35,8 @@ import net.minecraft.world.level.gameevent.GameEvent;
 
 public final class HearthPitBlockEntity extends BlockEntity implements Clearable {
   public static final int SLOT_COUNT = 2;
-  private static final int BURN_TICKS_PER_KINDLING = 6_000;
-  private static final int MAX_BURN_TICKS = 48_000;
-  private static final int LEGACY_TICKS_PER_CHARGE = BURN_TICKS_PER_KINDLING / 6;
-  public static final double COOK_TIME_MULTIPLIER = 1.5D;
+  private static final int MAX_SAVED_BURN_TICKS = KindlingAgeCommonConfig.MAX_HEARTH_FUEL_DURATION * 8;
+  private static final int LEGACY_TICKS_PER_CHARGE = KindlingAgeCommonConfig.DEFAULT_HEARTH_FUEL_DURATION / 6;
 
   private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
   private final int[] cookingProgress = new int[SLOT_COUNT];
@@ -51,7 +51,7 @@ public final class HearthPitBlockEntity extends BlockEntity implements Clearable
   }
 
   public static int adjustedCookTime(int originalCookTime) {
-    return Math.clamp(Math.round(originalCookTime * COOK_TIME_MULTIPLIER), 1, Integer.MAX_VALUE);
+    return Math.clamp(Math.round(originalCookTime * KindlingAgeConfig.snapshot().hearthCookingMultiplier()), 1, Integer.MAX_VALUE);
   }
 
   public NonNullList<ItemStack> getItems() {
@@ -75,14 +75,15 @@ public final class HearthPitBlockEntity extends BlockEntity implements Clearable
   }
 
   public boolean addKindling(Player user, ItemStack stack) {
+    int fuelDuration = KindlingAgeConfig.snapshot().hearthFuelDuration();
     if (level == null
         || level.isClientSide
         || getBlockState().getValue(CampfireBlock.WATERLOGGED)
-        || remainingBurnTicks > MAX_BURN_TICKS - BURN_TICKS_PER_KINDLING) {
+        || remainingBurnTicks > fuelDuration * 7) {
       return false;
     }
 
-    remainingBurnTicks += BURN_TICKS_PER_KINDLING;
+    remainingBurnTicks += fuelDuration;
     stack.consume(1, user);
     setLit(true);
     setChanged();
@@ -234,7 +235,7 @@ public final class HearthPitBlockEntity extends BlockEntity implements Clearable
     }
 
     if (tag.contains("BurnTicks", Tag.TAG_INT)) {
-      remainingBurnTicks = Math.clamp(tag.getInt("BurnTicks"), 0, MAX_BURN_TICKS);
+      remainingBurnTicks = Math.clamp(tag.getInt("BurnTicks"), 0, MAX_SAVED_BURN_TICKS);
       return;
     }
 
@@ -245,7 +246,7 @@ public final class HearthPitBlockEntity extends BlockEntity implements Clearable
         legacyCharges++;
       }
     }
-    remainingBurnTicks = (int) Math.min(MAX_BURN_TICKS, legacyCharges * LEGACY_TICKS_PER_CHARGE);
+    remainingBurnTicks = (int) Math.min(MAX_SAVED_BURN_TICKS, legacyCharges * LEGACY_TICKS_PER_CHARGE);
   }
 
   @Override

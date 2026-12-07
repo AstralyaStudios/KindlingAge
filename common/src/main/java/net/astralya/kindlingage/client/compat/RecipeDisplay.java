@@ -1,13 +1,14 @@
 package net.astralya.kindlingage.client.compat;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.StreamSupport;
+import net.astralya.kindlingage.GameplayConfigSync;
 import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.block.custom.ClayPotBlock;
-import net.astralya.kindlingage.block.entity.custom.HearthPitBlockEntity;
 import net.astralya.kindlingage.item.ModItems;
 import net.astralya.kindlingage.item.custom.FlintKnapping;
 import net.astralya.kindlingage.recipe.custom.ClayPotRecipe;
@@ -73,14 +74,12 @@ record RecipeDisplay(
   static List<RecipeDisplay> washing() {
     return List.of(
         washing("/wash_hide", Items.ROTTEN_FLESH, ModItems.SOAKED_HIDE.get(), 1.0F),
-        washing("/wash_gravel", Items.GRAVEL, Items.FLINT, ClayPotBlock.GRAVEL_FLINT_CHANCE));
+        washing("/wash_gravel", Items.GRAVEL, Items.FLINT, 1.0F));
   }
 
   private static RecipeDisplay washing(String path, ItemLike input, ItemLike output, float chance) {
     Component water = water(ClayPotBlock.WASHING_WATER_MB);
-    List<Component> details = chance < 1.0F
-        ? List.of(water, Component.translatable("recipe.kindlingage.chance", Math.round(chance * 100)))
-        : List.of(water);
+    List<Component> details = List.of(water);
     return new RecipeDisplay(id(path), Kind.WASHING, List.of(List.of(new ItemStack(input))), List.of(),
         new ItemStack(output), chance, details, List.of());
   }
@@ -104,8 +103,24 @@ record RecipeDisplay(
     return detailsY() + 11;
   }
 
+  boolean configuredChance() {
+    return id.getPath().equals("/wash_gravel");
+  }
+
+  @Override
+  public List<Component> details() {
+    if (!configuredChance()) {
+      return details;
+    }
+    GameplayConfigSync.Settings settings = GameplayConfigSync.clientSettings();
+    List<Component> lines = new ArrayList<>(details);
+    lines.add(settings == null ? GameplayConfigSync.unavailable()
+        : Component.translatable("recipe.kindlingage.chance", GameplayConfigSync.percent(settings.gravelChance())));
+    return lines;
+  }
+
   static Component hearthInfo() {
-    return Component.translatable("recipe.kindlingage.hearth_time", HearthPitBlockEntity.COOK_TIME_MULTIPLIER);
+    return Component.translatable("recipe.kindlingage.hearth_config_info");
   }
 
   static ResourceLocation id(String path) {

@@ -21,6 +21,7 @@ import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.recipe.ModRecipeTypes;
 import net.astralya.kindlingage.recipe.custom.ClayPotRecipe;
 import net.astralya.kindlingage.recipe.custom.DryingRackRecipe;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 public class KindlingAgeReiPlugin implements REIClientPlugin {
@@ -115,10 +116,13 @@ public class KindlingAgeReiPlugin implements REIClientPlugin {
       widgets.add(Widgets.createArrow(new Point(x + RecipeDisplay.WIDTH - 43, y + recipe.resultY())));
       widgets.add(Widgets.createSlot(new Point(x + RecipeDisplay.WIDTH - 19, y + recipe.resultY()))
           .entries(display.getOutputEntries().getFirst()).markOutput());
-      for (int i = 0; i < recipe.details().size(); i++) {
-        widgets.add(Widgets.createLabel(new Point(x + 2, y + recipe.detailsY() + i * 11),
-            recipe.details().get(i)).leftAligned().noShadow().color(0xFF404040, 0xFFD0D0D0));
-      }
+      widgets.add(Widgets.createDrawableWidget((gui, mouseX, mouseY, delta) -> {
+        List<Component> details = recipe.details();
+        for (int i = 0; i < details.size(); i++) {
+          gui.drawString(Minecraft.getInstance().font, details.get(i), x + 2,
+              y + recipe.detailsY() + i * 11, 0x404040, false);
+        }
+      }));
       if (!recipe.surfaceNames().isEmpty()) {
         widgets.add(Widgets.createTooltip(
             new Rectangle(x + 2, y + recipe.surfaceTooltipY(), RecipeDisplay.WIDTH - 2, 11),

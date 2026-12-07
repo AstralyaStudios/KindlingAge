@@ -60,7 +60,6 @@ public final class ModItems {
                   1,
                   ModItems.WILD_SEEDS,
                   1,
-                  0.5f,
                   defaultProperties().durability(32)));
 
   public static final RegistrySupplier<Item> FLINT_HATCHET =
