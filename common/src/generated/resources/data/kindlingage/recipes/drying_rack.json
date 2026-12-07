@@ -2,14 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "S": {
+    "A": {
+      "item": "minecraft:sugar_cane"
+    },
+    "X": {
       "item": "minecraft:stick"
     }
   },
   "pattern": [
-    "SSS",
-    "S S",
-    "S S"
+    "XXX",
+    "A A",
+    "X X"
   ],
   "result": {
     "item": "kindlingage:drying_rack"

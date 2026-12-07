@@ -39,7 +39,8 @@ public final class FlintHatchetItem extends AxeItem {
     FlintInteractions.spawnResource(serverLevel, pos.getCenter(), new ItemStack(Items.STICK));
     FlintInteractions.play(
         serverLevel, pos.getCenter(), state, SoundEvents.BAMBOO_BREAK, 0.35F, 1.2F);
-    context.getItemInHand()
+    context
+        .getItemInHand()
         .hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(context.getHand()));
     return InteractionResult.CONSUME;
   }

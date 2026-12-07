@@ -24,12 +24,13 @@ public class KindlingAgeEmiPlugin implements EmiPlugin {
     Map<RecipeDisplay.Kind, EmiRecipeCategory> categories = new EnumMap<>(RecipeDisplay.Kind.class);
     for (RecipeDisplay.Kind kind : RecipeDisplay.Kind.values()) {
       EmiStack icon = EmiStack.of(kind.workstation.get());
-      EmiRecipeCategory category = new EmiRecipeCategory(kind.id, icon) {
-        @Override
-        public Component getName() {
-          return kind.title();
-        }
-      };
+      EmiRecipeCategory category =
+          new EmiRecipeCategory(kind.id, icon) {
+            @Override
+            public Component getName() {
+              return kind.title();
+            }
+          };
       categories.put(kind, category);
       registry.addCategory(category);
       if (kind != RecipeDisplay.Kind.KNAPPING) {
@@ -39,19 +40,26 @@ public class KindlingAgeEmiPlugin implements EmiPlugin {
 
     EmiStack hearth = EmiStack.of(ModBlocks.HEARTH_PIT.get());
     registry.addWorkstation(VanillaEmiRecipeCategories.CAMPFIRE_COOKING, hearth);
-    registry.addRecipe(new EmiInfoRecipe(List.of(hearth), List.of(RecipeDisplay.hearthInfo()),
-        RecipeDisplay.id("/hearth_pit_cooking")));
+    registry.addRecipe(
+        new EmiInfoRecipe(
+            List.of(hearth),
+            List.of(RecipeDisplay.hearthInfo()),
+            RecipeDisplay.id("/hearth_pit_cooking")));
 
     var recipes = registry.getRecipeManager();
-    recipes.getAllRecipesFor(ModRecipeTypes.DRYING.get()).stream().map(RecipeDisplay::drying)
+    recipes.getAllRecipesFor(ModRecipeTypes.DRYING.get()).stream()
+        .map(RecipeDisplay::drying)
         .forEach(recipe -> registry.addRecipe(new Display(categories.get(recipe.kind()), recipe)));
-    recipes.getAllRecipesFor(ModRecipeTypes.CLAY_POT_COOKING.get()).stream().map(RecipeDisplay::cooking)
+    recipes.getAllRecipesFor(ModRecipeTypes.CLAY_POT_COOKING.get()).stream()
+        .map(RecipeDisplay::cooking)
         .forEach(recipe -> registry.addRecipe(new Display(categories.get(recipe.kind()), recipe)));
     for (RecipeDisplay recipe : RecipeDisplay.washing()) {
       registry.addRecipe(new Display(categories.get(recipe.kind()), recipe));
     }
     RecipeDisplay knapping = RecipeDisplay.knapping();
     registry.addRecipe(new Display(categories.get(knapping.kind()), knapping));
+    RecipeDisplay.gathering()
+        .forEach(recipe -> registry.addRecipe(new Display(categories.get(recipe.kind()), recipe)));
   }
 
   private static final class Display extends BasicEmiRecipe {
@@ -60,12 +68,17 @@ public class KindlingAgeEmiPlugin implements EmiPlugin {
     Display(EmiRecipeCategory category, RecipeDisplay recipe) {
       super(category, recipe.id(), RecipeDisplay.WIDTH, recipe.height());
       this.recipe = recipe;
-      inputs = recipe.inputs().stream()
-          .map(stacks -> EmiIngredient.of(stacks.stream().map(EmiStack::of).toList(),
-              stacks.isEmpty() ? 1 : stacks.get(0).getCount()))
-          .toList();
+      inputs =
+          recipe.inputs().stream()
+              .map(
+                  stacks ->
+                      EmiIngredient.of(
+                          stacks.stream().map(EmiStack::of).toList(),
+                          stacks.isEmpty() ? 1 : stacks.get(0).getCount()))
+              .toList();
       if (!recipe.surfaces().isEmpty()) {
-        catalysts = List.of(EmiIngredient.of(recipe.surfaces().stream().map(EmiStack::of).toList()));
+        catalysts =
+            List.of(EmiIngredient.of(recipe.surfaces().stream().map(EmiStack::of).toList()));
       }
       outputs = List.of(EmiStack.of(recipe.result().copy()).setChance(recipe.chance()));
     }
@@ -78,23 +91,46 @@ public class KindlingAgeEmiPlugin implements EmiPlugin {
     @Override
     public void addWidgets(WidgetHolder widgets) {
       for (int i = 0; i < inputs.size(); i++) {
-        widgets.addSlot(inputs.get(i), RecipeDisplay.inputX(i), RecipeDisplay.inputY(i));
+        widgets.addSlot(inputs.get(i), recipe.inputX(i), RecipeDisplay.inputY(i));
       }
       if (!catalysts.isEmpty()) {
         int i = inputs.size();
-        widgets.addSlot(catalysts.get(0), RecipeDisplay.inputX(i), RecipeDisplay.inputY(i)).catalyst(true);
-      }
-      widgets.addTexture(EmiTexture.EMPTY_ARROW, RecipeDisplay.WIDTH - 43, recipe.resultY());
-      widgets.addSlot(outputs.get(0), RecipeDisplay.WIDTH - 19, recipe.resultY()).recipeContext(this);
-      widgets.addDrawable(0, 0, RecipeDisplay.WIDTH, recipe.height(), (gui, mouseX, mouseY, delta) -> {
-        List<Component> details = recipe.details();
-        for (int i = 0; i < details.size(); i++) {
-          gui.drawString(Minecraft.getInstance().font, details.get(i), 2,
-              recipe.detailsY() + i * 11, 0x404040, false);
+        var catalyst =
+            widgets
+                .addSlot(catalysts.get(0), recipe.inputX(i), RecipeDisplay.inputY(i))
+                .catalyst(true);
+        if (recipe.kind() == RecipeDisplay.Kind.GATHERING) {
+          catalyst.appendTooltip(RecipeDisplay.requiredTool());
         }
-      });
-      if (!recipe.surfaceNames().isEmpty()) {
-        widgets.addTooltipText(recipe.surfaceNames(), 2, recipe.surfaceTooltipY(), RecipeDisplay.WIDTH - 2, 11);
+      }
+      widgets.addTexture(EmiTexture.EMPTY_ARROW, recipe.arrowX(), recipe.resultY());
+      widgets.addSlot(outputs.get(0), recipe.resultX(), recipe.resultY()).recipeContext(this);
+      widgets.addDrawable(
+          0,
+          0,
+          RecipeDisplay.WIDTH,
+          recipe.height(),
+          (gui, mouseX, mouseY, delta) -> {
+            var lines = recipe.visibleLines();
+            for (int i = 0; i < lines.size(); i++) {
+              var line = lines.get(i);
+              gui.drawString(
+                  Minecraft.getInstance().font,
+                  line,
+                  RecipeDisplay.textX(line),
+                  recipe.detailsY() + i * RecipeDisplay.LINE_HEIGHT,
+                  0x404040,
+                  false);
+            }
+          });
+      List<Component> tooltip = recipe.detailTooltip();
+      if (!tooltip.isEmpty()) {
+        widgets.addTooltipText(
+            tooltip,
+            0,
+            recipe.detailsY(),
+            RecipeDisplay.WIDTH,
+            recipe.height() - recipe.detailsY());
       }
     }
   }

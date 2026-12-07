@@ -2,6 +2,7 @@ package net.astralya.kindlingage;
 
 import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
+import net.astralya.kindlingage.config.GameplayConfigSync;
 import net.astralya.kindlingage.entity.ModEntityTypes;
 import net.astralya.kindlingage.item.ModCreativeModeTabs;
 import net.astralya.kindlingage.item.ModItems;

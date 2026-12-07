@@ -37,8 +37,12 @@ abstract class PlayerAdvancementsMixin {
   private void kindlingage$initializeProgression(ServerPlayer player, CallbackInfo ci) {
     if (isFirstPacket) {
       ModAdvancement.recognizeExistingProgress(player);
-      Advancement root = player.serverLevel().getServer().getAdvancements()
-          .getAdvancement(ModAdvancement.ROOT.id());
+      Advancement root =
+          player
+              .serverLevel()
+              .getServer()
+              .getAdvancements()
+              .getAdvancement(ModAdvancement.ROOT.id());
       if (root != null) {
         rootsToUpdate.add(root.getRoot());
       }
@@ -47,19 +51,25 @@ abstract class PlayerAdvancementsMixin {
 
   @Redirect(
       method = "updateTreeVisibility",
-      at = @At(
-          value = "INVOKE",
-          target = "Lnet/minecraft/server/advancements/AdvancementVisibilityEvaluator;evaluateVisibility("
-              + "Lnet/minecraft/advancements/Advancement;Ljava/util/function/Predicate;"
-              + "Lnet/minecraft/server/advancements/AdvancementVisibilityEvaluator$Output;)V"))
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Lnet/minecraft/server/advancements/AdvancementVisibilityEvaluator;evaluateVisibility("
+                      + "Lnet/minecraft/advancements/Advancement;Ljava/util/function/Predicate;"
+                      + "Lnet/minecraft/server/advancements/AdvancementVisibilityEvaluator$Output;)V"))
   private void kindlingage$showProgression(
-      Advancement root, Predicate<Advancement> isDone, AdvancementVisibilityEvaluator.Output output) {
+      Advancement root,
+      Predicate<Advancement> isDone,
+      AdvancementVisibilityEvaluator.Output output) {
     if (!ModAdvancement.isVisibleAdvancement(root.getId())) {
       AdvancementVisibilityEvaluator.evaluateVisibility(root, isDone, output);
       return;
     }
     AdvancementVisibilityEvaluator.evaluateVisibility(
-        root, isDone, (node, visible) -> output.accept(
-            node, visible || ModAdvancement.isVisibleAdvancement(node.getId())));
+        root,
+        isDone,
+        (node, visible) ->
+            output.accept(node, visible || ModAdvancement.isVisibleAdvancement(node.getId())));
   }
 }

@@ -29,10 +29,11 @@ public final class MountedPotClipContext extends ClipContext {
       BlockPos above = pos.above();
       BlockState pot = level.getBlockState(above);
       if (ClayPotBlock.isMounted(pot)) {
-        VoxelShape lowerPot = Shapes.join(
-            original.getBlockShape(pot, level, above).move(0.0D, 1.0D, 0.0D),
-            Shapes.block(),
-            BooleanOp.AND);
+        VoxelShape lowerPot =
+            Shapes.join(
+                original.getBlockShape(pot, level, above).move(0.0D, 1.0D, 0.0D),
+                Shapes.block(),
+                BooleanOp.AND);
         return Shapes.or(shape, lowerPot);
       }
     }
@@ -51,8 +52,10 @@ public final class MountedPotClipContext extends ClipContext {
       BlockPos above = pos.above();
       BlockState pot = level.getBlockState(above);
       if (ClayPotBlock.isMounted(pot)) {
-        BlockHitResult potHit = original.getBlockShape(pot, level, above).clip(getFrom(), getTo(), above);
-        if (potHit != null && potHit.getLocation().y < above.getY()
+        BlockHitResult potHit =
+            original.getBlockShape(pot, level, above).clip(getFrom(), getTo(), above);
+        if (potHit != null
+            && potHit.getLocation().y < above.getY()
             && potHit.getLocation().distanceToSqr(hit.getLocation()) < 1.0E-12D) {
           return potHit;
         }

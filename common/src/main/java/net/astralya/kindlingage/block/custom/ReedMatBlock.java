@@ -25,8 +25,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BedPart;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.AABB;
@@ -209,13 +209,20 @@ public final class ReedMatBlock extends BedBlock {
     }
 
     BlockState headState = level.getBlockState(headPos);
-    if (headState.is(this) && headState.getValue(OCCUPIED)
-        && level.getEntitiesOfClass(
-            LivingEntity.class,
-            new AABB(headPos).minmax(new AABB(footPos)),
-            entity -> entity.getSleepingPos()
-                .filter(sleepingPos -> sleepingPos.equals(headPos) || sleepingPos.equals(footPos))
-                .isPresent()).isEmpty()) {
+    if (headState.is(this)
+        && headState.getValue(OCCUPIED)
+        && level
+            .getEntitiesOfClass(
+                LivingEntity.class,
+                new AABB(headPos).minmax(new AABB(footPos)),
+                entity ->
+                    entity
+                        .getSleepingPos()
+                        .filter(
+                            sleepingPos ->
+                                sleepingPos.equals(headPos) || sleepingPos.equals(footPos))
+                        .isPresent())
+            .isEmpty()) {
       level.setBlock(headPos, headState.setValue(OCCUPIED, false), Block.UPDATE_ALL);
     }
     boolean wasSleeping = serverPlayer.isSleeping();

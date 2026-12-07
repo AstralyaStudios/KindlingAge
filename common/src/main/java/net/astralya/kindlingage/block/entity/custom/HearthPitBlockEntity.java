@@ -1,11 +1,10 @@
 package net.astralya.kindlingage.block.entity.custom;
 
-import net.astralya.kindlingage.KindlingAgeConfig;
-import net.astralya.kindlingage.KindlingAgeCommonConfig;
 import net.astralya.kindlingage.block.custom.HearthPitBlock;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
+import net.astralya.kindlingage.config.KindlingAgeCommonConfig;
+import net.astralya.kindlingage.config.KindlingAgeConfig;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -13,6 +12,9 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -31,7 +33,9 @@ import net.minecraft.world.level.gameevent.GameEvent;
 
 public final class HearthPitBlockEntity extends BlockEntity {
   public static final int SLOT_COUNT = 2;
-  private static final int MAX_SAVED_BURN_TICKS = KindlingAgeCommonConfig.MAX_HEARTH_FUEL_DURATION * 8;
+  private static final int DYING_FIRE_TICKS = 1_200;
+  private static final int MAX_SAVED_BURN_TICKS =
+      KindlingAgeCommonConfig.MAX_HEARTH_FUEL_DURATION * 8;
 
   private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
   private final int[] cookingProgress = new int[SLOT_COUNT];
@@ -46,7 +50,8 @@ public final class HearthPitBlockEntity extends BlockEntity {
   }
 
   public static int adjustedCookTime(int originalCookTime) {
-    long ticks = Math.round(originalCookTime * KindlingAgeConfig.snapshot().hearthCookingMultiplier());
+    long ticks =
+        Math.round(originalCookTime * KindlingAgeConfig.snapshot().hearthCookingMultiplier());
     return (int) Math.min(Integer.MAX_VALUE, Math.max(1L, ticks));
   }
 
@@ -60,8 +65,7 @@ public final class HearthPitBlockEntity extends BlockEntity {
 
   public boolean addKindling(Player player, ItemStack stack) {
     int fuelDuration = KindlingAgeConfig.snapshot().hearthFuelDuration();
-    if (level == null || level.isClientSide
-        || remainingBurnTicks > fuelDuration * 7) {
+    if (level == null || level.isClientSide || remainingBurnTicks > fuelDuration * 7) {
       return false;
     }
 
@@ -69,14 +73,14 @@ public final class HearthPitBlockEntity extends BlockEntity {
     if (!player.getAbilities().instabuild) {
       stack.shrink(1);
     }
-    setLit(true);
+    setFireState(true);
     setChanged();
     return true;
   }
 
   public void extinguish() {
     remainingBurnTicks = 0;
-    setLit(false);
+    setFireState(false);
     setChanged();
   }
 
@@ -149,6 +153,7 @@ public final class HearthPitBlockEntity extends BlockEntity {
     }
 
     boolean visualChanged = false;
+    boolean cooking = false;
     for (int slot = 0; slot < SLOT_COUNT; slot++) {
       ItemStack stack = blockEntity.items.get(slot);
       if (stack.isEmpty()) {
@@ -158,22 +163,35 @@ public final class HearthPitBlockEntity extends BlockEntity {
       if (blockEntity.cookingTime[slot] <= 0) {
         CampfireCookingRecipe recipe =
             blockEntity.quickCheck.getRecipeFor(new SimpleContainer(stack), level).orElse(null);
-        blockEntity.cookingTime[slot] = recipe == null ? 1 : adjustedCookTime(recipe.getCookingTime());
+        blockEntity.cookingTime[slot] =
+            recipe == null ? 1 : adjustedCookTime(recipe.getCookingTime());
       }
 
       blockEntity.cookingProgress[slot]++;
       if (blockEntity.cookingProgress[slot] < blockEntity.cookingTime[slot]) {
+        cooking = true;
         continue;
       }
 
       SimpleContainer input = new SimpleContainer(stack);
+      var recipe = blockEntity.quickCheck.getRecipeFor(input, level);
       ItemStack result =
-          blockEntity.quickCheck
-              .getRecipeFor(input, level)
-              .map(recipe -> recipe.assemble(input, level.registryAccess()))
-              .orElseGet(stack::copy);
+          recipe.map(value -> value.assemble(input, level.registryAccess())).orElseGet(stack::copy);
       if (result.isItemEnabled(level.enabledFeatures())) {
         Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), result);
+        if (recipe.isPresent() && level instanceof ServerLevel serverLevel) {
+          serverLevel.sendParticles(
+              ParticleTypes.SMOKE,
+              pos.getX() + 0.5D,
+              pos.getY() + 0.37D,
+              pos.getZ() + 0.5D,
+              4,
+              0.14D,
+              0.04D,
+              0.14D,
+              0.015D);
+          level.playSound(null, pos, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.25F, 1.15F);
+        }
       }
       blockEntity.items.set(slot, ItemStack.EMPTY);
       blockEntity.cookingProgress[slot] = 0;
@@ -183,7 +201,15 @@ public final class HearthPitBlockEntity extends BlockEntity {
     }
 
     if (--blockEntity.remainingBurnTicks == 0) {
-      blockEntity.setLit(false);
+      blockEntity.setFireState(false);
+      level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.32F, 0.9F);
+    } else {
+      if (state.getValue(HearthPitBlock.DYING_FIRE) != blockEntity.isDyingFire()) {
+        blockEntity.setFireState(true);
+      }
+      if (cooking && !visualChanged && level.random.nextInt(180) == 0) {
+        level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.16F, 1.6F);
+      }
     }
     if (visualChanged) {
       blockEntity.markUpdated();
@@ -209,23 +235,6 @@ public final class HearthPitBlockEntity extends BlockEntity {
           0.0D,
           0.07D,
           0.0D);
-    }
-    int facing = state.getValue(HearthPitBlock.FACING).get2DDataValue();
-    for (int slot = 0; slot < SLOT_COUNT; slot++) {
-      if (blockEntity.items.get(slot).isEmpty() || random.nextFloat() >= 0.2F) {
-        continue;
-      }
-
-      Direction direction = Direction.from2DDataValue(Math.floorMod(facing + slot * 2, 4));
-      double x = pos.getX() + 0.5D
-          + (direction.getClockWise().getStepX() - direction.getStepX()) * 0.3125D;
-      double y = pos.getY() + 0.5D;
-      double z = pos.getZ() + 0.5D
-          + (direction.getClockWise().getStepZ() - direction.getStepZ()) * 0.3125D;
-
-      for (int i = 0; i < 4; i++) {
-        level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0D, 5.0E-4D, 0.0D);
-      }
     }
   }
 
@@ -258,7 +267,10 @@ public final class HearthPitBlockEntity extends BlockEntity {
     if (tag.contains("BurnTicks", Tag.TAG_INT)) {
       remainingBurnTicks = Math.min(MAX_SAVED_BURN_TICKS, Math.max(0, tag.getInt("BurnTicks")));
     } else {
-      remainingBurnTicks = getBlockState().getValue(HearthPitBlock.LIT) ? KindlingAgeCommonConfig.DEFAULT_HEARTH_FUEL_DURATION : 0;
+      remainingBurnTicks =
+          getBlockState().getValue(HearthPitBlock.LIT)
+              ? KindlingAgeCommonConfig.DEFAULT_HEARTH_FUEL_DURATION
+              : 0;
     }
   }
 
@@ -274,11 +286,19 @@ public final class HearthPitBlockEntity extends BlockEntity {
     return ClientboundBlockEntityDataPacket.create(this);
   }
 
-  private void setLit(boolean lit) {
+  private boolean isDyingFire() {
+    return remainingBurnTicks > 0 && remainingBurnTicks <= DYING_FIRE_TICKS;
+  }
+
+  private void setFireState(boolean lit) {
     if (level != null && !level.isClientSide) {
       BlockState state = getBlockState();
-      if (state.getValue(HearthPitBlock.LIT) != lit) {
-        level.setBlock(worldPosition, state.setValue(HearthPitBlock.LIT, lit), Block.UPDATE_ALL);
+      BlockState fireState =
+          state
+              .setValue(HearthPitBlock.LIT, lit)
+              .setValue(HearthPitBlock.DYING_FIRE, lit && isDyingFire());
+      if (state != fireState) {
+        level.setBlock(worldPosition, fireState, Block.UPDATE_ALL);
       }
     }
   }

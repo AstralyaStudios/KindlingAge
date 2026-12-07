@@ -1,0 +1,19 @@
+{
+  "values": [
+    "minecraft:wheat_seeds",
+    "minecraft:pumpkin_seeds",
+    "minecraft:melon_seeds",
+    "minecraft:beetroot_seeds",
+    "minecraft:torchflower_seeds",
+    "kindlingage:wild_seeds",
+    "kindlingage:roasted_seeds",
+    {
+      "id": "#c:seeds",
+      "required": false
+    },
+    {
+      "id": "#forge:seeds",
+      "required": false
+    }
+  ]
+}

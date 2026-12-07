@@ -1,0 +1,150 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "5": "block/campfire_fire",
+    "particle": "minecraft:block/cobblestone"
+  },
+  "elements": [
+    {
+      "name": "fire",
+      "from": [
+        8.0,
+        1.5,
+        5.34
+      ],
+      "to": [
+        8.0,
+        4.5,
+        10.66
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            6.5
+          ],
+          "texture": "#5"
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            11,
+            6.5
+          ],
+          "texture": "#5"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            6.5
+          ],
+          "texture": "#5"
+        },
+        "west": {
+          "uv": [
+            4,
+            0,
+            11,
+            6.5
+          ],
+          "texture": "#5"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            7
+          ],
+          "texture": "#5"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            7
+          ],
+          "texture": "#5"
+        }
+      }
+    },
+    {
+      "name": "fire",
+      "from": [
+        5.34,
+        1.5,
+        8.0
+      ],
+      "to": [
+        10.66,
+        4.5,
+        8.0
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            0,
+            11,
+            6.5
+          ],
+          "texture": "#5"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            6.5
+          ],
+          "texture": "#5"
+        },
+        "south": {
+          "uv": [
+            4,
+            0,
+            11,
+            6.5
+          ],
+          "texture": "#5"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            6.5
+          ],
+          "texture": "#5"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            7,
+            0
+          ],
+          "texture": "#5"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            7,
+            0
+          ],
+          "texture": "#5"
+        }
+      }
+    }
+  ]
+}

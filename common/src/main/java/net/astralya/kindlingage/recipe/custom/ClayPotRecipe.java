@@ -13,6 +13,7 @@ import java.util.Optional;
 import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.block.entity.custom.ClayPotBlockEntity;
 import net.astralya.kindlingage.recipe.ModRecipeTypes;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -40,6 +41,15 @@ public record ClayPotRecipe(
 
   public record Portion(Ingredient ingredient, int count) {}
 
+  @Override
+  public NonNullList<Ingredient> getIngredients() {
+    NonNullList<Ingredient> slots = NonNullList.createWithCapacity(ingredientCount());
+    for (Portion portion : ingredients) {
+      slots.addAll(Collections.nCopies(portion.count(), portion.ingredient()));
+    }
+    return slots;
+  }
+
   public int ingredientCount() {
     return ingredients.stream().mapToInt(Portion::count).sum();
   }
@@ -49,10 +59,7 @@ public record ClayPotRecipe(
       return false;
     }
 
-    List<Ingredient> slots = new ArrayList<>();
-    for (Portion portion : ingredients) {
-      slots.addAll(Collections.nCopies(portion.count(), portion.ingredient()));
-    }
+    List<Ingredient> slots = getIngredients();
 
     int[] assigned = new int[slots.size()];
     Arrays.fill(assigned, -1);
@@ -159,13 +166,14 @@ public record ClayPotRecipe(
       }
 
       ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
-      return new ClayPotRecipe(id, List.copyOf(portions), result, waterMb, duration, servings, liquidColor);
+      return new ClayPotRecipe(
+          id, List.copyOf(portions), result, waterMb, duration, servings, liquidColor);
     }
 
     @Override
     public ClayPotRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
-      List<Portion> portions = buffer.readList(
-          input -> new Portion(Ingredient.fromNetwork(input), input.readVarInt()));
+      List<Portion> portions =
+          buffer.readList(input -> new Portion(Ingredient.fromNetwork(input), input.readVarInt()));
       ItemStack result = buffer.readItem();
       int waterMb = buffer.readVarInt();
       int duration = buffer.readVarInt();
@@ -176,10 +184,12 @@ public record ClayPotRecipe(
 
     @Override
     public void toNetwork(FriendlyByteBuf buffer, ClayPotRecipe recipe) {
-      buffer.writeCollection(recipe.ingredients(), (output, portion) -> {
-        portion.ingredient().toNetwork(output);
-        output.writeVarInt(portion.count());
-      });
+      buffer.writeCollection(
+          recipe.ingredients(),
+          (output, portion) -> {
+            portion.ingredient().toNetwork(output);
+            output.writeVarInt(portion.count());
+          });
       buffer.writeItem(recipe.result());
       buffer.writeVarInt(recipe.waterMb());
       buffer.writeVarInt(recipe.duration());
@@ -197,7 +207,8 @@ public record ClayPotRecipe(
       }
       json.add("ingredients", portions);
       JsonObject result = new JsonObject();
-      result.addProperty("item", BuiltInRegistries.ITEM.getKey(recipe.result().getItem()).toString());
+      result.addProperty(
+          "item", BuiltInRegistries.ITEM.getKey(recipe.result().getItem()).toString());
       if (recipe.result().getCount() != 1) {
         result.addProperty("count", recipe.result().getCount());
       }
@@ -205,8 +216,11 @@ public record ClayPotRecipe(
       json.addProperty("water_mb", recipe.waterMb());
       json.addProperty("duration", recipe.duration());
       json.addProperty("servings", recipe.servings());
-      recipe.liquidColor().ifPresent(
-          color -> json.addProperty("liquid_color", String.format(Locale.ROOT, "#%06X", color)));
+      recipe
+          .liquidColor()
+          .ifPresent(
+              color ->
+                  json.addProperty("liquid_color", String.format(Locale.ROOT, "#%06X", color)));
     }
   }
 }

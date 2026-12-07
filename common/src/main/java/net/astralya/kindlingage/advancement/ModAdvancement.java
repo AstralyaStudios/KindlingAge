@@ -24,8 +24,7 @@ public enum ModAdvancement {
   public static final String INTERACTION = "successful_interaction";
   public static final String HAS_IRON_INGOT = "has_iron_ingot";
   private static final ResourceLocation PROGRESSION = id("progression");
-  private static final ResourceLocation ACQUIRE_HARDWARE =
-      new ResourceLocation("story/smelt_iron");
+  private static final ResourceLocation ACQUIRE_HARDWARE = new ResourceLocation("story/smelt_iron");
 
   private final ResourceLocation id;
 
@@ -76,8 +75,7 @@ public enum ModAdvancement {
     }
     if (hasCompleted(player, NEW_AGE.id)) {
       graduate(player);
-    } else if (hasCompleted(player, ACQUIRE_HARDWARE)
-        || hasIronIngot(player.getInventory())) {
+    } else if (hasCompleted(player, ACQUIRE_HARDWARE) || hasIronIngot(player.getInventory())) {
       NEW_AGE.award(player, HAS_IRON_INGOT);
       graduate(player);
     }

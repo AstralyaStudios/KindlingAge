@@ -1,7 +1,7 @@
 package net.astralya.kindlingage.util;
 
-import net.astralya.kindlingage.KindlingAgeConfig;
 import net.astralya.kindlingage.block.entity.custom.HearthPitBlockEntity;
+import net.astralya.kindlingage.config.KindlingAgeConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerChunkCache;

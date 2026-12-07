@@ -17,8 +17,7 @@ import net.minecraft.world.level.Level;
 
 public final class HuntingSpearItem extends Item {
   public static final String CONFIG_CATEGORY = "hunting_spear";
-  public static final String CONFIG_SMALL_GAME_DAMAGE_MULTIPLIER_KEY =
-      "smallGameDamageMultiplier";
+  public static final String CONFIG_SMALL_GAME_DAMAGE_MULTIPLIER_KEY = "smallGameDamageMultiplier";
   public static final String CONFIG_SMALL_GAME_DAMAGE_BONUS_KEY = "smallGameDamageBonus";
   public static final double DEFAULT_SMALL_GAME_DAMAGE_MULTIPLIER = 1.5D;
   public static final double MIN_SMALL_GAME_DAMAGE_MULTIPLIER = 1.0D;
@@ -75,14 +74,13 @@ public final class HuntingSpearItem extends Item {
       ThrownSpearEntity spear = new ThrownSpearEntity(level, player, thrownStack);
       spear.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, SHOOT_POWER, 1.0F);
       spear.setPos(player.getX(), player.getEyeY() - 0.5D, player.getZ());
-      spear.pickup =
-          creative ? AbstractArrow.Pickup.CREATIVE_ONLY : AbstractArrow.Pickup.ALLOWED;
+      spear.pickup = creative ? AbstractArrow.Pickup.CREATIVE_ONLY : AbstractArrow.Pickup.ALLOWED;
 
       if (!level.addFreshEntity(spear)) {
         return InteractionResultHolder.fail(stack);
       }
 
-      level.playSound(null, spear, SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 1.0F, 1.0F);
+      level.playSound(null, spear, SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 0.55F, 0.92F);
 
       if (!creative) {
         stack.shrink(1);

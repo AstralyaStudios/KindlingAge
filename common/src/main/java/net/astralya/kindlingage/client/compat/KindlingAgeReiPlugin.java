@@ -37,34 +37,43 @@ public class KindlingAgeReiPlugin implements REIClientPlugin {
         registry.addWorkstations(id(kind), EntryStacks.of(kind.workstation.get()));
       }
     }
-    registry.addWorkstations(CategoryIdentifier.of("minecraft:plugins/campfire"),
+    registry.addWorkstations(
+        CategoryIdentifier.of("minecraft:plugins/campfire"),
         EntryStacks.of(ModBlocks.HEARTH_PIT.get()).tooltip(RecipeDisplay.hearthInfo()));
   }
 
   @Override
   public void registerDisplays(DisplayRegistry registry) {
-    registry.registerRecipeFiller(DryingRackRecipe.class, ModRecipeTypes.DRYING.get(),
+    registry.registerRecipeFiller(
+        DryingRackRecipe.class,
+        ModRecipeTypes.DRYING.get(),
         holder -> new Display(RecipeDisplay.drying(holder)));
-    registry.registerRecipeFiller(ClayPotRecipe.class, ModRecipeTypes.CLAY_POT_COOKING.get(),
+    registry.registerRecipeFiller(
+        ClayPotRecipe.class,
+        ModRecipeTypes.CLAY_POT_COOKING.get(),
         holder -> new Display(RecipeDisplay.cooking(holder)));
     for (RecipeDisplay recipe : RecipeDisplay.washing()) {
       registry.add(new Display(recipe));
     }
     registry.add(new Display(RecipeDisplay.knapping()));
+    RecipeDisplay.gathering().forEach(recipe -> registry.add(new Display(recipe)));
   }
 
   private static final class Display extends BasicDisplay {
     private final RecipeDisplay recipe;
 
     Display(RecipeDisplay recipe) {
-      super(inputs(recipe), List.of(EntryIngredients.of(recipe.result().copy())), Optional.of(recipe.id()));
+      super(
+          inputs(recipe),
+          List.of(EntryIngredients.of(recipe.result().copy())),
+          Optional.of(recipe.id()));
       this.recipe = recipe;
     }
 
     private static List<EntryIngredient> inputs(RecipeDisplay recipe) {
       List<EntryIngredient> inputs = new ArrayList<>();
       recipe.inputs().stream().map(EntryIngredients::ofItemStacks).forEach(inputs::add);
-      if (!recipe.surfaces().isEmpty()) {
+      if (!recipe.surfaces().isEmpty() && recipe.kind() != RecipeDisplay.Kind.GATHERING) {
         inputs.add(EntryIngredients.ofItemStacks(recipe.surfaces()));
       }
       return inputs;
@@ -109,24 +118,56 @@ public class KindlingAgeReiPlugin implements REIClientPlugin {
       int y = bounds.getY() + 4;
       List<Widget> widgets = new ArrayList<>();
       widgets.add(Widgets.createRecipeBase(bounds));
-      for (int i = 0; i < display.getInputEntries().size(); i++) {
-        widgets.add(Widgets.createSlot(new Point(x + RecipeDisplay.inputX(i), y + RecipeDisplay.inputY(i)))
-            .entries(display.getInputEntries().get(i)).markInput());
+      for (int i = 0; i < recipe.inputs().size(); i++) {
+        widgets.add(
+            Widgets.createSlot(new Point(x + recipe.inputX(i), y + RecipeDisplay.inputY(i)))
+                .entries(display.getInputEntries().get(i))
+                .markInput());
       }
-      widgets.add(Widgets.createArrow(new Point(x + RecipeDisplay.WIDTH - 43, y + recipe.resultY())));
-      widgets.add(Widgets.createSlot(new Point(x + RecipeDisplay.WIDTH - 19, y + recipe.resultY()))
-          .entries(display.getOutputEntries().get(0)).markOutput());
-      widgets.add(Widgets.createDrawableWidget((gui, mouseX, mouseY, delta) -> {
-        List<Component> details = recipe.details();
-        for (int i = 0; i < details.size(); i++) {
-          gui.drawString(Minecraft.getInstance().font, details.get(i), x + 2,
-              y + recipe.detailsY() + i * 11, 0x404040, false);
-        }
-      }));
-      if (!recipe.surfaceNames().isEmpty()) {
-        widgets.add(Widgets.createTooltip(
-            new Rectangle(x + 2, y + recipe.surfaceTooltipY(), RecipeDisplay.WIDTH - 2, 11),
-            recipe.surfaceNames()));
+      if (!recipe.surfaces().isEmpty()) {
+        int i = recipe.inputs().size();
+        EntryIngredient catalyst =
+            recipe.kind() == RecipeDisplay.Kind.GATHERING
+                ? EntryIngredient.of(
+                    recipe.surfaces().stream()
+                        .map(stack -> EntryStacks.of(stack).tooltip(RecipeDisplay.requiredTool()))
+                        .toList())
+                : EntryIngredients.ofItemStacks(recipe.surfaces());
+        widgets.add(
+            Widgets.createSlot(new Point(x + recipe.inputX(i), y + RecipeDisplay.inputY(i)))
+                .entries(catalyst)
+                .unmarkInputOrOutput());
+      }
+      widgets.add(Widgets.createArrow(new Point(x + recipe.arrowX(), y + recipe.resultY())));
+      widgets.add(
+          Widgets.createSlot(new Point(x + recipe.resultX(), y + recipe.resultY()))
+              .entries(display.getOutputEntries().get(0))
+              .markOutput());
+      widgets.add(
+          Widgets.createDrawableWidget(
+              (gui, mouseX, mouseY, delta) -> {
+                var lines = recipe.visibleLines();
+                for (int i = 0; i < lines.size(); i++) {
+                  var line = lines.get(i);
+                  gui.drawString(
+                      Minecraft.getInstance().font,
+                      line,
+                      x + RecipeDisplay.textX(line),
+                      y + recipe.detailsY() + i * RecipeDisplay.LINE_HEIGHT,
+                      0x404040,
+                      false);
+                }
+              }));
+      List<Component> tooltip = recipe.detailTooltip();
+      if (!tooltip.isEmpty()) {
+        widgets.add(
+            Widgets.createTooltip(
+                new Rectangle(
+                    x,
+                    y + recipe.detailsY(),
+                    RecipeDisplay.WIDTH,
+                    recipe.height() - recipe.detailsY()),
+                tooltip));
       }
       return widgets;
     }

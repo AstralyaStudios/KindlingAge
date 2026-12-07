@@ -33,9 +33,48 @@ public final class ModItemTagProvider extends ItemTagsProvider {
 
   @Override
   protected void addTags(HolderLookup.Provider provider) {
-    tag(ModTags.Items.WOODCUTTING_TOOLS)
-        .addTag(ItemTags.AXES)
-        .add(ModItems.FLINT_HATCHET.get());
+    tag(ModTags.Items.WOODCUTTING_TOOLS).addTag(ItemTags.AXES).add(ModItems.FLINT_HATCHET.get());
+
+    tag(ModTags.Items.HEARTH_MEAT)
+        .add(
+            Items.BEEF,
+            Items.PORKCHOP,
+            Items.CHICKEN,
+            Items.RABBIT,
+            Items.MUTTON,
+            Items.COOKED_BEEF,
+            Items.COOKED_PORKCHOP,
+            Items.COOKED_CHICKEN,
+            Items.COOKED_RABBIT,
+            Items.COOKED_MUTTON,
+            ModItems.JERKY.get())
+        .addOptionalTag(new ResourceLocation("c", "foods/raw_meat"))
+        .addOptionalTag(new ResourceLocation("c", "foods/cooked_meat"));
+    tag(ModTags.Items.HEARTH_FISH)
+        .add(
+            Items.COD,
+            Items.SALMON,
+            Items.TROPICAL_FISH,
+            Items.PUFFERFISH,
+            Items.COOKED_COD,
+            Items.COOKED_SALMON,
+            ModItems.DRIED_FISH.get())
+        .addOptionalTag(new ResourceLocation("c", "foods/raw_fish"))
+        .addOptionalTag(new ResourceLocation("c", "foods/cooked_fish"));
+    tag(ModTags.Items.HEARTH_MUSHROOMS)
+        .addTag(ModTags.Items.MUSHROOMS)
+        .add(ModItems.ROASTED_MUSHROOM.get());
+    tag(ModTags.Items.HEARTH_SEEDS)
+        .add(
+            Items.WHEAT_SEEDS,
+            Items.PUMPKIN_SEEDS,
+            Items.MELON_SEEDS,
+            Items.BEETROOT_SEEDS,
+            Items.TORCHFLOWER_SEEDS,
+            ModItems.WILD_SEEDS.get(),
+            ModItems.ROASTED_SEEDS.get())
+        .addOptionalTag(new ResourceLocation("c", "seeds"))
+        .addOptionalTag(new ResourceLocation("forge", "seeds"));
 
     tag(ItemTags.PICKAXES).add(ModItems.FLINT_PICK.get());
 

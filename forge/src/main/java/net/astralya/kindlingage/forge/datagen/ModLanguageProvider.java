@@ -42,23 +42,41 @@ public final class ModLanguageProvider extends LanguageProvider {
     add("block.kindlingage.reed_mat.no_active_camp", "You need a lit Hearth Pit nearby to sleep.");
     add("itemGroup.kindlingage", "Kindling Age");
 
-    add("advancements.kindlingage.gone_fishing.description", "Collect a catch from a Fish Trap baited with Wild Seeds.");
+    add(
+        "advancements.kindlingage.gone_fishing.description",
+        "Collect a catch from a Fish Trap baited with Wild Seeds.");
     add("advancements.kindlingage.gone_fishing.title", "Gone Fishing");
-    add("advancements.kindlingage.make_camp.description", "Sleep on a Reed Mat near a lit Hearth Pit.");
+    add(
+        "advancements.kindlingage.make_camp.description",
+        "Sleep on a Reed Mat near a lit Hearth Pit.");
     add("advancements.kindlingage.make_camp.title", "Make Camp");
-    add("advancements.kindlingage.new_age.description", "Obtain an Iron Ingot to move beyond the primitive log restriction.");
+    add(
+        "advancements.kindlingage.new_age.description",
+        "Obtain an Iron Ingot to move beyond the primitive log restriction.");
     add("advancements.kindlingage.new_age.title", "New Age");
-    add("advancements.kindlingage.pot_luck.description", "Use a Bowl to collect a cooked meal from a Clay Pot.");
+    add(
+        "advancements.kindlingage.pot_luck.description",
+        "Use a Bowl to collect a cooked meal from a Clay Pot.");
     add("advancements.kindlingage.pot_luck.title", "Pot Luck");
-    add("advancements.kindlingage.root.description", "Use Flint on a stone surface to knap Flint Flakes.");
+    add(
+        "advancements.kindlingage.root.description",
+        "Use Flint on a stone surface to knap Flint Flakes.");
     add("advancements.kindlingage.root.title", "A Chip Off the Stone");
-    add("advancements.kindlingage.something_in_the_air.description", "Obtain Jerky or Dried Fish. Use a Drying Rack to make either.");
+    add(
+        "advancements.kindlingage.something_in_the_air.description",
+        "Obtain Jerky or Dried Fish. Use a Drying Rack to make either.");
     add("advancements.kindlingage.something_in_the_air.title", "Preserved Provisions");
-    add("advancements.kindlingage.tools_of_the_trade.description", "Obtain a Flint Knife, Flint Hatchet, and Flint Pick.");
+    add(
+        "advancements.kindlingage.tools_of_the_trade.description",
+        "Obtain a Flint Knife, Flint Hatchet, and Flint Pick.");
     add("advancements.kindlingage.tools_of_the_trade.title", "Tools of the Trade");
-    add("advancements.kindlingage.where_theres_smoke.description", "Use Kindling to light a Hearth Pit.");
+    add(
+        "advancements.kindlingage.where_theres_smoke.description",
+        "Use Kindling to light a Hearth Pit.");
     add("advancements.kindlingage.where_theres_smoke.title", "Where There's Smoke");
-    add("message.kindlingage.woodcutting_tool_required", "You need a woodcutting tool to harvest logs. Reach the Iron Age to move beyond primitive tools.");
+    add(
+        "message.kindlingage.woodcutting_tool_required",
+        "You need a woodcutting tool to harvest logs. Reach the Iron Age to move beyond primitive tools.");
 
     add("recipe.kindlingage.chance", "Flint chance: %s per wash");
     add("recipe.kindlingage.clay_pot_cooking", "Clay Pot Cooking");
@@ -73,7 +91,15 @@ public final class ModLanguageProvider extends LanguageProvider {
     add("recipe.kindlingage.servings", "Servings: %s (collect with bowls)");
     add("recipe.kindlingage.water", "Water consumed: %s mB");
     add("recipe.kindlingage.config_seed_chance", "Wild Seeds drop chance: %s");
-    add("recipe.kindlingage.hearth_config_info", "The server sets Hearth cooking speed. Hover over the Hearth Pit for the current multiplier.");
+    add(
+        "recipe.kindlingage.hearth_config_info",
+        "The server sets Hearth cooking speed. Hover over the Hearth Pit for the current multiplier.");
     add("recipe.kindlingage.server_config_unavailable", "Server recipe settings unavailable.");
+    add("recipe.kindlingage.gathering_chance", "Drop chance: %s");
+    add("recipe.kindlingage.gathering_consumed", "Consumes vegetation");
+    add("recipe.kindlingage.gathering_other_targets", "More vegetation (hover)");
+    add("recipe.kindlingage.gathering_required_tool", "Required tool");
+    add("recipe.kindlingage.gathering_use", "Right-click vegetation");
+    add("recipe.kindlingage.primitive_gathering", "Primitive Gathering");
   }
 }

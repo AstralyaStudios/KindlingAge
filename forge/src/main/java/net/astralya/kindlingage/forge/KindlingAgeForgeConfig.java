@@ -1,9 +1,9 @@
 package net.astralya.kindlingage.forge;
 
-import net.astralya.kindlingage.KindlingAgeCommonConfig;
-import net.astralya.kindlingage.KindlingAgeConfig;
 import net.astralya.kindlingage.block.entity.custom.ClayPotBlockEntity;
 import net.astralya.kindlingage.block.entity.custom.FishTrapBlockEntity;
+import net.astralya.kindlingage.config.KindlingAgeCommonConfig;
+import net.astralya.kindlingage.config.KindlingAgeConfig;
 import net.astralya.kindlingage.item.custom.HuntingSpearItem;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -33,7 +33,8 @@ final class KindlingAgeForgeConfig {
     builder.push(HuntingSpearItem.CONFIG_CATEGORY);
     HUNTING_SPEAR_SMALL_GAME_DAMAGE_MULTIPLIER =
         builder
-            .comment("Multiplier applied to Hunting Spear projectile damage when hitting small game.")
+            .comment(
+                "Multiplier applied to Hunting Spear projectile damage when hitting small game.")
             .defineInRange(
                 HuntingSpearItem.CONFIG_SMALL_GAME_DAMAGE_MULTIPLIER_KEY,
                 HuntingSpearItem.DEFAULT_SMALL_GAME_DAMAGE_MULTIPLIER,
@@ -79,24 +80,58 @@ final class KindlingAgeForgeConfig {
     builder.pop();
 
     builder.push("hearth");
-    HEARTH_FUEL_DURATION = builder.comment(KindlingAgeCommonConfig.HEARTH_FUEL_DURATION_DESCRIPTION)
-        .defineInRange(KindlingAgeCommonConfig.HEARTH_FUEL_DURATION_KEY, KindlingAgeCommonConfig.DEFAULT_HEARTH_FUEL_DURATION, KindlingAgeCommonConfig.MIN_HEARTH_FUEL_DURATION, KindlingAgeCommonConfig.MAX_HEARTH_FUEL_DURATION);
-    HEARTH_COOKING_MULTIPLIER = builder.comment(KindlingAgeCommonConfig.HEARTH_COOKING_MULTIPLIER_DESCRIPTION)
-        .defineInRange(KindlingAgeCommonConfig.HEARTH_COOKING_MULTIPLIER_KEY, KindlingAgeCommonConfig.DEFAULT_HEARTH_COOKING_MULTIPLIER, KindlingAgeCommonConfig.MIN_HEARTH_COOKING_MULTIPLIER, KindlingAgeCommonConfig.MAX_HEARTH_COOKING_MULTIPLIER);
+    HEARTH_FUEL_DURATION =
+        builder
+            .comment(KindlingAgeCommonConfig.HEARTH_FUEL_DURATION_DESCRIPTION)
+            .defineInRange(
+                KindlingAgeCommonConfig.HEARTH_FUEL_DURATION_KEY,
+                KindlingAgeCommonConfig.DEFAULT_HEARTH_FUEL_DURATION,
+                KindlingAgeCommonConfig.MIN_HEARTH_FUEL_DURATION,
+                KindlingAgeCommonConfig.MAX_HEARTH_FUEL_DURATION);
+    HEARTH_COOKING_MULTIPLIER =
+        builder
+            .comment(KindlingAgeCommonConfig.HEARTH_COOKING_MULTIPLIER_DESCRIPTION)
+            .defineInRange(
+                KindlingAgeCommonConfig.HEARTH_COOKING_MULTIPLIER_KEY,
+                KindlingAgeCommonConfig.DEFAULT_HEARTH_COOKING_MULTIPLIER,
+                KindlingAgeCommonConfig.MIN_HEARTH_COOKING_MULTIPLIER,
+                KindlingAgeCommonConfig.MAX_HEARTH_COOKING_MULTIPLIER);
     builder.pop();
 
     builder.push("camp");
-    ACTIVE_CAMP_RADIUS = builder.comment(KindlingAgeCommonConfig.ACTIVE_CAMP_RADIUS_DESCRIPTION)
-        .defineInRange(KindlingAgeCommonConfig.ACTIVE_CAMP_RADIUS_KEY, KindlingAgeCommonConfig.DEFAULT_ACTIVE_CAMP_RADIUS, KindlingAgeCommonConfig.MIN_ACTIVE_CAMP_RADIUS, KindlingAgeCommonConfig.MAX_ACTIVE_CAMP_RADIUS);
-    ACTIVE_CAMP_SPAWN_PROTECTION = builder.comment(KindlingAgeCommonConfig.ACTIVE_CAMP_SPAWN_PROTECTION_DESCRIPTION)
-        .define(KindlingAgeCommonConfig.ACTIVE_CAMP_SPAWN_PROTECTION_KEY, KindlingAgeCommonConfig.DEFAULT_ACTIVE_CAMP_SPAWN_PROTECTION);
+    ACTIVE_CAMP_RADIUS =
+        builder
+            .comment(KindlingAgeCommonConfig.ACTIVE_CAMP_RADIUS_DESCRIPTION)
+            .defineInRange(
+                KindlingAgeCommonConfig.ACTIVE_CAMP_RADIUS_KEY,
+                KindlingAgeCommonConfig.DEFAULT_ACTIVE_CAMP_RADIUS,
+                KindlingAgeCommonConfig.MIN_ACTIVE_CAMP_RADIUS,
+                KindlingAgeCommonConfig.MAX_ACTIVE_CAMP_RADIUS);
+    ACTIVE_CAMP_SPAWN_PROTECTION =
+        builder
+            .comment(KindlingAgeCommonConfig.ACTIVE_CAMP_SPAWN_PROTECTION_DESCRIPTION)
+            .define(
+                KindlingAgeCommonConfig.ACTIVE_CAMP_SPAWN_PROTECTION_KEY,
+                KindlingAgeCommonConfig.DEFAULT_ACTIVE_CAMP_SPAWN_PROTECTION);
     builder.pop();
 
     builder.push("gathering");
-    WILD_SEED_DROP_CHANCE = builder.comment(KindlingAgeCommonConfig.WILD_SEED_DROP_CHANCE_DESCRIPTION)
-        .defineInRange(KindlingAgeCommonConfig.WILD_SEED_DROP_CHANCE_KEY, KindlingAgeCommonConfig.DEFAULT_WILD_SEED_DROP_CHANCE, KindlingAgeCommonConfig.MIN_WILD_SEED_DROP_CHANCE, KindlingAgeCommonConfig.MAX_WILD_SEED_DROP_CHANCE);
-    GRAVEL_WASHING_SUCCESS_CHANCE = builder.comment(KindlingAgeCommonConfig.GRAVEL_WASHING_SUCCESS_CHANCE_DESCRIPTION)
-        .defineInRange(KindlingAgeCommonConfig.GRAVEL_WASHING_SUCCESS_CHANCE_KEY, KindlingAgeCommonConfig.DEFAULT_GRAVEL_WASHING_SUCCESS_CHANCE, KindlingAgeCommonConfig.MIN_GRAVEL_WASHING_SUCCESS_CHANCE, KindlingAgeCommonConfig.MAX_GRAVEL_WASHING_SUCCESS_CHANCE);
+    WILD_SEED_DROP_CHANCE =
+        builder
+            .comment(KindlingAgeCommonConfig.WILD_SEED_DROP_CHANCE_DESCRIPTION)
+            .defineInRange(
+                KindlingAgeCommonConfig.WILD_SEED_DROP_CHANCE_KEY,
+                KindlingAgeCommonConfig.DEFAULT_WILD_SEED_DROP_CHANCE,
+                KindlingAgeCommonConfig.MIN_WILD_SEED_DROP_CHANCE,
+                KindlingAgeCommonConfig.MAX_WILD_SEED_DROP_CHANCE);
+    GRAVEL_WASHING_SUCCESS_CHANCE =
+        builder
+            .comment(KindlingAgeCommonConfig.GRAVEL_WASHING_SUCCESS_CHANCE_DESCRIPTION)
+            .defineInRange(
+                KindlingAgeCommonConfig.GRAVEL_WASHING_SUCCESS_CHANCE_KEY,
+                KindlingAgeCommonConfig.DEFAULT_GRAVEL_WASHING_SUCCESS_CHANCE,
+                KindlingAgeCommonConfig.MIN_GRAVEL_WASHING_SUCCESS_CHANCE,
+                KindlingAgeCommonConfig.MAX_GRAVEL_WASHING_SUCCESS_CHANCE);
     builder.pop();
 
     SPEC = builder.build();
@@ -130,11 +165,11 @@ final class KindlingAgeForgeConfig {
             WET_CLAY_POT_DURATION.get(),
             FISH_TRAP_CATCH_INTERVAL.get(),
             PREVENT_HAND_BREAKING_LOGS.get(),
-        HEARTH_FUEL_DURATION.get(),
-        HEARTH_COOKING_MULTIPLIER.get(),
-        ACTIVE_CAMP_RADIUS.get(),
-        ACTIVE_CAMP_SPAWN_PROTECTION.get(),
-        WILD_SEED_DROP_CHANCE.get(),
-        GRAVEL_WASHING_SUCCESS_CHANCE.get()));
+            HEARTH_FUEL_DURATION.get(),
+            HEARTH_COOKING_MULTIPLIER.get(),
+            ACTIVE_CAMP_RADIUS.get(),
+            ACTIVE_CAMP_SPAWN_PROTECTION.get(),
+            WILD_SEED_DROP_CHANCE.get(),
+            GRAVEL_WASHING_SUCCESS_CHANCE.get()));
   }
 }

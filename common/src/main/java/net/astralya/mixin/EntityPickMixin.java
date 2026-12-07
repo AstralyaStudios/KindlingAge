@@ -14,8 +14,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 abstract class EntityPickMixin {
   @Redirect(
       method = "pick",
-      at = @At(value = "INVOKE", target =
-          "Lnet/minecraft/world/level/Level;clip(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;"))
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Lnet/minecraft/world/level/Level;clip(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;"))
   private BlockHitResult kindlingage$clipMountedPot(Level level, ClipContext context) {
     if ((Object) this instanceof Player player) {
       MountedPotClipContext mounted = new MountedPotClipContext(context, player);

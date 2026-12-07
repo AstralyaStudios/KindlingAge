@@ -1,6 +1,6 @@
 package net.astralya.mixin;
 
-import net.astralya.kindlingage.KindlingAgeConfig;
+import net.astralya.kindlingage.config.KindlingAgeConfig;
 import net.astralya.kindlingage.util.ActiveCamp;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;

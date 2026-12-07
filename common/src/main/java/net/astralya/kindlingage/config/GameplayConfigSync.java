@@ -1,14 +1,15 @@
-package net.astralya.kindlingage;
+package net.astralya.kindlingage.config;
 
 import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.architectury.event.events.client.ClientTooltipEvent;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.networking.NetworkManager;
+import io.netty.buffer.Unpooled;
 import java.math.BigDecimal;
+import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.item.ModItems;
 import net.minecraft.network.FriendlyByteBuf;
-import io.netty.buffer.Unpooled;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -25,30 +26,42 @@ public final class GameplayConfigSync {
 
   public static void init() {
     LifecycleEvent.SERVER_STARTED.register(started -> server = started);
-    LifecycleEvent.SERVER_STOPPED.register(stopped -> {
-      if (server == stopped) {
-        server = null;
-      }
-    });
+    LifecycleEvent.SERVER_STOPPED.register(
+        stopped -> {
+          if (server == stopped) {
+            server = null;
+          }
+        });
     PlayerEvent.PLAYER_JOIN.register(GameplayConfigSync::send);
   }
 
   public static void initClient() {
-    NetworkManager.registerReceiver(NetworkManager.Side.S2C, ID, (buffer, context) -> {
-      Settings settings = new Settings(buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
-      context.queue(() -> clientSettings = settings);
-    });
+    NetworkManager.registerReceiver(
+        NetworkManager.Side.S2C,
+        ID,
+        (buffer, context) -> {
+          Settings settings =
+              new Settings(buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
+          context.queue(() -> clientSettings = settings);
+        });
     ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> clientSettings = null);
-    ClientTooltipEvent.ITEM.register((stack, lines, flags) -> {
-      Settings settings = clientSettings;
-      if (stack.is(ModItems.HEARTH_PIT.get())) {
-        lines.add(settings == null ? unavailable()
-            : Component.translatable("recipe.kindlingage.hearth_time", settings.cookingMultiplier()));
-      } else if (stack.is(ModItems.FLINT_KNIFE.get())) {
-        lines.add(settings == null ? unavailable()
-            : Component.translatable("recipe.kindlingage.config_seed_chance", percent(settings.seedChance())));
-      }
-    });
+    ClientTooltipEvent.ITEM.register(
+        (stack, lines, flags) -> {
+          Settings settings = clientSettings;
+          if (stack.is(ModItems.HEARTH_PIT.get())) {
+            lines.add(
+                settings == null
+                    ? unavailable()
+                    : Component.translatable(
+                        "recipe.kindlingage.hearth_time", settings.cookingMultiplier()));
+          } else if (stack.is(ModItems.FLINT_KNIFE.get())) {
+            lines.add(
+                settings == null
+                    ? unavailable()
+                    : Component.translatable(
+                        "recipe.kindlingage.config_seed_chance", percent(settings.seedChance())));
+          }
+        });
   }
 
   public static void broadcast() {

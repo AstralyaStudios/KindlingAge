@@ -18,8 +18,7 @@ public final class ModTags {
         create("flint_knife_wild_seed_sources");
     public static final TagKey<Block> FLINT_HATCHET_STICK_SOURCES =
         create("flint_hatchet_stick_sources");
-    public static final TagKey<Block> FLINT_KNAPPING_SURFACES =
-        create("flint_knapping_surfaces");
+    public static final TagKey<Block> FLINT_KNAPPING_SURFACES = create("flint_knapping_surfaces");
 
     private Blocks() {}
 
@@ -33,7 +32,18 @@ public final class ModTags {
         TagKey.create(Registries.ITEM, new ResourceLocation("c", "mushrooms"));
 
     public static final TagKey<Item> WOODCUTTING_TOOLS =
-        TagKey.create(Registries.ITEM, new ResourceLocation(KindlingAge.MOD_ID, "woodcutting_tools"));
+        TagKey.create(
+            Registries.ITEM, new ResourceLocation(KindlingAge.MOD_ID, "woodcutting_tools"));
+
+    public static final TagKey<Item> HEARTH_MEAT =
+        TagKey.create(Registries.ITEM, new ResourceLocation(KindlingAge.MOD_ID, "hearth_meat"));
+    public static final TagKey<Item> HEARTH_FISH =
+        TagKey.create(Registries.ITEM, new ResourceLocation(KindlingAge.MOD_ID, "hearth_fish"));
+    public static final TagKey<Item> HEARTH_MUSHROOMS =
+        TagKey.create(
+            Registries.ITEM, new ResourceLocation(KindlingAge.MOD_ID, "hearth_mushrooms"));
+    public static final TagKey<Item> HEARTH_SEEDS =
+        TagKey.create(Registries.ITEM, new ResourceLocation(KindlingAge.MOD_ID, "hearth_seeds"));
 
     private Items() {}
   }

@@ -10,6 +10,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -62,12 +63,19 @@ public final class ThrownSpearEntity extends AbstractArrow {
     int loyalty = this.entityData.get(ID_LOYALTY);
 
     if (loyalty > 0 && (this.dealtDamage || this.isNoPhysics())) {
-      if (owner == null || !owner.isAlive() || owner.isSpectator() || owner.level() != this.level()) {
+      if (owner == null
+          || !owner.isAlive()
+          || owner.isSpectator()
+          || owner.level() != this.level()) {
         if (this.level() instanceof ServerLevel serverLevel) {
           if (this.pickup == Pickup.ALLOWED) {
             ItemEntity droppedSpear =
                 new ItemEntity(
-                    serverLevel, this.getX(), this.getY() + 0.1D, this.getZ(), this.getPickupItem());
+                    serverLevel,
+                    this.getX(),
+                    this.getY() + 0.1D,
+                    this.getZ(),
+                    this.getPickupItem());
             droppedSpear.setDefaultPickUpDelay();
             if (!serverLevel.addFreshEntity(droppedSpear)) {
               return;
@@ -131,6 +139,7 @@ public final class ThrownSpearEntity extends AbstractArrow {
                   + HuntingSpearItem.getSmallGameDamageBonus());
     }
 
+    boolean boosted = damage > HuntingSpearItem.PROJECTILE_BASE_DAMAGE;
     if (entity instanceof LivingEntity livingTarget) {
       damage += EnchantmentHelper.getDamageBonus(this.spearItem, livingTarget.getMobType());
     }
@@ -149,21 +158,29 @@ public final class ThrownSpearEntity extends AbstractArrow {
         this.doPostHurtEffects(livingTarget);
       }
 
-      this.playSound(SoundEvents.TRIDENT_HIT, 1.0F, 1.0F);
+      this.playSound(SoundEvents.TRIDENT_HIT, 0.55F, 0.94F);
+      if (boosted) {
+        this.playSound(SoundEvents.PLAYER_ATTACK_CRIT, 0.28F, 0.9F);
+      }
     }
 
     this.setDeltaMovement(this.getDeltaMovement().scale(0.01D));
   }
 
   private void applyEnchantmentKnockback(LivingEntity target) {
-    int strength = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.KNOCKBACK, this.spearItem);
+    int strength =
+        EnchantmentHelper.getItemEnchantmentLevel(Enchantments.KNOCKBACK, this.spearItem);
     if (strength <= 0) {
       return;
     }
 
-    double resistance = Math.max(0.0D, 1.0D - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-    Vec3 push = this.getDeltaMovement().multiply(1.0D, 0.0D, 1.0D)
-        .normalize().scale(strength * 0.6D * resistance);
+    double resistance =
+        Math.max(0.0D, 1.0D - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+    Vec3 push =
+        this.getDeltaMovement()
+            .multiply(1.0D, 0.0D, 1.0D)
+            .normalize()
+            .scale(strength * 0.6D * resistance);
     if (push.lengthSqr() > 0.0D) {
       target.push(push.x, 0.1D, push.z);
     }
@@ -182,6 +199,11 @@ public final class ThrownSpearEntity extends AbstractArrow {
     if (this.entityData.get(ID_LOYALTY) <= 0) {
       super.tickDespawn();
     }
+  }
+
+  @Override
+  protected SoundEvent getDefaultHitGroundSoundEvent() {
+    return SoundEvents.TRIDENT_HIT_GROUND;
   }
 
   @Override

@@ -20,10 +20,23 @@ final class FlintInteractions {
   }
 
   static void play(
-      ServerLevel level, Vec3 position, BlockState state, SoundEvent sound, float volume, float pitch) {
-    level.playSound(null, position.x, position.y, position.z, sound, SoundSource.BLOCKS, volume, pitch);
+      ServerLevel level,
+      Vec3 position,
+      BlockState state,
+      SoundEvent sound,
+      float volume,
+      float pitch) {
+    level.playSound(
+        null, position.x, position.y, position.z, sound, SoundSource.BLOCKS, volume, pitch);
     level.sendParticles(
         new BlockParticleOption(ParticleTypes.BLOCK, state),
-        position.x, position.y, position.z, 6, 0.10D, 0.10D, 0.10D, 0.04D);
+        position.x,
+        position.y,
+        position.z,
+        6,
+        0.10D,
+        0.10D,
+        0.10D,
+        0.04D);
   }
 }

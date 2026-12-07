@@ -12,7 +12,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-public final class DryingRackBlockEntityRenderer implements BlockEntityRenderer<DryingRackBlockEntity> {
+public final class DryingRackBlockEntityRenderer
+    implements BlockEntityRenderer<DryingRackBlockEntity> {
   private static final float[] SLOT_X = {4.25F / 16.0F, 8.0F / 16.0F, 11.5F / 16.0F};
   private static final float[] SLOT_Y = {5.5F / 16.0F, 11.5F / 16.0F};
   private static final float SLOT_Z = 8.0F / 16.0F;
@@ -51,7 +52,14 @@ public final class DryingRackBlockEntityRenderer implements BlockEntityRenderer<
       poseStack.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
 
       itemRenderer.renderStatic(
-          stack, ItemDisplayContext.FIXED, packedLight, packedOverlay, poseStack, buffer, blockEntity.getLevel(), slot);
+          stack,
+          ItemDisplayContext.FIXED,
+          packedLight,
+          packedOverlay,
+          poseStack,
+          buffer,
+          blockEntity.getLevel(),
+          slot);
 
       poseStack.popPose();
     }

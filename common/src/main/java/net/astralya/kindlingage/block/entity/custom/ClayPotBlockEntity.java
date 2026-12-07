@@ -97,9 +97,10 @@ public final class ClayPotBlockEntity extends BlockEntity implements Clearable {
   public float getWaterSurfaceHeight() {
     float minY = 4.02F / 16.0F;
     float maxY = 7.02F / 16.0F;
-    float mealVolume = batchServings > 0 && !meal.isEmpty()
-        ? batchWaterMb * (servingsLeft / (float) batchServings)
-        : 0.0F;
+    float mealVolume =
+        batchServings > 0 && !meal.isEmpty()
+            ? batchWaterMb * (servingsLeft / (float) batchServings)
+            : 0.0F;
     float fill = Mth.clamp((waterMb + mealVolume) / CAPACITY_MB, 0.0F, 1.0F);
     return minY + (maxY - minY) * fill + getMountOffset();
   }
@@ -219,8 +220,7 @@ public final class ClayPotBlockEntity extends BlockEntity implements Clearable {
     wasCooking = false;
   }
 
-  private ClayPotRecipe findRecipe(
-      ServerLevel level, SimpleContainer input, boolean completeOnly) {
+  private ClayPotRecipe findRecipe(ServerLevel level, SimpleContainer input, boolean completeOnly) {
     ClayPotRecipe best = null;
     boolean bestComplete = false;
     for (ClayPotRecipe recipe :
@@ -286,7 +286,8 @@ public final class ClayPotBlockEntity extends BlockEntity implements Clearable {
     if (pot.cookingTicksLeft <= 0) {
       if (level.getGameTime() % 20 == 0 && pot.meal.isEmpty()) {
         ClayPotRecipe recipe =
-            pot.findRecipe(serverLevel, new SimpleContainer(pot.ingredients.toArray(ItemStack[]::new)), true);
+            pot.findRecipe(
+                serverLevel, new SimpleContainer(pot.ingredients.toArray(ItemStack[]::new)), true);
         if (recipe != null) {
           pot.startBatch(recipe);
           pot.sync();
@@ -299,13 +300,18 @@ public final class ClayPotBlockEntity extends BlockEntity implements Clearable {
     if (--pot.cookingTicksLeft == 0) {
       pot.cookingVisuals.clear();
       pot.wasCooking = false;
-      level.playSound(null, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.45F, 0.9F);
+      level.playSound(
+          null, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.45F, 0.9F);
       serverLevel.sendParticles(
           ParticleTypes.CLOUD,
           pos.getX() + 0.5D,
           pos.getY() + pot.getMountOffset() + 0.53D,
           pos.getZ() + 0.5D,
-          3, 0.08D, 0.025D, 0.08D, 0.014D);
+          3,
+          0.08D,
+          0.025D,
+          0.08D,
+          0.014D);
       pot.sync();
       return;
     }
@@ -334,7 +340,9 @@ public final class ClayPotBlockEntity extends BlockEntity implements Clearable {
           pos.getX() + 0.5D + (random.nextDouble() - 0.5D) * 0.28D,
           surface,
           pos.getZ() + 0.5D + (random.nextDouble() - 0.5D) * 0.28D,
-          0.0D, 0.0D, 0.0D);
+          0.0D,
+          0.0D,
+          0.0D);
     }
     pot.wasHeatingWater = hasWater;
 
@@ -344,7 +352,9 @@ public final class ClayPotBlockEntity extends BlockEntity implements Clearable {
           pos.getX() + 0.5D,
           pos.getY() + pot.getMountOffset() + 0.53D,
           pos.getZ() + 0.5D,
-          0.0D, 0.018D, 0.0D);
+          0.0D,
+          0.018D,
+          0.0D);
     }
   }
 
@@ -448,16 +458,26 @@ public final class ClayPotBlockEntity extends BlockEntity implements Clearable {
     } else {
       batchRecipe = ResourceLocation.tryParse(tag.getString("BatchRecipe"));
       cookingTicksLeft = Math.max(0, tag.getInt("CookingTicksLeft"));
-      batchWaterMb = tag.contains("BatchWaterMb", Tag.TAG_INT)
-          ? Mth.clamp(tag.getInt("BatchWaterMb"), 0, CAPACITY_MB)
-          : LEGACY_BATCH_WATER_MB;
-      batchDuration = Math.max(cookingTicksLeft,
-          tag.contains("BatchDuration", Tag.TAG_INT) ? tag.getInt("BatchDuration") : LEGACY_BATCH_DURATION);
-      batchServings = Math.max(servingsLeft,
-          tag.contains("BatchServings", Tag.TAG_INT) ? tag.getInt("BatchServings") : LEGACY_BATCH_SERVINGS);
-      mealColor = tag.contains("MealColor", Tag.TAG_INT)
-          ? tag.getInt("MealColor") & 0xFFFFFF
-          : DEFAULT_MEAL_COLOR;
+      batchWaterMb =
+          tag.contains("BatchWaterMb", Tag.TAG_INT)
+              ? Mth.clamp(tag.getInt("BatchWaterMb"), 0, CAPACITY_MB)
+              : LEGACY_BATCH_WATER_MB;
+      batchDuration =
+          Math.max(
+              cookingTicksLeft,
+              tag.contains("BatchDuration", Tag.TAG_INT)
+                  ? tag.getInt("BatchDuration")
+                  : LEGACY_BATCH_DURATION);
+      batchServings =
+          Math.max(
+              servingsLeft,
+              tag.contains("BatchServings", Tag.TAG_INT)
+                  ? tag.getInt("BatchServings")
+                  : LEGACY_BATCH_SERVINGS);
+      mealColor =
+          tag.contains("MealColor", Tag.TAG_INT)
+              ? tag.getInt("MealColor") & 0xFFFFFF
+              : DEFAULT_MEAL_COLOR;
     }
     cookingVisuals.clear();
     if (cookingTicksLeft > 0) {
@@ -477,7 +497,6 @@ public final class ClayPotBlockEntity extends BlockEntity implements Clearable {
     } else if (dryingProgress > getWetClayPotDuration()) {
       dryingProgress = getWetClayPotDuration();
     }
-
   }
 
   @Override

@@ -1,7 +1,7 @@
 package net.astralya.kindlingage.item.custom;
 
-import net.astralya.kindlingage.KindlingAgeConfig;
 import java.util.function.Supplier;
+import net.astralya.kindlingage.config.KindlingAgeConfig;
 import net.astralya.kindlingage.util.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +23,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 public final class FlintKnifeItem extends SwordItem {
+  public static final int FIBER_COUNT = 1;
+  public static final int WILD_SEED_COUNT = 1;
+
   private final Supplier<Item> fiberItem;
   private final int fiberCount;
   private final Supplier<Item> wildSeedItem;
@@ -84,7 +87,8 @@ public final class FlintKnifeItem extends SwordItem {
     }
     FlintInteractions.play(
         serverLevel, pos.getCenter(), state, SoundEvents.SHEEP_SHEAR, 0.25F, 1.4F);
-    context.getItemInHand()
+    context
+        .getItemInHand()
         .hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(context.getHand()));
     return InteractionResult.CONSUME;
   }
@@ -108,8 +112,8 @@ public final class FlintKnifeItem extends SwordItem {
   private static void damageHeldStack(ItemStack stack, LivingEntity entity) {
     InteractionHand hand =
         entity.getOffhandItem() == stack ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-    EquipmentSlot slot = hand == InteractionHand.OFF_HAND ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
+    EquipmentSlot slot =
+        hand == InteractionHand.OFF_HAND ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
     stack.hurtAndBreak(1, entity, livingEntity -> livingEntity.broadcastBreakEvent(slot));
   }
-
 }

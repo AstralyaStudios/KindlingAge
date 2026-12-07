@@ -33,13 +33,9 @@ public final class ModBlockTagProvider extends BlockTagsProvider {
         .add(Blocks.STONE, Blocks.COBBLESTONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE);
 
     tag(BlockTags.MINEABLE_WITH_AXE)
-        .add(
-            ModBlocks.WICKER_BASKET.get(),
-            ModBlocks.FISH_TRAP.get(),
-            ModBlocks.DRYING_RACK.get());
+        .add(ModBlocks.WICKER_BASKET.get(), ModBlocks.FISH_TRAP.get(), ModBlocks.DRYING_RACK.get());
 
-    tag(BlockTags.MINEABLE_WITH_PICKAXE)
-        .add(ModBlocks.CLAY_POT.get(), ModBlocks.HEARTH_PIT.get());
+    tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.CLAY_POT.get(), ModBlocks.HEARTH_PIT.get());
 
     tag(BlockTags.MINEABLE_WITH_SHOVEL).add(ModBlocks.WET_CLAY_POT.get());
   }

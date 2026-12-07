@@ -36,7 +36,8 @@ public class KindlingAgeJeiPlugin implements IModPlugin {
   @Override
   public void registerCategories(IRecipeCategoryRegistration registration) {
     for (RecipeDisplay.Kind kind : RecipeDisplay.Kind.values()) {
-      registration.addRecipeCategories(new Category(kind, registration.getJeiHelpers().getGuiHelper()));
+      registration.addRecipeCategories(
+          new Category(kind, registration.getJeiHelpers().getGuiHelper()));
     }
   }
 
@@ -45,14 +46,22 @@ public class KindlingAgeJeiPlugin implements IModPlugin {
     var connection = Minecraft.getInstance().getConnection();
     if (connection != null) {
       var recipes = connection.getRecipeManager();
-      registration.addRecipes(type(RecipeDisplay.Kind.DRYING),
-          recipes.getAllRecipesFor(ModRecipeTypes.DRYING.get()).stream().map(RecipeDisplay::drying).toList());
-      registration.addRecipes(type(RecipeDisplay.Kind.COOKING),
-          recipes.getAllRecipesFor(ModRecipeTypes.CLAY_POT_COOKING.get()).stream().map(RecipeDisplay::cooking).toList());
+      registration.addRecipes(
+          type(RecipeDisplay.Kind.DRYING),
+          recipes.getAllRecipesFor(ModRecipeTypes.DRYING.get()).stream()
+              .map(RecipeDisplay::drying)
+              .toList());
+      registration.addRecipes(
+          type(RecipeDisplay.Kind.COOKING),
+          recipes.getAllRecipesFor(ModRecipeTypes.CLAY_POT_COOKING.get()).stream()
+              .map(RecipeDisplay::cooking)
+              .toList());
     }
     registration.addRecipes(type(RecipeDisplay.Kind.WASHING), RecipeDisplay.washing());
     registration.addRecipes(type(RecipeDisplay.Kind.KNAPPING), List.of(RecipeDisplay.knapping()));
-    registration.addItemStackInfo(new ItemStack(ModBlocks.HEARTH_PIT.get()), RecipeDisplay.hearthInfo());
+    registration.addRecipes(type(RecipeDisplay.Kind.GATHERING), RecipeDisplay.gathering());
+    registration.addItemStackInfo(
+        new ItemStack(ModBlocks.HEARTH_PIT.get()), RecipeDisplay.hearthInfo());
   }
 
   @Override
@@ -62,7 +71,8 @@ public class KindlingAgeJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(kind.workstation.get()), type(kind));
       }
     }
-    registration.addRecipeCatalyst(new ItemStack(ModBlocks.HEARTH_PIT.get()), RecipeTypes.CAMPFIRE_COOKING);
+    registration.addRecipeCatalyst(
+        new ItemStack(ModBlocks.HEARTH_PIT.get()), RecipeTypes.CAMPFIRE_COOKING);
   }
 
   private record Category(RecipeDisplay.Kind kind, IGuiHelper graphics)
@@ -100,36 +110,62 @@ public class KindlingAgeJeiPlugin implements IModPlugin {
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeDisplay recipe, IFocusGroup focuses) {
       for (int i = 0; i < recipe.inputs().size(); i++) {
-        builder.addInputSlot(RecipeDisplay.inputX(i), RecipeDisplay.inputY(i))
+        builder
+            .addInputSlot(recipe.inputX(i), RecipeDisplay.inputY(i))
             .setBackground(graphics.getSlotDrawable(), -1, -1)
             .addItemStacks(recipe.inputs().get(i));
       }
       if (!recipe.surfaces().isEmpty()) {
         int i = recipe.inputs().size();
-        builder.addSlot(RecipeIngredientRole.CATALYST, RecipeDisplay.inputX(i), RecipeDisplay.inputY(i))
-            .setBackground(graphics.getSlotDrawable(), -1, -1)
-            .addItemStacks(recipe.surfaces());
+        var catalyst =
+            builder
+                .addSlot(RecipeIngredientRole.CATALYST, recipe.inputX(i), RecipeDisplay.inputY(i))
+                .setBackground(graphics.getSlotDrawable(), -1, -1)
+                .addItemStacks(recipe.surfaces());
+        if (recipe.kind() == RecipeDisplay.Kind.GATHERING) {
+          catalyst.addRichTooltipCallback(
+              (slot, tooltip) -> tooltip.add(RecipeDisplay.requiredTool()));
+        }
       }
-      builder.addOutputSlot(RecipeDisplay.WIDTH - 19, recipe.resultY())
+      builder
+          .addOutputSlot(recipe.resultX(), recipe.resultY())
           .setBackground(graphics.getSlotDrawable(), -1, -1)
           .addItemStack(recipe.result().copy());
     }
 
     @Override
     public void getTooltip(
-        ITooltipBuilder tooltip, RecipeDisplay recipe, IRecipeSlotsView slots, double mouseX, double mouseY) {
-      if (!recipe.surfaceNames().isEmpty() && mouseX >= 2 && mouseX < RecipeDisplay.WIDTH
-          && mouseY >= recipe.surfaceTooltipY() && mouseY < recipe.surfaceTooltipY() + 11) {
-        recipe.surfaceNames().forEach(tooltip::add);
+        ITooltipBuilder tooltip,
+        RecipeDisplay recipe,
+        IRecipeSlotsView slots,
+        double mouseX,
+        double mouseY) {
+      if (mouseX >= 0
+          && mouseX < RecipeDisplay.WIDTH
+          && mouseY >= recipe.detailsY()
+          && mouseY < recipe.height()) {
+        recipe.detailTooltip().forEach(tooltip::add);
       }
     }
 
     @Override
-    public void draw(RecipeDisplay recipe, IRecipeSlotsView slots, GuiGraphics gui, double mouseX, double mouseY) {
-      graphics.getRecipeArrow().draw(gui, RecipeDisplay.WIDTH - 43, recipe.resultY());
-      for (int i = 0; i < recipe.details().size(); i++) {
-        gui.drawString(Minecraft.getInstance().font, recipe.details().get(i),
-            2, recipe.detailsY() + i * 11, 0x404040, false);
+    public void draw(
+        RecipeDisplay recipe,
+        IRecipeSlotsView slots,
+        GuiGraphics gui,
+        double mouseX,
+        double mouseY) {
+      graphics.getRecipeArrow().draw(gui, recipe.arrowX(), recipe.resultY());
+      var lines = recipe.visibleLines();
+      for (int i = 0; i < lines.size(); i++) {
+        var line = lines.get(i);
+        gui.drawString(
+            Minecraft.getInstance().font,
+            line,
+            RecipeDisplay.textX(line),
+            recipe.detailsY() + i * RecipeDisplay.LINE_HEIGHT,
+            0x404040,
+            false);
       }
     }
   }

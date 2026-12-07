@@ -9,6 +9,8 @@
   ],
   "mixins": [
     "PlayerMixin",
+    "SpearEnchantmentMixin",
+    "SpearEnchantmentTableMixin",
     "PlayerAdvancementsMixin",
     "NaturalSpawnerMixin",
     "EntityPickMixin"

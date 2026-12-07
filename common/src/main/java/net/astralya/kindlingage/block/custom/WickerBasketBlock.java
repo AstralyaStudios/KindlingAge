@@ -42,22 +42,25 @@ public final class WickerBasketBlock extends BaseEntityBlock {
   private static final double INNER_EDGE = 1.0D / 16.0D;
   private static final double INNER_WIDTH = 1.0D - 2.0D * INNER_EDGE;
   private static final double RIM_HEIGHT = 8.0D / 16.0D;
-  private static final VoxelShape CLOSED_SHAPE = Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, RIM_HEIGHT, 1.0D);
-  private static final VoxelShape OPEN_SHAPE = Shapes.or(
-      Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, INTERIOR_BASE_Y, 1.0D),
-      Shapes.box(0.0D, INTERIOR_BASE_Y, 0.0D, 1.0D, RIM_HEIGHT, INNER_EDGE),
-      Shapes.box(0.0D, INTERIOR_BASE_Y, 1.0D - INNER_EDGE, 1.0D, RIM_HEIGHT, 1.0D),
-      Shapes.box(0.0D, INTERIOR_BASE_Y, INNER_EDGE, INNER_EDGE, RIM_HEIGHT, 1.0D - INNER_EDGE),
-      Shapes.box(1.0D - INNER_EDGE, INTERIOR_BASE_Y, INNER_EDGE, 1.0D, RIM_HEIGHT, 1.0D - INNER_EDGE));
+  private static final VoxelShape CLOSED_SHAPE =
+      Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, RIM_HEIGHT, 1.0D);
+  private static final VoxelShape OPEN_SHAPE =
+      Shapes.or(
+          Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, INTERIOR_BASE_Y, 1.0D),
+          Shapes.box(0.0D, INTERIOR_BASE_Y, 0.0D, 1.0D, RIM_HEIGHT, INNER_EDGE),
+          Shapes.box(0.0D, INTERIOR_BASE_Y, 1.0D - INNER_EDGE, 1.0D, RIM_HEIGHT, 1.0D),
+          Shapes.box(0.0D, INTERIOR_BASE_Y, INNER_EDGE, INNER_EDGE, RIM_HEIGHT, 1.0D - INNER_EDGE),
+          Shapes.box(
+              1.0D - INNER_EDGE, INTERIOR_BASE_Y, INNER_EDGE, 1.0D, RIM_HEIGHT, 1.0D - INNER_EDGE));
 
   public WickerBasketBlock(BlockBehaviour.Properties properties) {
     super(properties);
-    registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(OPEN, false));
+    registerDefaultState(
+        stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(OPEN, false));
   }
 
   @Override
-  protected void createBlockStateDefinition(
-      StateDefinition.Builder<Block, BlockState> builder) {
+  protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
     builder.add(FACING, OPEN);
   }
 
@@ -113,8 +116,10 @@ public final class WickerBasketBlock extends BaseEntityBlock {
   }
 
   private static int storagePosition(BlockState state, BlockPos pos, BlockHitResult hit) {
-    Vec3 local = hit.getLocation().subtract(pos.getCenter())
-        .yRot(-modelRotation(state.getValue(FACING)) * Mth.DEG_TO_RAD);
+    Vec3 local =
+        hit.getLocation()
+            .subtract(pos.getCenter())
+            .yRot(-modelRotation(state.getValue(FACING)) * Mth.DEG_TO_RAD);
     int columns = WickerBasketBlockEntity.COLUMNS;
     int column = storageIndex(local.x + 0.5D, columns);
     int row = storageIndex(local.z + 0.5D, WickerBasketBlockEntity.SIZE / columns);
@@ -143,8 +148,12 @@ public final class WickerBasketBlock extends BaseEntityBlock {
       }
       if (level.setBlock(pos, state.cycle(OPEN), Block.UPDATE_ALL)) {
         level.playSound(
-            null, pos, SoundEvents.BAMBOO_WOOD_TRAPDOOR_CLOSE, SoundSource.BLOCKS,
-            0.35F, state.getValue(OPEN) ? 0.95F : 1.1F);
+            null,
+            pos,
+            SoundEvents.BAMBOO_WOOD_TRAPDOOR_CLOSE,
+            SoundSource.BLOCKS,
+            0.35F,
+            state.getValue(OPEN) ? 0.95F : 1.1F);
       }
     }
     return EventResult.interruptTrue();
@@ -152,10 +161,15 @@ public final class WickerBasketBlock extends BaseEntityBlock {
 
   @Override
   public InteractionResult use(
-      BlockState state, Level level, BlockPos pos, Player player,
-      InteractionHand hand, BlockHitResult hit) {
+      BlockState state,
+      Level level,
+      BlockPos pos,
+      Player player,
+      InteractionHand hand,
+      BlockHitResult hit) {
     ItemStack carried = player.getItemInHand(hand);
-    if (!state.getValue(OPEN) || player.isShiftKeyDown()
+    if (!state.getValue(OPEN)
+        || player.isShiftKeyDown()
         || (carried.isEmpty() && hand != InteractionHand.MAIN_HAND)) {
       return InteractionResult.PASS;
     }

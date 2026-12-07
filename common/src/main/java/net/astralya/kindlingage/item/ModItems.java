@@ -39,7 +39,8 @@ public final class ModItems {
   public static final RegistrySupplier<Item> ROASTED_MUSHROOM =
       ITEMS.register(
           "roasted_mushroom",
-          () -> new Item(defaultProperties().stacksTo(64).food(ModFoodProperties.ROASTED_MUSHROOM)));
+          () ->
+              new Item(defaultProperties().stacksTo(64).food(ModFoodProperties.ROASTED_MUSHROOM)));
 
   public static final RegistrySupplier<Item> DRIED_FISH =
       ITEMS.register(
@@ -61,9 +62,9 @@ public final class ModItems {
               new FlintKnifeItem(
                   ModToolTiers.FLINT,
                   PLANT_FIBER,
-                  1,
+                  FlintKnifeItem.FIBER_COUNT,
                   WILD_SEEDS,
-                  1,
+                  FlintKnifeItem.WILD_SEED_COUNT,
                   defaultProperties().durability(32)));
 
   public static final RegistrySupplier<Item> FLINT_HATCHET =
@@ -78,8 +79,7 @@ public final class ModItems {
 
   public static final RegistrySupplier<Item> HUNTING_SPEAR =
       ITEMS.register(
-          "hunting_spear",
-          () -> new HuntingSpearItem(defaultProperties().durability(96)));
+          "hunting_spear", () -> new HuntingSpearItem(defaultProperties().durability(96)));
 
   public static final RegistrySupplier<Item> CRUDE_BAG =
       ITEMS.register("crude_bag", () -> new CrudeBagItem(defaultProperties().stacksTo(1)));

@@ -14,9 +14,9 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
-import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -158,15 +158,21 @@ public final class DryingRackBlockEntity extends BlockEntity {
     for (int offset = 0; offset < SLOT_COUNT; offset++) {
       int slot = (start + offset) % SLOT_COUNT;
       ItemStack stack = blockEntity.items.get(slot);
-      if (stack.isEmpty() || blockEntity.results.get(slot).isEmpty() || blockEntity.dryTimes[slot] <= 0) {
+      if (stack.isEmpty()
+          || blockEntity.results.get(slot).isEmpty()
+          || blockEntity.dryTimes[slot] <= 0) {
         continue;
       }
 
       double[] slotPos = getSlotWorldPosition(state.getValue(DryingRackBlock.FACING), slot);
       level.addParticle(
           new ItemParticleOption(ParticleTypes.ITEM, stack),
-          pos.getX() + slotPos[0], pos.getY() + slotPos[1] - 0.04D, pos.getZ() + slotPos[2],
-          0.0D, -0.015D, 0.0D);
+          pos.getX() + slotPos[0],
+          pos.getY() + slotPos[1] - 0.04D,
+          pos.getZ() + slotPos[2],
+          0.0D,
+          -0.015D,
+          0.0D);
       return;
     }
   }

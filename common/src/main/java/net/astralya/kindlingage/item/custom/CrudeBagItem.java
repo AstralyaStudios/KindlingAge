@@ -48,7 +48,8 @@ public final class CrudeBagItem extends BundleItem {
   }
 
   @Override
-  public boolean overrideStackedOnOther(ItemStack bag, Slot slot, ClickAction action, Player player) {
+  public boolean overrideStackedOnOther(
+      ItemStack bag, Slot slot, ClickAction action, Player player) {
     if (action != ClickAction.SECONDARY) {
       return false;
     }
@@ -85,7 +86,11 @@ public final class CrudeBagItem extends BundleItem {
 
   @Override
   public boolean overrideOtherStackedOnMe(
-      ItemStack bag, ItemStack cursor, Slot slot, ClickAction action, Player player,
+      ItemStack bag,
+      ItemStack cursor,
+      Slot slot,
+      ClickAction action,
+      Player player,
       SlotAccess cursorAccess) {
     if (action != ClickAction.SECONDARY || !slot.allowModification(player)) {
       return false;
@@ -152,9 +157,10 @@ public final class CrudeBagItem extends BundleItem {
   @Override
   public void appendHoverText(
       ItemStack bag, Level level, List<Component> tooltip, TooltipFlag flag) {
-    tooltip.add(Component.translatable(
-        "item.minecraft.bundle.fullness", usedUnits(readContents(bag)), CAPACITY_UNITS)
-        .withStyle(ChatFormatting.GRAY));
+    tooltip.add(
+        Component.translatable(
+                "item.minecraft.bundle.fullness", usedUnits(readContents(bag)), CAPACITY_UNITS)
+            .withStyle(ChatFormatting.GRAY));
   }
 
   private static boolean canStore(ItemStack stack) {
@@ -224,7 +230,8 @@ public final class CrudeBagItem extends BundleItem {
   }
 
   private static ItemStack readStack(CompoundTag entry) {
-    return ItemStack.of(entry.contains("Item", Tag.TAG_COMPOUND) ? entry.getCompound("Item") : entry);
+    return ItemStack.of(
+        entry.contains("Item", Tag.TAG_COMPOUND) ? entry.getCompound("Item") : entry);
   }
 
   private static NonNullList<ItemStack> readContents(ItemStack bag) {

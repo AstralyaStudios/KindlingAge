@@ -29,8 +29,9 @@ public final class ModRecipeTypes {
                 }
               });
 
-  public static final RegistrySupplier<RecipeSerializer<ClayPotRecipe>> CLAY_POT_COOKING_SERIALIZER =
-      RECIPE_SERIALIZERS.register("clay_pot_cooking", ClayPotRecipe.Serializer::new);
+  public static final RegistrySupplier<RecipeSerializer<ClayPotRecipe>>
+      CLAY_POT_COOKING_SERIALIZER =
+          RECIPE_SERIALIZERS.register("clay_pot_cooking", ClayPotRecipe.Serializer::new);
 
   public static final RegistrySupplier<RecipeType<ClayPotRecipe>> CLAY_POT_COOKING =
       RECIPE_TYPES.register(

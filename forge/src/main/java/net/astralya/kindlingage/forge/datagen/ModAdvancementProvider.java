@@ -7,8 +7,8 @@ import net.astralya.kindlingage.advancement.ModAdvancement;
 import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.item.ModItems;
 import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.RequirementsStrategy;
 import net.minecraft.advancements.FrameType;
+import net.minecraft.advancements.RequirementsStrategy;
 import net.minecraft.advancements.critereon.ImpossibleTrigger;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.core.HolderLookup;
@@ -17,8 +17,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.common.data.ForgeAdvancementProvider;
 import net.minecraftforge.common.data.ExistingFileHelper;
+import net.minecraftforge.common.data.ForgeAdvancementProvider;
 
 public final class ModAdvancementProvider extends ForgeAdvancementProvider {
   private static final ResourceLocation BACKGROUND =
@@ -28,7 +28,11 @@ public final class ModAdvancementProvider extends ForgeAdvancementProvider {
       PackOutput output,
       CompletableFuture<HolderLookup.Provider> registries,
       ExistingFileHelper existingFileHelper) {
-    super(output, registries, existingFileHelper, List.of((lookup, writer, files) -> generate(writer)));
+    super(
+        output,
+        registries,
+        existingFileHelper,
+        List.of((lookup, writer, files) -> generate(writer)));
   }
 
   private static void generate(Consumer<Advancement> writer) {
@@ -39,13 +43,24 @@ public final class ModAdvancementProvider extends ForgeAdvancementProvider {
     Advancement tools =
         node(ModAdvancement.TOOLS_OF_THE_TRADE, ModItems.FLINT_HATCHET.get(), FrameType.TASK, true)
             .parent(root)
-            .addCriterion("has_flint_knife", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.FLINT_KNIFE.get()))
-            .addCriterion("has_flint_hatchet", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.FLINT_HATCHET.get()))
-            .addCriterion("has_flint_pick", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.FLINT_PICK.get()))
+            .addCriterion(
+                "has_flint_knife",
+                InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.FLINT_KNIFE.get()))
+            .addCriterion(
+                "has_flint_hatchet",
+                InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.FLINT_HATCHET.get()))
+            .addCriterion(
+                "has_flint_pick",
+                InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.FLINT_PICK.get()))
             .save(writer, ModAdvancement.TOOLS_OF_THE_TRADE.id().toString());
 
     Advancement hearth =
-        interaction(node(ModAdvancement.WHERE_THERES_SMOKE, ModItems.HEARTH_PIT.get(), FrameType.TASK, true))
+        interaction(
+                node(
+                    ModAdvancement.WHERE_THERES_SMOKE,
+                    ModItems.HEARTH_PIT.get(),
+                    FrameType.TASK,
+                    true))
             .parent(tools)
             .save(writer, ModAdvancement.WHERE_THERES_SMOKE.id().toString());
 
@@ -56,7 +71,9 @@ public final class ModAdvancementProvider extends ForgeAdvancementProvider {
 
     node(ModAdvancement.NEW_AGE, Items.IRON_INGOT, FrameType.GOAL, true)
         .parent(camp)
-        .addCriterion(ModAdvancement.HAS_IRON_INGOT, InventoryChangeTrigger.TriggerInstance.hasItems(Items.IRON_INGOT))
+        .addCriterion(
+            ModAdvancement.HAS_IRON_INGOT,
+            InventoryChangeTrigger.TriggerInstance.hasItems(Items.IRON_INGOT))
         .save(writer, ModAdvancement.NEW_AGE.id().toString());
 
     interaction(node(ModAdvancement.GONE_FISHING, ModBlocks.FISH_TRAP.get(), FrameType.TASK, false))
@@ -65,8 +82,11 @@ public final class ModAdvancementProvider extends ForgeAdvancementProvider {
 
     node(ModAdvancement.PRESERVED_PROVISIONS, ModItems.JERKY.get(), FrameType.TASK, false)
         .parent(hearth)
-        .addCriterion("has_dried_fish", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.DRIED_FISH.get()))
-        .addCriterion("has_jerky", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.JERKY.get()))
+        .addCriterion(
+            "has_dried_fish",
+            InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.DRIED_FISH.get()))
+        .addCriterion(
+            "has_jerky", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.JERKY.get()))
         .requirements(RequirementsStrategy.OR)
         .save(writer, ModAdvancement.PRESERVED_PROVISIONS.id().toString());
 
@@ -77,8 +97,7 @@ public final class ModAdvancementProvider extends ForgeAdvancementProvider {
 
   private static Advancement.Builder interaction(Advancement.Builder builder) {
     return builder.addCriterion(
-        ModAdvancement.INTERACTION,
-        new ImpossibleTrigger.TriggerInstance());
+        ModAdvancement.INTERACTION, new ImpossibleTrigger.TriggerInstance());
   }
 
   private static Advancement.Builder node(
@@ -86,9 +105,13 @@ public final class ModAdvancementProvider extends ForgeAdvancementProvider {
     String translation = "advancements.kindlingage." + advancement.id().getPath();
     return Advancement.Builder.advancement()
         .display(
-            icon, Component.translatable(translation + ".title"),
+            icon,
+            Component.translatable(translation + ".title"),
             Component.translatable(translation + ".description"),
             advancement == ModAdvancement.ROOT ? BACKGROUND : null,
-            type, notify, advancement == ModAdvancement.NEW_AGE, false);
+            type,
+            notify,
+            advancement == ModAdvancement.NEW_AGE,
+            false);
   }
 }

@@ -165,8 +165,15 @@ public final class FishTrapBlockEntity extends BlockEntity {
   private static void emitFishingAmbient(ServerLevel level, BlockPos pos) {
     if (level.getRandom().nextInt(100) == 0) {
       level.sendParticles(
-          ParticleTypes.BUBBLE, pos.getX() + 0.5D, pos.getY() + 0.6D, pos.getZ() + 0.5D,
-          2, 0.12D, 0.025D, 0.12D, 0.01D);
+          ParticleTypes.BUBBLE,
+          pos.getX() + 0.5D,
+          pos.getY() + 0.6D,
+          pos.getZ() + 0.5D,
+          2,
+          0.12D,
+          0.025D,
+          0.12D,
+          0.01D);
     }
     if (level.getRandom().nextInt(360) == 0) {
       level.playSound(
@@ -178,8 +185,15 @@ public final class FishTrapBlockEntity extends BlockEntity {
     double waterHeight = level.getFluidState(pos).getHeight(level, pos);
     double y = pos.getY() + Math.max(0.55D, waterHeight + 0.01D);
     level.sendParticles(
-        ParticleTypes.SPLASH, pos.getX() + 0.5D, y, pos.getZ() + 0.5D,
-        count, 0.14D, 0.04D, 0.14D, 0.04D);
+        ParticleTypes.SPLASH,
+        pos.getX() + 0.5D,
+        y,
+        pos.getZ() + 0.5D,
+        count,
+        0.14D,
+        0.04D,
+        0.14D,
+        0.04D);
     level.playSound(null, pos, SoundEvents.PLAYER_SPLASH, SoundSource.BLOCKS, volume, 1.15F);
   }
 

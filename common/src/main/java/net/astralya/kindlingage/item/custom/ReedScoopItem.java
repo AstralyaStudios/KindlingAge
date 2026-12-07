@@ -140,8 +140,7 @@ public final class ReedScoopItem extends Item {
             ? liquidContainer
             : null;
     boolean canWaterlog =
-        container != null
-            && container.canPlaceLiquid(level, placePos, placeState, Fluids.WATER);
+        container != null && container.canPlaceLiquid(level, placePos, placeState, Fluids.WATER);
 
     if (!canReplace && !canWaterlog) {
       return InteractionResult.FAIL;

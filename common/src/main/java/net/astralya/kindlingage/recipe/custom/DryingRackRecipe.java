@@ -18,7 +18,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-public record DryingRackRecipe(ResourceLocation id, Ingredient ingredient, ItemStack result, int duration)
+public record DryingRackRecipe(
+    ResourceLocation id, Ingredient ingredient, ItemStack result, int duration)
     implements Recipe<Container> {
   @Override
   public boolean matches(Container container, Level level) {
@@ -75,7 +76,8 @@ public record DryingRackRecipe(ResourceLocation id, Ingredient ingredient, ItemS
     }
 
     @Override
-    public @Nullable DryingRackRecipe fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
+    public @Nullable DryingRackRecipe fromNetwork(
+        ResourceLocation recipeId, FriendlyByteBuf buffer) {
       Ingredient ingredient = Ingredient.fromNetwork(buffer);
       ItemStack result = buffer.readItem();
       int duration = buffer.readVarInt();
@@ -95,8 +97,7 @@ public record DryingRackRecipe(ResourceLocation id, Ingredient ingredient, ItemS
               ? GsonHelper.getAsString(json, "item")
               : GsonHelper.getAsString(json, "id");
       int count = GsonHelper.getAsInt(json, "count", 1);
-      return new ItemStack(
-          BuiltInRegistries.ITEM.get(new ResourceLocation(itemName)), count);
+      return new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation(itemName)), count);
     }
   }
 }

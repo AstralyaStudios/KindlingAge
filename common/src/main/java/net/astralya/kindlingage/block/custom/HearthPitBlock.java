@@ -1,21 +1,24 @@
 package net.astralya.kindlingage.block.custom;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.astralya.kindlingage.advancement.ModAdvancement;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.block.entity.custom.HearthPitBlockEntity;
 import net.astralya.kindlingage.item.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -40,6 +43,8 @@ public final class HearthPitBlock extends BaseEntityBlock {
   public static final BooleanProperty LIT = BlockStateProperties.LIT;
   public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
+  public static final BooleanProperty DYING_FIRE = BooleanProperty.create("dying_fire");
+
   private static final VoxelShape SHAPE =
       Shapes.or(
           Shapes.box(0.1875D, 0.0D, 0.1875D, 0.8125D, 0.0625D, 0.8125D),
@@ -58,12 +63,17 @@ public final class HearthPitBlock extends BaseEntityBlock {
 
   public HearthPitBlock(Properties properties) {
     super(properties);
-    registerDefaultState(stateDefinition.any().setValue(LIT, false).setValue(FACING, Direction.NORTH));
+    registerDefaultState(
+        stateDefinition
+            .any()
+            .setValue(LIT, false)
+            .setValue(FACING, Direction.NORTH)
+            .setValue(DYING_FIRE, false));
   }
 
   @Override
   protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-    builder.add(LIT, FACING);
+    builder.add(LIT, FACING, DYING_FIRE);
   }
 
   @Override
@@ -128,12 +138,24 @@ public final class HearthPitBlock extends BaseEntityBlock {
         if (!wasLit && hearthPit.isBurning()) {
           ModAdvancement.WHERE_THERES_SMOKE.awardInteraction(player);
         }
+        if (wasLit && level instanceof ServerLevel serverLevel) {
+          serverLevel.sendParticles(
+              ParticleTypes.SMALL_FLAME,
+              pos.getX() + 0.5D,
+              pos.getY() + 0.23D,
+              pos.getZ() + 0.5D,
+              5,
+              0.14D,
+              0.04D,
+              0.14D,
+              0.025D);
+        }
         level.playSound(
             null,
             pos,
             wasLit ? SoundEvents.CAMPFIRE_CRACKLE : SoundEvents.FLINTANDSTEEL_USE,
             SoundSource.BLOCKS,
-            wasLit ? 0.45F : 0.8F,
+            wasLit ? 0.32F : 0.8F,
             1.0F);
         player.awardStat(Stats.INTERACT_WITH_CAMPFIRE);
       }
@@ -149,7 +171,8 @@ public final class HearthPitBlock extends BaseEntityBlock {
       if (!player.getAbilities().instabuild) {
         player.setItemInHand(hand, new ItemStack(Items.BUCKET));
       }
-      level.playSound(null, pos, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 0.8F, 1.0F);
+      level.playSound(
+          null, pos, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 0.8F, 1.0F);
       return InteractionResult.CONSUME;
     }
 
@@ -189,6 +212,21 @@ public final class HearthPitBlock extends BaseEntityBlock {
     }
 
     super.onRemove(state, level, pos, newState, movedByPiston);
+  }
+
+  @Override
+  public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+    if (state.getValue(LIT) && random.nextInt(10) == 0) {
+      level.playLocalSound(
+          pos.getX() + 0.5D,
+          pos.getY() + 0.5D,
+          pos.getZ() + 0.5D,
+          SoundEvents.CAMPFIRE_CRACKLE,
+          SoundSource.BLOCKS,
+          0.5F + random.nextFloat(),
+          0.6F + random.nextFloat() * 0.7F,
+          false);
+    }
   }
 
   @Override

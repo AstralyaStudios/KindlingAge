@@ -69,7 +69,15 @@ public final class DryingRackRecipeBuilder implements RecipeBuilder {
         .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
         .rewards(AdvancementRewards.Builder.recipe(recipeId))
         .requirements(RequirementsStrategy.OR);
-    writer.accept(new Result(recipeId, category, group, ingredient, new ItemStack(result, count), duration, advancement));
+    writer.accept(
+        new Result(
+            recipeId,
+            category,
+            group,
+            ingredient,
+            new ItemStack(result, count),
+            duration,
+            advancement));
   }
 
   private void ensureValid(ResourceLocation recipeId) {
@@ -95,8 +103,7 @@ public final class DryingRackRecipeBuilder implements RecipeBuilder {
 
       json.add("ingredient", ingredient.toJson());
       JsonObject resultJson = new JsonObject();
-      resultJson.addProperty(
-          "item", ForgeRegistries.ITEMS.getKey(result.getItem()).toString());
+      resultJson.addProperty("item", ForgeRegistries.ITEMS.getKey(result.getItem()).toString());
       if (result.getCount() != 1) {
         resultJson.addProperty("count", result.getCount());
       }

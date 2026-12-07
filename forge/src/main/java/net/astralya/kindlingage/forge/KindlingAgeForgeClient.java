@@ -1,6 +1,5 @@
 package net.astralya.kindlingage.forge;
 
-import net.astralya.kindlingage.GameplayConfigSync;
 import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
@@ -10,6 +9,7 @@ import net.astralya.kindlingage.client.renderer.blockentity.FishTrapBlockEntityR
 import net.astralya.kindlingage.client.renderer.blockentity.HearthPitBlockEntityRenderer;
 import net.astralya.kindlingage.client.renderer.blockentity.WickerBasketBlockEntityRenderer;
 import net.astralya.kindlingage.client.renderer.entity.ThrownSpearRenderer;
+import net.astralya.kindlingage.config.GameplayConfigSync;
 import net.astralya.kindlingage.entity.ModEntityTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -22,7 +22,10 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
-@Mod.EventBusSubscriber(modid = KindlingAge.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(
+    modid = KindlingAge.MOD_ID,
+    bus = Mod.EventBusSubscriber.Bus.MOD,
+    value = Dist.CLIENT)
 public final class KindlingAgeForgeClient {
   private KindlingAgeForgeClient() {}
 
@@ -42,20 +45,30 @@ public final class KindlingAgeForgeClient {
   public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
     event.registerBlockEntityRenderer(
         ModBlockEntityTypes.CLAY_POT.get(),
-        context -> new ClayPotBlockEntityRenderer(context, () ->
-            Minecraft.getInstance().getModelManager().getModel(ClayPotBlockEntityRenderer.POT_SUPPORTS_MODEL)));
-    event.registerBlockEntityRenderer(ModBlockEntityTypes.DRYING_RACK.get(), DryingRackBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(ModBlockEntityTypes.FISH_TRAP.get(), FishTrapBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(ModBlockEntityTypes.WICKER_BASKET.get(), WickerBasketBlockEntityRenderer::new);
+        context ->
+            new ClayPotBlockEntityRenderer(
+                context,
+                () ->
+                    Minecraft.getInstance()
+                        .getModelManager()
+                        .getModel(ClayPotBlockEntityRenderer.POT_SUPPORTS_MODEL)));
+    event.registerBlockEntityRenderer(
+        ModBlockEntityTypes.DRYING_RACK.get(), DryingRackBlockEntityRenderer::new);
+    event.registerBlockEntityRenderer(
+        ModBlockEntityTypes.FISH_TRAP.get(), FishTrapBlockEntityRenderer::new);
+    event.registerBlockEntityRenderer(
+        ModBlockEntityTypes.WICKER_BASKET.get(), WickerBasketBlockEntityRenderer::new);
     event.registerBlockEntityRenderer(
         ModBlockEntityTypes.HEARTH_PIT.get(),
-        context -> new HearthPitBlockEntityRenderer(context, () ->
-            Minecraft.getInstance().getModelManager().getModel(HearthPitBlockEntityRenderer.STICK_MODEL)));
+        context ->
+            new HearthPitBlockEntityRenderer(
+                context, model -> Minecraft.getInstance().getModelManager().getModel(model)));
   }
 
   @SubscribeEvent
   public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
     event.register(HearthPitBlockEntityRenderer.STICK_MODEL);
+    event.register(HearthPitBlockEntityRenderer.SEED_TRAY_MODEL);
     event.register(ClayPotBlockEntityRenderer.POT_SUPPORTS_MODEL);
   }
 }

@@ -21,7 +21,9 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
   private static final float FISH_X = 5.0F / 16.0F;
   private static final float SEEDS_X = 11.0F / 16.0F;
   private static final float PILE_Z = 8.0F / 16.0F;
-  private static final float[] PILE_ROTATIONS = {0.0F, 27.5F, -18.0F, 41.0F, -33.0F, 14.0F, -9.0F, 36.0F};
+  private static final float[] PILE_ROTATIONS = {
+    0.0F, 27.5F, -18.0F, 41.0F, -33.0F, 14.0F, -9.0F, 36.0F
+  };
 
   private final ItemRenderer itemRenderer;
 
@@ -39,8 +41,30 @@ public final class FishTrapBlockEntityRenderer implements BlockEntityRenderer<Fi
       int packedOverlay) {
     Direction facing = blockEntity.getBlockState().getValue(FishTrapBlock.FACING);
 
-    renderPile(blockEntity, poseStack, buffer, packedLight, packedOverlay, facing, new ItemStack(ModItems.WILD_SEEDS.get()), blockEntity.getBaitCount(), SEEDS_X, PILE_Z, 17);
-    renderPile(blockEntity, poseStack, buffer, packedLight, packedOverlay, facing, blockEntity.getCatchStack(), blockEntity.getCatchCount(), FISH_X, PILE_Z, 53);
+    renderPile(
+        blockEntity,
+        poseStack,
+        buffer,
+        packedLight,
+        packedOverlay,
+        facing,
+        new ItemStack(ModItems.WILD_SEEDS.get()),
+        blockEntity.getBaitCount(),
+        SEEDS_X,
+        PILE_Z,
+        17);
+    renderPile(
+        blockEntity,
+        poseStack,
+        buffer,
+        packedLight,
+        packedOverlay,
+        facing,
+        blockEntity.getCatchStack(),
+        blockEntity.getCatchCount(),
+        FISH_X,
+        PILE_Z,
+        53);
   }
 
   private void renderPile(

@@ -44,7 +44,8 @@ public final class ModBlockEntityTypes {
       BLOCK_ENTITY_TYPES.register(
           "wicker_basket",
           () ->
-              BlockEntityType.Builder.of(WickerBasketBlockEntity::new, ModBlocks.WICKER_BASKET.get())
+              BlockEntityType.Builder.of(
+                      WickerBasketBlockEntity::new, ModBlocks.WICKER_BASKET.get())
                   .build(null));
 
   public static final RegistrySupplier<BlockEntityType<HearthPitBlockEntity>> HEARTH_PIT =

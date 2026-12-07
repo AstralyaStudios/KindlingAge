@@ -21,12 +21,13 @@ public final class KindlingAgeForgeDataGenerator {
     ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
     CompletableFuture<HolderLookup.Provider> registries = event.getLookupProvider();
 
-    ModBlockTagProvider blockTags =
-        new ModBlockTagProvider(output, registries, existingFileHelper);
+    ModBlockTagProvider blockTags = new ModBlockTagProvider(output, registries, existingFileHelper);
 
-    generator.addProvider(event.includeClient(), new ModItemModelProvider(output, existingFileHelper));
+    generator.addProvider(
+        event.includeClient(), new ModItemModelProvider(output, existingFileHelper));
     generator.addProvider(event.includeClient(), new ModLanguageProvider(output));
-    generator.addProvider(event.includeClient(), new ModBlockStateProvider(output, existingFileHelper));
+    generator.addProvider(
+        event.includeClient(), new ModBlockStateProvider(output, existingFileHelper));
     generator.addProvider(event.includeServer(), new ModRecipeProvider(output));
     generator.addProvider(event.includeServer(), new ModBlockLootTableProvider(output));
     generator.addProvider(

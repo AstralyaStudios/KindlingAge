@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.astralya.kindlingage.KindlingAge;
-import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.forge.datagen.custom.DryingRackRecipeBuilder;
 import net.astralya.kindlingage.item.ModItems;
 import net.astralya.kindlingage.recipe.custom.ClayPotRecipe;
@@ -121,10 +120,11 @@ public final class ModRecipeProvider extends RecipeProvider {
         .save(writer);
 
     ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.DRYING_RACK.get())
-        .pattern("SSS")
-        .pattern("S S")
-        .pattern("S S")
-        .define('S', Items.STICK)
+        .pattern("XXX")
+        .pattern("A A")
+        .pattern("X X")
+        .define('X', Items.STICK)
+        .define('A', Items.SUGAR_CANE)
         .unlockedBy("has_stick", has(Items.STICK))
         .save(writer);
 
@@ -201,14 +201,26 @@ public final class ModRecipeProvider extends RecipeProvider {
 
   private void buildClayPotRecipes(Consumer<FinishedRecipe> writer) {
     saveClayPotRecipe(
-        writer, "mushroom_stew", Items.MUSHROOM_STEW, 1800, 0x926744,
+        writer,
+        "mushroom_stew",
+        Items.MUSHROOM_STEW,
+        1800,
+        0x926744,
         new ClayPotRecipe.Portion(Ingredient.of(Items.RED_MUSHROOM), 1),
         new ClayPotRecipe.Portion(Ingredient.of(Items.BROWN_MUSHROOM), 1));
     saveClayPotRecipe(
-        writer, "beetroot_soup", Items.BEETROOT_SOUP, 1800, 0xA13E45,
+        writer,
+        "beetroot_soup",
+        Items.BEETROOT_SOUP,
+        1800,
+        0xA13E45,
         new ClayPotRecipe.Portion(Ingredient.of(Items.BEETROOT), 4));
     saveClayPotRecipe(
-        writer, "rabbit_stew", Items.RABBIT_STEW, 1800, 0xC49A55,
+        writer,
+        "rabbit_stew",
+        Items.RABBIT_STEW,
+        1800,
+        0xC49A55,
         new ClayPotRecipe.Portion(Ingredient.of(Items.RABBIT, Items.COOKED_RABBIT), 1),
         new ClayPotRecipe.Portion(Ingredient.of(Items.POTATO, Items.BAKED_POTATO), 1),
         new ClayPotRecipe.Portion(Ingredient.of(Items.CARROT), 1),
@@ -216,11 +228,21 @@ public final class ModRecipeProvider extends RecipeProvider {
   }
 
   private static void saveClayPotRecipe(
-      Consumer<FinishedRecipe> writer, String name, Item result, int duration, int liquidColor,
+      Consumer<FinishedRecipe> writer,
+      String name,
+      Item result,
+      int duration,
+      int liquidColor,
       ClayPotRecipe.Portion... ingredients) {
-    ClayPotRecipe recipe = new ClayPotRecipe(
-        id(name + "_from_clay_pot"), List.of(ingredients), new ItemStack(result),
-        1000, duration, 2, Optional.of(liquidColor));
+    ClayPotRecipe recipe =
+        new ClayPotRecipe(
+            id(name + "_from_clay_pot"),
+            List.of(ingredients),
+            new ItemStack(result),
+            1000,
+            duration,
+            2,
+            Optional.of(liquidColor));
     writer.accept(new ClayPotCookingData(recipe));
   }
 
