@@ -1,6 +1,7 @@
 package net.astralya.kindlingage.item;
 
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -26,7 +27,7 @@ public final class ModToolTiers {
         }
 
         @Override
-        public net.minecraft.tags.TagKey<Block> getIncorrectBlocksForDrops() {
+        public TagKey<Block> getIncorrectBlocksForDrops() {
           return BlockTags.INCORRECT_FOR_WOODEN_TOOL;
         }
 

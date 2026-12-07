@@ -1,0 +1,9 @@
+{
+  "values": [
+    "kindlingage:roasted_mushroom",
+    {
+      "id": "#c:mushrooms",
+      "required": false
+    }
+  ]
+}

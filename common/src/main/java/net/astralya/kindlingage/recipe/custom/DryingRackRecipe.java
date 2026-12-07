@@ -16,11 +16,12 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.Level;
 
 public record DryingRackRecipe(Ingredient ingredient, ItemStack result, int duration)
     implements Recipe<SingleRecipeInput> {
   @Override
-  public boolean matches(SingleRecipeInput input, net.minecraft.world.level.Level level) {
+  public boolean matches(SingleRecipeInput input, Level level) {
     return ingredient.test(input.item());
   }
 

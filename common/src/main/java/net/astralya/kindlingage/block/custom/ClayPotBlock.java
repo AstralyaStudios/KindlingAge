@@ -1,10 +1,10 @@
 package net.astralya.kindlingage.block.custom;
 
-import net.astralya.kindlingage.KindlingAgeConfig;
 import com.mojang.serialization.MapCodec;
 import net.astralya.kindlingage.advancement.ModAdvancement;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.block.entity.custom.ClayPotBlockEntity;
+import net.astralya.kindlingage.config.KindlingAgeConfig;
 import net.astralya.kindlingage.item.ModItems;
 import net.astralya.kindlingage.item.custom.ReedScoopItem;
 import net.minecraft.core.BlockPos;
@@ -87,8 +87,12 @@ public final class ClayPotBlock extends BaseEntityBlock {
 
   @Override
   protected BlockState updateShape(
-      BlockState state, Direction direction, BlockState neighborState, LevelAccessor level,
-      BlockPos pos, BlockPos neighborPos) {
+      BlockState state,
+      Direction direction,
+      BlockState neighborState,
+      LevelAccessor level,
+      BlockPos pos,
+      BlockPos neighborPos) {
     if (direction == Direction.DOWN) {
       return state.setValue(MOUNTED, neighborState.getBlock() instanceof HearthPitBlock);
     }
@@ -158,17 +162,27 @@ public final class ClayPotBlock extends BaseEntityBlock {
     if (rottenFlesh || gravel) {
       if (pot.drainWater(WASHING_WATER_MB)) {
         stack.shrink(1);
-        ItemStack result = rottenFlesh
-            ? new ItemStack(ModItems.SOAKED_HIDE.get())
-            : (level.random.nextFloat() < KindlingAgeConfig.snapshot().gravelWashingSuccessChance() ? new ItemStack(Items.FLINT) : ItemStack.EMPTY);
+        ItemStack result =
+            rottenFlesh
+                ? new ItemStack(ModItems.SOAKED_HIDE.get())
+                : (level.random.nextFloat()
+                        < KindlingAgeConfig.snapshot().gravelWashingSuccessChance()
+                    ? new ItemStack(Items.FLINT)
+                    : ItemStack.EMPTY);
         if (!result.isEmpty() && !player.getInventory().add(result)) {
           player.drop(result, false);
         }
         level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.25F, 1.2F);
         serverLevel.sendParticles(
-            ParticleTypes.SPLASH, pos.getX() + 0.5D,
-            pos.getY() + pot.getWaterSurfaceHeight() + 0.08D, pos.getZ() + 0.5D,
-            5, 0.12D, 0.04D, 0.12D, 0.02D);
+            ParticleTypes.SPLASH,
+            pos.getX() + 0.5D,
+            pos.getY() + pot.getWaterSurfaceHeight() + 0.08D,
+            pos.getZ() + 0.5D,
+            5,
+            0.12D,
+            0.04D,
+            0.12D,
+            0.02D);
       }
       return ItemInteractionResult.CONSUME;
     }
@@ -211,7 +225,8 @@ public final class ClayPotBlock extends BaseEntityBlock {
 
     if (glassBottle && pot.drainWater(BOTTLE_MB)) {
       if (!player.getAbilities().instabuild) {
-        player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, createWaterBottle()));
+        player.setItemInHand(
+            hand, ItemUtils.createFilledResult(stack, player, createWaterBottle()));
       }
 
       level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -240,7 +255,8 @@ public final class ClayPotBlock extends BaseEntityBlock {
   @Override
   protected void onRemove(
       BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-    if (!level.isClientSide && !state.is(newState.getBlock())
+    if (!level.isClientSide
+        && !state.is(newState.getBlock())
         && level.getBlockEntity(pos) instanceof ClayPotBlockEntity pot) {
       pot.dropUncommittedIngredients(level, pos);
     }
@@ -251,8 +267,10 @@ public final class ClayPotBlock extends BaseEntityBlock {
   public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
       Level level, BlockState state, BlockEntityType<T> type) {
     return level.isClientSide
-        ? createTickerHelper(type, ModBlockEntityTypes.CLAY_POT.get(), ClayPotBlockEntity::clientTick)
-        : createTickerHelper(type, ModBlockEntityTypes.CLAY_POT.get(), ClayPotBlockEntity::serverTick);
+        ? createTickerHelper(
+            type, ModBlockEntityTypes.CLAY_POT.get(), ClayPotBlockEntity::clientTick)
+        : createTickerHelper(
+            type, ModBlockEntityTypes.CLAY_POT.get(), ClayPotBlockEntity::serverTick);
   }
 
   private static ItemStack createWaterBottle() {

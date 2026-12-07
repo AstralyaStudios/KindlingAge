@@ -36,7 +36,8 @@ interface BlockGetterMixin {
     if (potHit != null
         && potHit.getLocation().y < potPos.getY()
         && (original == null
-            || from.distanceToSqr(potHit.getLocation()) < from.distanceToSqr(original.getLocation()))) {
+            || from.distanceToSqr(potHit.getLocation())
+                < from.distanceToSqr(original.getLocation()))) {
       result.setReturnValue(potHit);
     }
   }

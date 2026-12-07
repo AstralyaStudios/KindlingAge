@@ -26,7 +26,8 @@ public final class FlintKnapping {
     InteractionEvent.RIGHT_CLICK_BLOCK.register(FlintKnapping::knap);
   }
 
-  private static EventResult knap(Player player, InteractionHand hand, BlockPos pos, Direction face) {
+  private static EventResult knap(
+      Player player, InteractionHand hand, BlockPos pos, Direction face) {
     ItemStack stack = player.getItemInHand(hand);
     if (!stack.is(Items.FLINT) || player.isSpectator()) {
       return EventResult.pass();
@@ -44,8 +45,9 @@ public final class FlintKnapping {
       }
       stack.shrink(1);
       Vec3 chipPosition = pos.getCenter().relative(face, 0.65D);
-      boolean producedFlakes = FlintInteractions.spawnResource(
-          serverLevel, chipPosition, new ItemStack(ModItems.FLINT_FLAKE.get(), FLAKE_COUNT));
+      boolean producedFlakes =
+          FlintInteractions.spawnResource(
+              serverLevel, chipPosition, new ItemStack(ModItems.FLINT_FLAKE.get(), FLAKE_COUNT));
       FlintInteractions.play(serverLevel, chipPosition, state, SoundEvents.STONE_HIT, 0.45F, 1.2F);
       if (producedFlakes) {
         ModAdvancement.ROOT.awardInteraction(player);

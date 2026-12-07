@@ -30,49 +30,81 @@ public final class ModAdvancementProvider extends AdvancementProvider {
       PackOutput output,
       CompletableFuture<HolderLookup.Provider> registries,
       ExistingFileHelper existingFileHelper) {
-    super(output, registries, existingFileHelper, List.of((lookup, writer, files) -> generate(writer)));
+    super(
+        output,
+        registries,
+        existingFileHelper,
+        List.of((lookup, writer, files) -> generate(writer)));
   }
 
   private static void generate(Consumer<AdvancementHolder> writer) {
     AdvancementHolder root =
-        interaction(node(ModAdvancement.ROOT, ModItems.FLINT_FLAKE.get(), AdvancementType.TASK, true))
+        interaction(
+                node(ModAdvancement.ROOT, ModItems.FLINT_FLAKE.get(), AdvancementType.TASK, true))
             .save(writer, ModAdvancement.ROOT.id().toString());
 
     AdvancementHolder tools =
-        node(ModAdvancement.TOOLS_OF_THE_TRADE, ModItems.FLINT_HATCHET.get(), AdvancementType.TASK, true)
+        node(
+                ModAdvancement.TOOLS_OF_THE_TRADE,
+                ModItems.FLINT_HATCHET.get(),
+                AdvancementType.TASK,
+                true)
             .parent(root)
-            .addCriterion("has_flint_knife", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.FLINT_KNIFE.get()))
-            .addCriterion("has_flint_hatchet", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.FLINT_HATCHET.get()))
-            .addCriterion("has_flint_pick", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.FLINT_PICK.get()))
+            .addCriterion(
+                "has_flint_knife",
+                InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.FLINT_KNIFE.get()))
+            .addCriterion(
+                "has_flint_hatchet",
+                InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.FLINT_HATCHET.get()))
+            .addCriterion(
+                "has_flint_pick",
+                InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.FLINT_PICK.get()))
             .save(writer, ModAdvancement.TOOLS_OF_THE_TRADE.id().toString());
 
     AdvancementHolder hearth =
-        interaction(node(ModAdvancement.WHERE_THERES_SMOKE, ModItems.HEARTH_PIT.get(), AdvancementType.TASK, true))
+        interaction(
+                node(
+                    ModAdvancement.WHERE_THERES_SMOKE,
+                    ModItems.HEARTH_PIT.get(),
+                    AdvancementType.TASK,
+                    true))
             .parent(tools)
             .save(writer, ModAdvancement.WHERE_THERES_SMOKE.id().toString());
 
     AdvancementHolder camp =
-        interaction(node(ModAdvancement.MAKE_CAMP, ModItems.REED_MAT.get(), AdvancementType.TASK, true))
+        interaction(
+                node(ModAdvancement.MAKE_CAMP, ModItems.REED_MAT.get(), AdvancementType.TASK, true))
             .parent(hearth)
             .save(writer, ModAdvancement.MAKE_CAMP.id().toString());
 
     node(ModAdvancement.NEW_AGE, Items.IRON_INGOT, AdvancementType.GOAL, true)
         .parent(camp)
-        .addCriterion(ModAdvancement.HAS_IRON_INGOT, InventoryChangeTrigger.TriggerInstance.hasItems(Items.IRON_INGOT))
+        .addCriterion(
+            ModAdvancement.HAS_IRON_INGOT,
+            InventoryChangeTrigger.TriggerInstance.hasItems(Items.IRON_INGOT))
         .save(writer, ModAdvancement.NEW_AGE.id().toString());
 
-    interaction(node(ModAdvancement.GONE_FISHING, ModBlocks.FISH_TRAP.get(), AdvancementType.TASK, false))
+    interaction(
+            node(
+                ModAdvancement.GONE_FISHING,
+                ModBlocks.FISH_TRAP.get(),
+                AdvancementType.TASK,
+                false))
         .parent(hearth)
         .save(writer, ModAdvancement.GONE_FISHING.id().toString());
 
     node(ModAdvancement.PRESERVED_PROVISIONS, ModItems.JERKY.get(), AdvancementType.TASK, false)
         .parent(hearth)
-        .addCriterion("has_dried_fish", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.DRIED_FISH.get()))
-        .addCriterion("has_jerky", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.JERKY.get()))
+        .addCriterion(
+            "has_dried_fish",
+            InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.DRIED_FISH.get()))
+        .addCriterion(
+            "has_jerky", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.JERKY.get()))
         .requirements(AdvancementRequirements.Strategy.OR)
         .save(writer, ModAdvancement.PRESERVED_PROVISIONS.id().toString());
 
-    interaction(node(ModAdvancement.POT_LUCK, ModBlocks.CLAY_POT.get(), AdvancementType.TASK, false))
+    interaction(
+            node(ModAdvancement.POT_LUCK, ModBlocks.CLAY_POT.get(), AdvancementType.TASK, false))
         .parent(hearth)
         .save(writer, ModAdvancement.POT_LUCK.id().toString());
   }
@@ -88,9 +120,13 @@ public final class ModAdvancementProvider extends AdvancementProvider {
     String translation = "advancements.kindlingage." + advancement.id().getPath();
     return Advancement.Builder.advancement()
         .display(
-            icon, Component.translatable(translation + ".title"),
+            icon,
+            Component.translatable(translation + ".title"),
             Component.translatable(translation + ".description"),
             advancement == ModAdvancement.ROOT ? BACKGROUND : null,
-            type, notify, advancement == ModAdvancement.NEW_AGE, false);
+            type,
+            notify,
+            advancement == ModAdvancement.NEW_AGE,
+            false);
   }
 }

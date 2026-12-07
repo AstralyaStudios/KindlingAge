@@ -1,17 +1,16 @@
 modLoader = "javafml"
 loaderVersion = "[4,)"
-#issueTrackerURL = ""
-license = "Insert License Here"
+issueTrackerURL = "https://github.com/AstralyaStudios/KindlingAge/issues"
+license = "CC0-1.0"
 
 [[mods]]
 modId = "kindlingage"
 version = "${version}"
 displayName = "Kindling Age"
-authors = "Me!"
+authors = "Astralya Studios"
 description = '''
-This is an example description! Tell everyone what your mod is about!
+Primitive tools, campcraft, and survival before the Iron Age.
 '''
-#logoFile = ""
 
 [[dependencies.kindlingage]]
 modId = "neoforge"

@@ -103,7 +103,13 @@ public final class ClayPotBlockEntityRenderer implements BlockEntityRenderer<Cla
       poseStack.mulPose(Axis.XP.rotationDegrees(INGREDIENT_TILT[slot]));
       poseStack.scale(INGREDIENT_SCALE, INGREDIENT_SCALE, INGREDIENT_SCALE);
       itemRenderer.renderStatic(
-          stack, ItemDisplayContext.NONE, packedLight, packedOverlay, poseStack, buffer, level,
+          stack,
+          ItemDisplayContext.NONE,
+          packedLight,
+          packedOverlay,
+          poseStack,
+          buffer,
+          level,
           seed + slot);
       poseStack.popPose();
     }
@@ -212,28 +218,51 @@ public final class ClayPotBlockEntityRenderer implements BlockEntityRenderer<Cla
   }
 
   private void renderMountedPot(
-      ClayPotBlockEntity pot, Level level, PoseStack poseStack, MultiBufferSource buffer,
-      int packedLight, int packedOverlay) {
+      ClayPotBlockEntity pot,
+      Level level,
+      PoseStack poseStack,
+      MultiBufferSource buffer,
+      int packedLight,
+      int packedOverlay) {
     BlockPos hearthPos = pot.getBlockPos().below();
     BlockState hearth = level.getBlockState(hearthPos);
     VertexConsumer consumer = buffer.getBuffer(Sheets.solidBlockSheet());
     if (hearth.getBlock() instanceof HearthPitBlock) {
-      float yaw = HearthPitBlockEntityRenderer.rotationForNorthBasis(hearth.getValue(CampfireBlock.FACING));
+      float yaw =
+          HearthPitBlockEntityRenderer.rotationForNorthBasis(hearth.getValue(CampfireBlock.FACING));
       poseStack.rotateAround(Axis.YP.rotationDegrees(yaw), 0.5F, 0.0F, 0.5F);
       poseStack.pushPose();
       poseStack.translate(0.0D, -1.0D, 0.0D);
-      blockRenderer.getModelRenderer().renderModel(
-          poseStack.last(), consumer, hearth, potSupportsModel.get(),
-          1.0F, 1.0F, 1.0F, LevelRenderer.getLightColor(level, hearthPos), packedOverlay);
+      blockRenderer
+          .getModelRenderer()
+          .renderModel(
+              poseStack.last(),
+              consumer,
+              hearth,
+              potSupportsModel.get(),
+              1.0F,
+              1.0F,
+              1.0F,
+              LevelRenderer.getLightColor(level, hearthPos),
+              packedOverlay);
       poseStack.popPose();
     }
 
     BlockState state = pot.getBlockState();
     poseStack.pushPose();
     poseStack.translate(0.0D, pot.getMountOffset(), 0.0D);
-    blockRenderer.getModelRenderer().renderModel(
-        poseStack.last(), consumer, state, blockRenderer.getBlockModel(state),
-        1.0F, 1.0F, 1.0F, packedLight, packedOverlay);
+    blockRenderer
+        .getModelRenderer()
+        .renderModel(
+            poseStack.last(),
+            consumer,
+            state,
+            blockRenderer.getBlockModel(state),
+            1.0F,
+            1.0F,
+            1.0F,
+            packedLight,
+            packedOverlay);
     poseStack.popPose();
   }
 
@@ -261,5 +290,4 @@ public final class ClayPotBlockEntityRenderer implements BlockEntityRenderer<Cla
     consumer.setLight(packedLight);
     consumer.setNormal(pose, nx, ny, nz);
   }
-
 }

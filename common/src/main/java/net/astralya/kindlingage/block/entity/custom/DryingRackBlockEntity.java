@@ -1,5 +1,6 @@
 package net.astralya.kindlingage.block.entity.custom;
 
+import java.util.Optional;
 import net.astralya.kindlingage.block.custom.DryingRackBlock;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.recipe.ModRecipeTypes;
@@ -17,6 +18,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -168,15 +170,21 @@ public final class DryingRackBlockEntity extends BlockEntity {
     for (int offset = 0; offset < SLOT_COUNT; offset++) {
       int slot = (start + offset) % SLOT_COUNT;
       ItemStack stack = blockEntity.items.get(slot);
-      if (stack.isEmpty() || blockEntity.results.get(slot).isEmpty() || blockEntity.dryTimes[slot] <= 0) {
+      if (stack.isEmpty()
+          || blockEntity.results.get(slot).isEmpty()
+          || blockEntity.dryTimes[slot] <= 0) {
         continue;
       }
 
       double[] slotPos = getSlotWorldPosition(state.getValue(DryingRackBlock.FACING), slot);
       level.addParticle(
           new ItemParticleOption(ParticleTypes.ITEM, stack),
-          pos.getX() + slotPos[0], pos.getY() + slotPos[1] - 0.04D, pos.getZ() + slotPos[2],
-          0.0D, -0.015D, 0.0D);
+          pos.getX() + slotPos[0],
+          pos.getY() + slotPos[1] - 0.04D,
+          pos.getZ() + slotPos[2],
+          0.0D,
+          -0.015D,
+          0.0D);
       return;
     }
   }
@@ -184,10 +192,10 @@ public final class DryingRackBlockEntity extends BlockEntity {
   @Override
   protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
     super.saveAdditional(tag, registries);
-    net.minecraft.world.ContainerHelper.saveAllItems(tag, items, true, registries);
+    ContainerHelper.saveAllItems(tag, items, true, registries);
 
     CompoundTag resultsTag = new CompoundTag();
-    net.minecraft.world.ContainerHelper.saveAllItems(resultsTag, results, true, registries);
+    ContainerHelper.saveAllItems(resultsTag, results, true, registries);
     tag.put("Results", resultsTag);
     tag.putIntArray("Progress", progress);
     tag.putIntArray("DryTimes", dryTimes);
@@ -197,12 +205,11 @@ public final class DryingRackBlockEntity extends BlockEntity {
   protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
     super.loadAdditional(tag, registries);
     items.clear();
-    net.minecraft.world.ContainerHelper.loadAllItems(tag, items, registries);
+    ContainerHelper.loadAllItems(tag, items, registries);
 
     results.clear();
     if (tag.contains("Results")) {
-      net.minecraft.world.ContainerHelper.loadAllItems(
-          tag.getCompound("Results"), results, registries);
+      ContainerHelper.loadAllItems(tag.getCompound("Results"), results, registries);
     }
 
     int[] savedProgress = tag.getIntArray("Progress");
@@ -225,9 +232,9 @@ public final class DryingRackBlockEntity extends BlockEntity {
     return ClientboundBlockEntityDataPacket.create(this);
   }
 
-  private java.util.Optional<RecipeHolder<DryingRackRecipe>> getRecipe(ItemStack stack) {
+  private Optional<RecipeHolder<DryingRackRecipe>> getRecipe(ItemStack stack) {
     if (level == null) {
-      return java.util.Optional.empty();
+      return Optional.empty();
     }
 
     return quickCheck.getRecipeFor(new SingleRecipeInput(stack), level);

@@ -1,7 +1,7 @@
 package net.astralya.kindlingage.item.custom;
 
-import net.astralya.kindlingage.KindlingAgeConfig;
 import java.util.function.Supplier;
+import net.astralya.kindlingage.config.KindlingAgeConfig;
 import net.astralya.kindlingage.util.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +23,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 public final class FlintKnifeItem extends Item {
+  public static final int FIBER_COUNT = 1;
+  public static final int WILD_SEED_COUNT = 1;
   private static final float ATTACK_SPEED_MODIFIER = -2.6f;
 
   private final Supplier<Item> fiberItem;
@@ -78,9 +80,11 @@ public final class FlintKnifeItem extends Item {
     }
 
     if (fiber) {
-      FlintInteractions.spawnResource(serverLevel, pos.getCenter(), new ItemStack(fiberItem.get(), fiberCount));
+      FlintInteractions.spawnResource(
+          serverLevel, pos.getCenter(), new ItemStack(fiberItem.get(), fiberCount));
     } else if (level.random.nextFloat() < KindlingAgeConfig.snapshot().wildSeedDropChance()) {
-      FlintInteractions.spawnResource(serverLevel, pos.getCenter(), new ItemStack(wildSeedItem.get(), wildSeedCount));
+      FlintInteractions.spawnResource(
+          serverLevel, pos.getCenter(), new ItemStack(wildSeedItem.get(), wildSeedCount));
     }
     FlintInteractions.play(
         serverLevel, pos.getCenter(), state, SoundEvents.SHEEP_SHEAR, 0.25F, 1.4F);

@@ -13,7 +13,8 @@ abstract class SectionCompilerMixin {
   @Inject(method = "handleBlockEntity", at = @At("RETURN"))
   private void kindlingage$deduplicateMountedPot(
       SectionCompiler.Results results, BlockEntity blockEntity, CallbackInfo callback) {
-    if (blockEntity instanceof ClayPotBlockEntity && results.globalBlockEntities.contains(blockEntity)) {
+    if (blockEntity instanceof ClayPotBlockEntity
+        && results.globalBlockEntities.contains(blockEntity)) {
       results.blockEntities.remove(blockEntity);
     }
   }

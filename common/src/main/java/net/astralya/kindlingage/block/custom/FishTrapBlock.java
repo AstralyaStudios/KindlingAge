@@ -77,8 +77,7 @@ public final class FishTrapBlock extends BaseEntityBlock implements SimpleWaterl
   }
 
   @Override
-  protected void createBlockStateDefinition(
-      StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
+  protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
     builder.add(FACING, WATERLOGGED, OPEN);
   }
 

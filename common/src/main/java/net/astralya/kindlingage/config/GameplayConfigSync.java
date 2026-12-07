@@ -1,4 +1,4 @@
-package net.astralya.kindlingage;
+package net.astralya.kindlingage.config;
 
 import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.architectury.event.events.client.ClientTooltipEvent;
@@ -8,6 +8,7 @@ import dev.architectury.networking.NetworkManager;
 import dev.architectury.platform.Platform;
 import dev.architectury.utils.Env;
 import java.math.BigDecimal;
+import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.item.ModItems;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -40,28 +41,39 @@ public final class GameplayConfigSync {
       NetworkManager.registerS2CPayloadType(TYPE, CODEC);
     }
     LifecycleEvent.SERVER_STARTED.register(started -> server = started);
-    LifecycleEvent.SERVER_STOPPED.register(stopped -> {
-      if (server == stopped) {
-        server = null;
-      }
-    });
+    LifecycleEvent.SERVER_STOPPED.register(
+        stopped -> {
+          if (server == stopped) {
+            server = null;
+          }
+        });
     PlayerEvent.PLAYER_JOIN.register(GameplayConfigSync::send);
   }
 
   public static void initClient() {
-    NetworkManager.registerReceiver(NetworkManager.Side.S2C, TYPE, CODEC,
+    NetworkManager.registerReceiver(
+        NetworkManager.Side.S2C,
+        TYPE,
+        CODEC,
         (settings, context) -> context.queue(() -> clientSettings = settings));
     ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> clientSettings = null);
-    ClientTooltipEvent.ITEM.register((stack, lines, context, flags) -> {
-      Settings settings = clientSettings;
-      if (stack.is(ModItems.HEARTH_PIT.get())) {
-        lines.add(settings == null ? unavailable()
-            : Component.translatable("recipe.kindlingage.hearth_time", settings.cookingMultiplier()));
-      } else if (stack.is(ModItems.FLINT_KNIFE.get())) {
-        lines.add(settings == null ? unavailable()
-            : Component.translatable("recipe.kindlingage.config_seed_chance", percent(settings.seedChance())));
-      }
-    });
+    ClientTooltipEvent.ITEM.register(
+        (stack, lines, context, flags) -> {
+          Settings settings = clientSettings;
+          if (stack.is(ModItems.HEARTH_PIT.get())) {
+            lines.add(
+                settings == null
+                    ? unavailable()
+                    : Component.translatable(
+                        "recipe.kindlingage.hearth_time", settings.cookingMultiplier()));
+          } else if (stack.is(ModItems.FLINT_KNIFE.get())) {
+            lines.add(
+                settings == null
+                    ? unavailable()
+                    : Component.translatable(
+                        "recipe.kindlingage.config_seed_chance", percent(settings.seedChance())));
+          }
+        });
   }
 
   public static void broadcast() {
@@ -86,8 +98,12 @@ public final class GameplayConfigSync {
   private static void send(ServerPlayer player) {
     if (NetworkManager.canPlayerReceive(player, TYPE)) {
       KindlingAgeCommonConfig.Values values = KindlingAgeConfig.snapshot();
-      NetworkManager.sendToPlayer(player, new Settings(
-          values.hearthCookingMultiplier(), values.wildSeedDropChance(), values.gravelWashingSuccessChance()));
+      NetworkManager.sendToPlayer(
+          player,
+          new Settings(
+              values.hearthCookingMultiplier(),
+              values.wildSeedDropChance(),
+              values.gravelWashingSuccessChance()));
     }
   }
 

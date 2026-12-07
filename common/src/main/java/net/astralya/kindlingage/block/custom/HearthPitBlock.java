@@ -7,6 +7,8 @@ import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
 import net.astralya.kindlingage.block.entity.custom.HearthPitBlockEntity;
 import net.astralya.kindlingage.item.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -22,11 +24,14 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -36,6 +41,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class HearthPitBlock extends CampfireBlock {
   @SuppressWarnings("unchecked")
   public static final MapCodec<HearthPitBlock> CODEC = simpleCodec(HearthPitBlock::new);
+
+  public static final BooleanProperty DYING_FIRE = BooleanProperty.create("dying_fire");
   private static final VoxelShape SHAPE = makeShape();
 
   public static VoxelShape makeShape() {
@@ -59,12 +66,19 @@ public final class HearthPitBlock extends CampfireBlock {
 
   public HearthPitBlock(Properties properties) {
     super(true, 1, properties);
+    registerDefaultState(defaultBlockState().setValue(DYING_FIRE, false));
   }
 
   @Override
   @SuppressWarnings("unchecked")
   public MapCodec<CampfireBlock> codec() {
     return (MapCodec<CampfireBlock>) (MapCodec<?>) CODEC;
+  }
+
+  @Override
+  protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    super.createBlockStateDefinition(builder);
+    builder.add(DYING_FIRE);
   }
 
   @Override
@@ -113,12 +127,24 @@ public final class HearthPitBlock extends CampfireBlock {
         if (!wasLit && hearthPit.isBurning()) {
           ModAdvancement.WHERE_THERES_SMOKE.awardInteraction(player);
         }
+        if (wasLit && level instanceof ServerLevel serverLevel) {
+          serverLevel.sendParticles(
+              ParticleTypes.SMALL_FLAME,
+              pos.getX() + 0.5D,
+              pos.getY() + 0.23D,
+              pos.getZ() + 0.5D,
+              5,
+              0.14D,
+              0.04D,
+              0.14D,
+              0.025D);
+        }
         level.playSound(
             null,
             pos,
             wasLit ? SoundEvents.CAMPFIRE_CRACKLE : SoundEvents.FLINTANDSTEEL_USE,
             SoundSource.BLOCKS,
-            wasLit ? 0.45F : 0.8F,
+            wasLit ? 0.32F : 0.8F,
             1.0F);
         player.awardStat(Stats.INTERACT_WITH_CAMPFIRE);
       }
@@ -126,8 +152,7 @@ public final class HearthPitBlock extends CampfireBlock {
       return ItemInteractionResult.CONSUME;
     }
 
-    Optional<RecipeHolder<CampfireCookingRecipe>> recipe =
-        hearthPit.getCookableRecipe(stack);
+    Optional<RecipeHolder<CampfireCookingRecipe>> recipe = hearthPit.getCookableRecipe(stack);
     if (recipe.isEmpty()) {
       return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
@@ -147,10 +172,7 @@ public final class HearthPitBlock extends CampfireBlock {
 
   @Override
   public boolean placeLiquid(
-      LevelAccessor level,
-      BlockPos pos,
-      BlockState state,
-      FluidState fluidState) {
+      LevelAccessor level, BlockPos pos, BlockState state, FluidState fluidState) {
     boolean placed = super.placeLiquid(level, pos, state, fluidState);
     if (placed && !level.isClientSide()) {
       BlockEntity blockEntity = level.getBlockEntity(pos);

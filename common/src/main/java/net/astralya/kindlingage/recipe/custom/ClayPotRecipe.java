@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -14,6 +13,7 @@ import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.block.entity.custom.ClayPotBlockEntity;
 import net.astralya.kindlingage.recipe.ModRecipeTypes;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -48,16 +48,25 @@ public record ClayPotRecipe(
   }
 
   public record Portion(Ingredient ingredient, int count) {
-    private static final Codec<Portion> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-            Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(Portion::ingredient),
-            Codec.intRange(1, MAX_INGREDIENTS).fieldOf("count").forGetter(Portion::count))
-            .apply(instance, Portion::new));
+    private static final Codec<Portion> CODEC =
+        RecordCodecBuilder.create(
+            instance ->
+                instance
+                    .group(
+                        Ingredient.CODEC_NONEMPTY
+                            .fieldOf("ingredient")
+                            .forGetter(Portion::ingredient),
+                        Codec.intRange(1, MAX_INGREDIENTS)
+                            .fieldOf("count")
+                            .forGetter(Portion::count))
+                    .apply(instance, Portion::new));
 
     private static final StreamCodec<RegistryFriendlyByteBuf, Portion> STREAM_CODEC =
         StreamCodec.composite(
-            Ingredient.CONTENTS_STREAM_CODEC, Portion::ingredient,
-            ByteBufCodecs.VAR_INT, Portion::count,
+            Ingredient.CONTENTS_STREAM_CODEC,
+            Portion::ingredient,
+            ByteBufCodecs.VAR_INT,
+            Portion::count,
             Portion::new);
   }
 
@@ -70,11 +79,7 @@ public record ClayPotRecipe(
       return false;
     }
 
-    List<Ingredient> slots = new ArrayList<>();
-    for (Portion portion : ingredients) {
-      slots.addAll(Collections.nCopies(portion.count(), portion.ingredient()));
-    }
-
+    List<Ingredient> slots = getIngredients();
     int[] assigned = new int[slots.size()];
     Arrays.fill(assigned, -1);
     for (int item = 0; item < input.size(); item++) {
@@ -116,6 +121,15 @@ public record ClayPotRecipe(
   }
 
   @Override
+  public NonNullList<Ingredient> getIngredients() {
+    NonNullList<Ingredient> slots = NonNullList.createWithCapacity(ingredientCount());
+    for (Portion portion : ingredients) {
+      slots.addAll(Collections.nCopies(portion.count(), portion.ingredient()));
+    }
+    return slots;
+  }
+
+  @Override
   public ItemStack getResultItem(HolderLookup.Provider registries) {
     return result.copy();
   }
@@ -141,39 +155,63 @@ public record ClayPotRecipe(
   }
 
   public static final class Serializer implements RecipeSerializer<ClayPotRecipe> {
-    private static final Codec<List<Portion>> INGREDIENTS_CODEC = Portion.CODEC.listOf()
-        .validate(portions -> {
-          long count = portions.stream().mapToLong(Portion::count).sum();
-          return count >= 1 && count <= MAX_INGREDIENTS
-              ? DataResult.success(portions)
-              : DataResult.error(() -> "Clay Pot recipes need between 1 and 64 ingredient units");
-        });
+    private static final Codec<List<Portion>> INGREDIENTS_CODEC =
+        Portion.CODEC
+            .listOf()
+            .validate(
+                portions -> {
+                  long count = portions.stream().mapToLong(Portion::count).sum();
+                  return count >= 1 && count <= MAX_INGREDIENTS
+                      ? DataResult.success(portions)
+                      : DataResult.error(
+                          () -> "Clay Pot recipes need between 1 and 64 ingredient units");
+                });
 
-    private static final Codec<Integer> LIQUID_COLOR_CODEC = Codec.STRING.comapFlatMap(
-        color -> color.matches("#[0-9a-fA-F]{6}")
-            ? DataResult.success(Integer.parseInt(color.substring(1), 16))
-            : DataResult.error(() -> "Expected a liquid color in #RRGGBB format"),
-        color -> String.format(Locale.ROOT, "#%06X", color));
+    private static final Codec<Integer> LIQUID_COLOR_CODEC =
+        Codec.STRING.comapFlatMap(
+            color ->
+                color.matches("#[0-9a-fA-F]{6}")
+                    ? DataResult.success(Integer.parseInt(color.substring(1), 16))
+                    : DataResult.error(() -> "Expected a liquid color in #RRGGBB format"),
+            color -> String.format(Locale.ROOT, "#%06X", color));
 
-    private static final MapCodec<ClayPotRecipe> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-            INGREDIENTS_CODEC.fieldOf("ingredients").forGetter(ClayPotRecipe::ingredients),
-            ItemStack.STRICT_CODEC.fieldOf("result").forGetter(ClayPotRecipe::result),
-            Codec.intRange(1, ClayPotBlockEntity.CAPACITY_MB)
-                .fieldOf("water_mb").forGetter(ClayPotRecipe::waterMb),
-            Codec.intRange(1, Integer.MAX_VALUE).fieldOf("duration").forGetter(ClayPotRecipe::duration),
-            Codec.intRange(1, Integer.MAX_VALUE).fieldOf("servings").forGetter(ClayPotRecipe::servings),
-            LIQUID_COLOR_CODEC.optionalFieldOf("liquid_color").forGetter(ClayPotRecipe::liquidColor))
-            .apply(instance, ClayPotRecipe::new));
+    private static final MapCodec<ClayPotRecipe> CODEC =
+        RecordCodecBuilder.mapCodec(
+            instance ->
+                instance
+                    .group(
+                        INGREDIENTS_CODEC
+                            .fieldOf("ingredients")
+                            .forGetter(ClayPotRecipe::ingredients),
+                        ItemStack.STRICT_CODEC.fieldOf("result").forGetter(ClayPotRecipe::result),
+                        Codec.intRange(1, ClayPotBlockEntity.CAPACITY_MB)
+                            .fieldOf("water_mb")
+                            .forGetter(ClayPotRecipe::waterMb),
+                        Codec.intRange(1, Integer.MAX_VALUE)
+                            .fieldOf("duration")
+                            .forGetter(ClayPotRecipe::duration),
+                        Codec.intRange(1, Integer.MAX_VALUE)
+                            .fieldOf("servings")
+                            .forGetter(ClayPotRecipe::servings),
+                        LIQUID_COLOR_CODEC
+                            .optionalFieldOf("liquid_color")
+                            .forGetter(ClayPotRecipe::liquidColor))
+                    .apply(instance, ClayPotRecipe::new));
 
     private static final StreamCodec<RegistryFriendlyByteBuf, ClayPotRecipe> STREAM_CODEC =
         StreamCodec.composite(
-            Portion.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_INGREDIENTS)), ClayPotRecipe::ingredients,
-            ItemStack.STREAM_CODEC, ClayPotRecipe::result,
-            ByteBufCodecs.VAR_INT, ClayPotRecipe::waterMb,
-            ByteBufCodecs.VAR_INT, ClayPotRecipe::duration,
-            ByteBufCodecs.VAR_INT, ClayPotRecipe::servings,
-            ByteBufCodecs.optional(ByteBufCodecs.INT), ClayPotRecipe::liquidColor,
+            Portion.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_INGREDIENTS)),
+            ClayPotRecipe::ingredients,
+            ItemStack.STREAM_CODEC,
+            ClayPotRecipe::result,
+            ByteBufCodecs.VAR_INT,
+            ClayPotRecipe::waterMb,
+            ByteBufCodecs.VAR_INT,
+            ClayPotRecipe::duration,
+            ByteBufCodecs.VAR_INT,
+            ClayPotRecipe::servings,
+            ByteBufCodecs.optional(ByteBufCodecs.INT),
+            ClayPotRecipe::liquidColor,
             ClayPotRecipe::new);
 
     @Override

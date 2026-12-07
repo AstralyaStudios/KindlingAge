@@ -1,4 +1,4 @@
-package net.astralya.kindlingage;
+package net.astralya.kindlingage.config;
 
 import net.astralya.kindlingage.block.entity.custom.ClayPotBlockEntity;
 import net.astralya.kindlingage.block.entity.custom.FishTrapBlockEntity;
@@ -10,7 +10,8 @@ public final class KindlingAgeConfig {
   public static final String WOODCUTTING_CONFIG_DESCRIPTION =
       "If true, players need a woodcutting tool to harvest logs until they reach the Iron Age.";
 
-  private static volatile KindlingAgeCommonConfig.Values values = KindlingAgeCommonConfig.defaults();
+  private static volatile KindlingAgeCommonConfig.Values values =
+      KindlingAgeCommonConfig.defaults();
 
   private KindlingAgeConfig() {}
 
@@ -31,22 +32,6 @@ public final class KindlingAgeConfig {
 
   public static KindlingAgeCommonConfig.Values snapshot() {
     return values;
-  }
-
-  public static double huntingSpearSmallGameDamageMultiplier() {
-    return HuntingSpearItem.getSmallGameDamageMultiplier();
-  }
-
-  public static double huntingSpearSmallGameDamageBonus() {
-    return HuntingSpearItem.getSmallGameDamageBonus();
-  }
-
-  public static int wetClayPotDuration() {
-    return ClayPotBlockEntity.getWetClayPotDuration();
-  }
-
-  public static int fishTrapCatchInterval() {
-    return FishTrapBlockEntity.getCatchInterval();
   }
 
   public static boolean preventHandBreakingLogs() {

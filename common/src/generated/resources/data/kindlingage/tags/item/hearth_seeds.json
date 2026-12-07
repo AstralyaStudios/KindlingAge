@@ -1,0 +1,10 @@
+{
+  "values": [
+    "kindlingage:wild_seeds",
+    "kindlingage:roasted_seeds",
+    {
+      "id": "#c:seeds",
+      "required": false
+    }
+  ]
+}

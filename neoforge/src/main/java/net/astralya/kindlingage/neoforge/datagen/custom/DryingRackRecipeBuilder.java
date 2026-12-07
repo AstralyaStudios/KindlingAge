@@ -17,7 +17,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 
 public final class DryingRackRecipeBuilder implements RecipeBuilder {
-  // Mirrors the vanilla recipe builder style for the custom drying rack serializer.
+
   private final RecipeCategory category;
   private final Ingredient ingredient;
   private final Item result;

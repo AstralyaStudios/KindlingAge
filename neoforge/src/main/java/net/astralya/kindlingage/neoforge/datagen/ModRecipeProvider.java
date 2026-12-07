@@ -2,11 +2,12 @@ package net.astralya.kindlingage.neoforge.datagen;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import net.astralya.kindlingage.KindlingAge;
 import net.astralya.kindlingage.block.ModBlocks;
 import net.astralya.kindlingage.item.ModItems;
-import net.astralya.kindlingage.recipe.custom.ClayPotRecipe;
 import net.astralya.kindlingage.neoforge.datagen.custom.DryingRackRecipeBuilder;
+import net.astralya.kindlingage.recipe.custom.ClayPotRecipe;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -19,8 +20,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.IConditionBuilder;
 
-import java.util.concurrent.CompletableFuture;
-
 public final class ModRecipeProvider extends RecipeProvider implements IConditionBuilder {
   public ModRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
     super(output, registries);
@@ -28,14 +27,12 @@ public final class ModRecipeProvider extends RecipeProvider implements IConditio
 
   @Override
   protected void buildRecipes(RecipeOutput recipeOutput) {
-    // Basic crafting and block recipes.
+
     buildCraftingRecipes(recipeOutput);
 
-    // Vanilla-style heat processing recipes.
     buildCookingRecipes(recipeOutput);
     buildClayPotRecipes(recipeOutput);
 
-    // Custom drying rack recipes with per-item durations.
     buildDryingRecipes(recipeOutput);
   }
 
@@ -109,7 +106,8 @@ public final class ModRecipeProvider extends RecipeProvider implements IConditio
         .pattern(" C ")
         .define('C', Items.CLAY_BALL)
         .unlockedBy(
-            "has_clay_ball", inventoryTrigger(ItemPredicate.Builder.item().of(Items.CLAY_BALL).build()))
+            "has_clay_ball",
+            inventoryTrigger(ItemPredicate.Builder.item().of(Items.CLAY_BALL).build()))
         .save(recipeOutput);
 
     ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModItems.REED_MAT.get())
@@ -142,11 +140,13 @@ public final class ModRecipeProvider extends RecipeProvider implements IConditio
         .save(recipeOutput);
 
     ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.DRYING_RACK.get())
-        .pattern("SSS")
-        .pattern("S S")
-        .pattern("S S")
-        .define('S', Items.STICK)
-        .unlockedBy("has_stick", inventoryTrigger(ItemPredicate.Builder.item().of(Items.STICK).build()))
+        .pattern("XXX")
+        .pattern("A A")
+        .pattern("X X")
+        .define('X', Items.STICK)
+        .define('A', Items.SUGAR_CANE)
+        .unlockedBy(
+            "has_stick", inventoryTrigger(ItemPredicate.Builder.item().of(Items.STICK).build()))
         .save(recipeOutput);
 
     ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.FISH_TRAP.get())
@@ -155,7 +155,8 @@ public final class ModRecipeProvider extends RecipeProvider implements IConditio
         .pattern("SSS")
         .define('S', Items.STICK)
         .define('C', Items.SUGAR_CANE)
-        .unlockedBy("has_stick", inventoryTrigger(ItemPredicate.Builder.item().of(Items.STICK).build()))
+        .unlockedBy(
+            "has_stick", inventoryTrigger(ItemPredicate.Builder.item().of(Items.STICK).build()))
         .save(recipeOutput);
 
     ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.HEARTH_PIT.get())
@@ -248,14 +249,23 @@ public final class ModRecipeProvider extends RecipeProvider implements IConditio
 
   private void buildClayPotRecipes(RecipeOutput recipeOutput) {
     saveClayPotRecipe(
-        recipeOutput, "mushroom_stew", Items.MUSHROOM_STEW, 0x926744,
+        recipeOutput,
+        "mushroom_stew",
+        Items.MUSHROOM_STEW,
+        0x926744,
         new ClayPotRecipe.Portion(Ingredient.of(Items.RED_MUSHROOM), 1),
         new ClayPotRecipe.Portion(Ingredient.of(Items.BROWN_MUSHROOM), 1));
     saveClayPotRecipe(
-        recipeOutput, "beetroot_soup", Items.BEETROOT_SOUP, 0xA13E45,
+        recipeOutput,
+        "beetroot_soup",
+        Items.BEETROOT_SOUP,
+        0xA13E45,
         new ClayPotRecipe.Portion(Ingredient.of(Items.BEETROOT), 4));
     saveClayPotRecipe(
-        recipeOutput, "rabbit_stew", Items.RABBIT_STEW, 0xC49A55,
+        recipeOutput,
+        "rabbit_stew",
+        Items.RABBIT_STEW,
+        0xC49A55,
         new ClayPotRecipe.Portion(Ingredient.of(Items.RABBIT, Items.COOKED_RABBIT), 1),
         new ClayPotRecipe.Portion(Ingredient.of(Items.POTATO, Items.BAKED_POTATO), 1),
         new ClayPotRecipe.Portion(Ingredient.of(Items.CARROT), 1),
@@ -263,10 +273,15 @@ public final class ModRecipeProvider extends RecipeProvider implements IConditio
   }
 
   private static void saveClayPotRecipe(
-      RecipeOutput output, String name, Item result, int liquidColor, ClayPotRecipe.Portion... ingredients) {
+      RecipeOutput output,
+      String name,
+      Item result,
+      int liquidColor,
+      ClayPotRecipe.Portion... ingredients) {
     output.accept(
         ResourceLocation.fromNamespaceAndPath(KindlingAge.MOD_ID, name + "_from_clay_pot"),
-        new ClayPotRecipe(List.of(ingredients), new ItemStack(result), 1000, 1800, 2, Optional.of(liquidColor)),
+        new ClayPotRecipe(
+            List.of(ingredients), new ItemStack(result), 1000, 1800, 2, Optional.of(liquidColor)),
         null);
   }
 
@@ -297,7 +312,8 @@ public final class ModRecipeProvider extends RecipeProvider implements IConditio
 
     DryingRackRecipeBuilder.drying(
             RecipeCategory.FOOD, Ingredient.of(Items.KELP), Items.DRIED_KELP, 2400)
-        .unlockedBy("has_kelp", inventoryTrigger(ItemPredicate.Builder.item().of(Items.KELP).build()))
+        .unlockedBy(
+            "has_kelp", inventoryTrigger(ItemPredicate.Builder.item().of(Items.KELP).build()))
         .save(
             recipeOutput,
             ResourceLocation.fromNamespaceAndPath("kindlingage", "kelp_to_dried_kelp_drying"));

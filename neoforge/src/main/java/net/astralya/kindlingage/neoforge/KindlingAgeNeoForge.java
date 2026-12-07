@@ -7,8 +7,8 @@ import net.neoforged.fml.common.Mod;
 
 @Mod(KindlingAge.MOD_ID)
 public final class KindlingAgeNeoForge {
-    public KindlingAgeNeoForge(IEventBus modEventBus, ModContainer modContainer) {
-        KindlingAgeNeoForgeConfig.init(modContainer, modEventBus);
-        KindlingAge.init();
-    }
+  public KindlingAgeNeoForge(IEventBus modEventBus, ModContainer modContainer) {
+    KindlingAgeNeoForgeConfig.init(modContainer, modEventBus);
+    KindlingAge.init();
+  }
 }

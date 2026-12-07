@@ -25,13 +25,18 @@ public final class WickerBasketBlockEntityRenderer
 
   @Override
   public void render(
-      WickerBasketBlockEntity basket, float partialTick, PoseStack poseStack,
-      MultiBufferSource buffer, int packedLight, int packedOverlay) {
+      WickerBasketBlockEntity basket,
+      float partialTick,
+      PoseStack poseStack,
+      MultiBufferSource buffer,
+      int packedLight,
+      int packedOverlay) {
     if (!basket.getBlockState().getValue(WickerBasketBlock.OPEN)) {
       return;
     }
 
-    float rotation = WickerBasketBlock.modelRotation(basket.getBlockState().getValue(WickerBasketBlock.FACING));
+    float rotation =
+        WickerBasketBlock.modelRotation(basket.getBlockState().getValue(WickerBasketBlock.FACING));
     int seed = (int) basket.getBlockPos().asLong();
     poseStack.pushPose();
     poseStack.rotateAround(Axis.YP.rotationDegrees(rotation), 0.5F, 0.0F, 0.5F);
@@ -44,7 +49,8 @@ public final class WickerBasketBlockEntityRenderer
 
       int columns = WickerBasketBlockEntity.COLUMNS;
       double x = WickerBasketBlock.storageCenter(slot % columns, columns);
-      double z = WickerBasketBlock.storageCenter(slot / columns, WickerBasketBlockEntity.SIZE / columns);
+      double z =
+          WickerBasketBlock.storageCenter(slot / columns, WickerBasketBlockEntity.SIZE / columns);
       BakedModel model = itemRenderer.getModel(stack, basket.getLevel(), null, seed + slot);
       boolean hasVolume = model.isGui3d() || model.isCustomRenderer();
       float scale = hasVolume ? VOLUME_SCALE : FLAT_SCALE;
@@ -58,7 +64,14 @@ public final class WickerBasketBlockEntityRenderer
       }
       poseStack.scale(scale, scale, scale);
       itemRenderer.render(
-          stack, ItemDisplayContext.NONE, false, poseStack, buffer, packedLight, packedOverlay, model);
+          stack,
+          ItemDisplayContext.NONE,
+          false,
+          poseStack,
+          buffer,
+          packedLight,
+          packedOverlay,
+          model);
       poseStack.popPose();
     }
 

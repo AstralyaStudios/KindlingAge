@@ -56,7 +56,8 @@ public final class CrudeBagItem extends BundleItem {
   }
 
   @Override
-  public boolean overrideStackedOnOther(ItemStack bag, Slot slot, ClickAction action, Player player) {
+  public boolean overrideStackedOnOther(
+      ItemStack bag, Slot slot, ClickAction action, Player player) {
     if (action != ClickAction.SECONDARY) {
       return false;
     }
@@ -99,7 +100,11 @@ public final class CrudeBagItem extends BundleItem {
 
   @Override
   public boolean overrideOtherStackedOnMe(
-      ItemStack bag, ItemStack cursor, Slot slot, ClickAction action, Player player,
+      ItemStack bag,
+      ItemStack cursor,
+      Slot slot,
+      ClickAction action,
+      Player player,
       SlotAccess cursorAccess) {
     if (action != ClickAction.SECONDARY || !slot.allowModification(player)) {
       return false;
@@ -174,7 +179,9 @@ public final class CrudeBagItem extends BundleItem {
     if (bag.has(DataComponents.HIDE_TOOLTIP) || bag.has(DataComponents.HIDE_ADDITIONAL_TOOLTIP)) {
       return Optional.empty();
     }
-    return overflow.nonEmptyStream().findFirst()
+    return overflow
+        .nonEmptyStream()
+        .findFirst()
         .map(first -> new BundleTooltip(new BundleContents(List.of(first.copy()))));
   }
 
@@ -189,18 +196,21 @@ public final class CrudeBagItem extends BundleItem {
       return 13;
     }
     Fraction weight = contents(bag).weight();
-    return 1 + Mth.mulAndTruncate(
-        weight.compareTo(Fraction.ONE_HALF) < 0 ? weight : Fraction.ONE_HALF, 24);
+    return 1
+        + Mth.mulAndTruncate(
+            weight.compareTo(Fraction.ONE_HALF) < 0 ? weight : Fraction.ONE_HALF, 24);
   }
 
   @Override
   public void appendHoverText(
       ItemStack bag, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-    int used = bag.has(DataComponents.CONTAINER)
-        ? CAPACITY_UNITS
-        : Mth.mulAndTruncate(contents(bag).weight(), 64);
-    tooltip.add(Component.translatable("item.minecraft.bundle.fullness", used, CAPACITY_UNITS)
-        .withStyle(ChatFormatting.GRAY));
+    int used =
+        bag.has(DataComponents.CONTAINER)
+            ? CAPACITY_UNITS
+            : Mth.mulAndTruncate(contents(bag).weight(), 64);
+    tooltip.add(
+        Component.translatable("item.minecraft.bundle.fullness", used, CAPACITY_UNITS)
+            .withStyle(ChatFormatting.GRAY));
   }
 
   private static BundleContents contents(ItemStack bag) {
@@ -217,7 +227,9 @@ public final class CrudeBagItem extends BundleItem {
 
   private static int insertionLimit(ItemStack bag, ItemStack stack) {
     BundleContents contents = contents(bag);
-    if (bag.has(DataComponents.CONTAINER) || !canStore(stack) || contents.weight().compareTo(Fraction.ONE_HALF) >= 0) {
+    if (bag.has(DataComponents.CONTAINER)
+        || !canStore(stack)
+        || contents.weight().compareTo(Fraction.ONE_HALF) >= 0) {
       return 0;
     }
     for (ItemStack stored : contents.items()) {
@@ -228,7 +240,8 @@ public final class CrudeBagItem extends BundleItem {
     try {
       Fraction unitWeight = new BundleContents(List.of(stack.copyWithCount(1))).weight();
       return Math.min(
-          stack.getCount(), Fraction.ONE_HALF.subtract(contents.weight()).divideBy(unitWeight).intValue());
+          stack.getCount(),
+          Fraction.ONE_HALF.subtract(contents.weight()).divideBy(unitWeight).intValue());
     } catch (ArithmeticException ignored) {
       return 0;
     }
@@ -284,7 +297,8 @@ public final class CrudeBagItem extends BundleItem {
       return true;
     }
 
-    CompoundTag customData = bag.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+    CompoundTag customData =
+        bag.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
     if (!(customData.get("Items") instanceof ListTag saved)
         || (!saved.isEmpty() && saved.getElementType() != Tag.TAG_COMPOUND)) {
       return false;
@@ -292,8 +306,9 @@ public final class CrudeBagItem extends BundleItem {
     List<ItemStack> items = new ArrayList<>();
     storedItems(bag).forEach(items::add);
     for (int i = 0; i < saved.size(); i++) {
-      ItemStack stack = ItemStack.parse(registries, saved.getCompound(i).getCompound("Item"))
-          .orElse(ItemStack.EMPTY);
+      ItemStack stack =
+          ItemStack.parse(registries, saved.getCompound(i).getCompound("Item"))
+              .orElse(ItemStack.EMPTY);
       if (stack.isEmpty()) {
         return false;
       }

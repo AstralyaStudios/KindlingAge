@@ -111,14 +111,13 @@ public class HuntingSpearItem extends Item {
       ThrownSpearEntity spear = new ThrownSpearEntity(serverLevel, player, thrownStack);
       spear.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, SHOOT_POWER, 1.0F);
       spear.setPosRaw(player.getX(), player.getEyeY() - 0.5D, player.getZ());
-      spear.pickup =
-          creative ? AbstractArrow.Pickup.CREATIVE_ONLY : AbstractArrow.Pickup.ALLOWED;
+      spear.pickup = creative ? AbstractArrow.Pickup.CREATIVE_ONLY : AbstractArrow.Pickup.ALLOWED;
 
       if (!serverLevel.addFreshEntity(spear)) {
         return InteractionResultHolder.fail(stack);
       }
       level.playSound(
-          null, spear, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+          null, spear, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.55F, 0.92F);
 
       stack.consume(1, player);
 

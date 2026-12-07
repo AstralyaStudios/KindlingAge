@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
@@ -57,8 +59,7 @@ public final class DryingRackBlock extends BaseEntityBlock {
   }
 
   @Override
-  protected void createBlockStateDefinition(
-      StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
+  protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
     builder.add(FACING);
   }
 
@@ -112,7 +113,7 @@ public final class DryingRackBlock extends BaseEntityBlock {
       Level level,
       BlockPos pos,
       Player player,
-      net.minecraft.world.InteractionHand hand,
+      InteractionHand hand,
       BlockHitResult hit) {
     BlockEntity blockEntity = level.getBlockEntity(pos);
     if (!(blockEntity instanceof DryingRackBlockEntity dryingRack)) {
@@ -217,8 +218,7 @@ public final class DryingRackBlock extends BaseEntityBlock {
       rotated =
           Shapes.or(
               rotated,
-              Shapes.box(
-                  1.0D - box.maxZ, box.minY, box.minX, 1.0D - box.minZ, box.maxY, box.maxX));
+              Shapes.box(1.0D - box.maxZ, box.minY, box.minX, 1.0D - box.minZ, box.maxY, box.maxX));
     }
     return rotated;
   }

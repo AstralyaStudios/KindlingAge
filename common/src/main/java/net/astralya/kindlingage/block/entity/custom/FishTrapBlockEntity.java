@@ -1,6 +1,5 @@
 package net.astralya.kindlingage.block.entity.custom;
 
-import java.util.Locale;
 import java.util.Optional;
 import net.astralya.kindlingage.block.custom.FishTrapBlock;
 import net.astralya.kindlingage.block.entity.ModBlockEntityTypes;
@@ -11,7 +10,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -164,29 +162,6 @@ public final class FishTrapBlockEntity extends BlockEntity {
     return InteractionZone.FISH;
   }
 
-  public Component getDebugMessage(BlockHitResult hit, BlockState state) {
-    Vec3 local = getLocalHitLocation(hit);
-    Vec3 rotated = getRotatedHitLocation(hit, state);
-    InteractionZone zone = getInteractionZone(hit, state);
-    return Component.literal(
-        String.format(
-            Locale.ROOT,
-            "FishTrap hit local=(%.4f, %.4f, %.4f) northBasis=(%.4f, %.4f, %.4f) zone=%s seedRender=(%.4f, %.4f, %.4f) fishRender=(%.4f, %.4f, %.4f)",
-            local.x,
-            local.y,
-            local.z,
-            rotated.x,
-            rotated.y,
-            rotated.z,
-            zone.name(),
-            SEED_RENDER_X,
-            PILE_RENDER_Y,
-            PILE_RENDER_Z,
-            FISH_RENDER_X,
-            PILE_RENDER_Y,
-            PILE_RENDER_Z));
-  }
-
   public static void serverTick(
       Level level, BlockPos pos, BlockState state, FishTrapBlockEntity blockEntity) {
     if (!state.getValue(FishTrapBlock.WATERLOGGED)) {
@@ -235,8 +210,15 @@ public final class FishTrapBlockEntity extends BlockEntity {
   private static void emitFishingAmbient(ServerLevel level, BlockPos pos) {
     if (level.getRandom().nextInt(100) == 0) {
       level.sendParticles(
-          ParticleTypes.BUBBLE, pos.getX() + 0.5D, pos.getY() + 0.6D, pos.getZ() + 0.5D,
-          2, 0.12D, 0.025D, 0.12D, 0.01D);
+          ParticleTypes.BUBBLE,
+          pos.getX() + 0.5D,
+          pos.getY() + 0.6D,
+          pos.getZ() + 0.5D,
+          2,
+          0.12D,
+          0.025D,
+          0.12D,
+          0.01D);
     }
     if (level.getRandom().nextInt(360) == 0) {
       level.playSound(
@@ -248,8 +230,15 @@ public final class FishTrapBlockEntity extends BlockEntity {
     double waterHeight = level.getFluidState(pos).getHeight(level, pos);
     double y = pos.getY() + Math.max(0.55D, waterHeight + 0.01D);
     level.sendParticles(
-        ParticleTypes.SPLASH, pos.getX() + 0.5D, y, pos.getZ() + 0.5D,
-        count, 0.14D, 0.04D, 0.14D, 0.04D);
+        ParticleTypes.SPLASH,
+        pos.getX() + 0.5D,
+        y,
+        pos.getZ() + 0.5D,
+        count,
+        0.14D,
+        0.04D,
+        0.14D,
+        0.04D);
     level.playSound(null, pos, SoundEvents.PLAYER_SPLASH, SoundSource.BLOCKS, volume, 1.15F);
   }
 

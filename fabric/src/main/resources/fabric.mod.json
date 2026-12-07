@@ -3,16 +3,15 @@
   "id": "kindlingage",
   "version": "${version}",
   "name": "Kindling Age",
-  "description": "This is an example description! Tell everyone what your mod is about!",
+  "description": "Primitive tools, campcraft, and survival before the Iron Age.",
   "authors": [
-    "Me!"
+    "Astralya Studios"
   ],
   "contact": {
-    "homepage": "https://fabricmc.net/",
-    "sources": "https://github.com/FabricMC/fabric-example-mod"
+    "sources": "https://github.com/AstralyaStudios/KindlingAge",
+    "issues": "https://github.com/AstralyaStudios/KindlingAge/issues"
   },
   "license": "CC0-1.0",
-  "icon": "assets/kindlingage/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [
@@ -40,8 +39,5 @@
     "java": ">=21",
     "architectury": ">=13.0.8",
     "fabric-api": "*"
-  },
-  "suggests": {
-    "another-mod": "*"
   }
 }

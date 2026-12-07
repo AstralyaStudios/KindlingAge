@@ -49,19 +49,26 @@ abstract class PlayerAdvancementsMixin {
 
   @Redirect(
       method = "updateTreeVisibility",
-      at = @At(
-          value = "INVOKE",
-          target = "Lnet/minecraft/server/advancements/AdvancementVisibilityEvaluator;evaluateVisibility("
-              + "Lnet/minecraft/advancements/AdvancementNode;Ljava/util/function/Predicate;"
-              + "Lnet/minecraft/server/advancements/AdvancementVisibilityEvaluator$Output;)V"))
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Lnet/minecraft/server/advancements/AdvancementVisibilityEvaluator;evaluateVisibility("
+                      + "Lnet/minecraft/advancements/AdvancementNode;Ljava/util/function/Predicate;"
+                      + "Lnet/minecraft/server/advancements/AdvancementVisibilityEvaluator$Output;)V"))
   private void kindlingage$showProgression(
-      AdvancementNode root, Predicate<AdvancementNode> isDone, AdvancementVisibilityEvaluator.Output output) {
+      AdvancementNode root,
+      Predicate<AdvancementNode> isDone,
+      AdvancementVisibilityEvaluator.Output output) {
     if (!ModAdvancement.isVisibleAdvancement(root.holder().id())) {
       AdvancementVisibilityEvaluator.evaluateVisibility(root, isDone, output);
       return;
     }
     AdvancementVisibilityEvaluator.evaluateVisibility(
-        root, isDone, (node, visible) -> output.accept(
-            node, visible || ModAdvancement.isVisibleAdvancement(node.holder().id())));
+        root,
+        isDone,
+        (node, visible) ->
+            output.accept(
+                node, visible || ModAdvancement.isVisibleAdvancement(node.holder().id())));
   }
 }

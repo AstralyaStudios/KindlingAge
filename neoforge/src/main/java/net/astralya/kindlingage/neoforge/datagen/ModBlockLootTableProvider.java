@@ -51,9 +51,7 @@ public final class ModBlockLootTableProvider extends LootTableProvider {
     protected void generate() {
       add(
           ModBlocks.REED_MAT.get(),
-          block ->
-              createSinglePropConditionTable(
-                  block, ReedMatBlock.PART, BedPart.FOOT));
+          block -> createSinglePropConditionTable(block, ReedMatBlock.PART, BedPart.FOOT));
       dropSelf(ModBlocks.WET_CLAY_POT.get());
       dropSelf(ModBlocks.CLAY_POT.get());
       dropSelf(ModBlocks.WICKER_BASKET.get());
@@ -76,7 +74,9 @@ public final class ModBlockLootTableProvider extends LootTableProvider {
                       .setRolls(ConstantValue.exactly(1.0F))
                       .add(
                           LootItem.lootTableItem(Items.COBBLESTONE)
-                              .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F))))));
+                              .apply(
+                                  SetItemCountFunction.setCount(
+                                      UniformGenerator.between(2.0F, 4.0F))))));
     }
   }
 }
