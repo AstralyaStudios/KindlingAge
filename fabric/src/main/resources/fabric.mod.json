@@ -8,6 +8,7 @@
     "Astralya Studios"
   ],
   "contact": {
+    "homepage": "https://github.com/AstralyaStudios/KindlingAge/wiki",
     "sources": "https://github.com/AstralyaStudios/KindlingAge",
     "issues": "https://github.com/AstralyaStudios/KindlingAge/issues"
   },
@@ -35,9 +36,9 @@
   ],
   "depends": {
     "fabricloader": ">=0.19.0",
-    "minecraft": "~1.21.1",
+    "minecraft": "1.21.1",
     "java": ">=21",
     "architectury": ">=13.0.8",
-    "fabric-api": "*"
+    "fabric-api": ">=${fabric_api_version}"
   }
 }

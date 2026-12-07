@@ -7,22 +7,26 @@ license = "CC0-1.0"
 modId = "kindlingage"
 version = "${version}"
 displayName = "Kindling Age"
+displayURL = "https://github.com/AstralyaStudios/KindlingAge/wiki"
 authors = "Astralya Studios"
 description = '''
 Primitive tools, campcraft, and survival before the Iron Age.
 '''
 
+[features.kindlingage]
+javaVersion = "[21,)"
+
 [[dependencies.kindlingage]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.1,)"
+versionRange = "[21.1,21.2)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.kindlingage]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.1,)"
+versionRange = "[1.21.1]"
 ordering = "NONE"
 side = "BOTH"
 
